@@ -2,8 +2,9 @@
 
 [Deutsch](#deutsch) · [English](#english)
 
-Die Adresse der App steht nach dem Veröffentlichen unter **Settings → Pages**.
-After publishing, you will find the app's address under **Settings → Pages**.
+### ▶ [bot.speedy-tools.info](https://bot.speedy-tools.info)
+
+Direkt im Browser spielen, ohne Anmeldung. · Play right in your browser, no account needed.
 
 ---
 
@@ -25,7 +26,7 @@ Karten findest du mit deutschen und englischen Namen.
 
 ### Auf iPhone oder iPad installieren
 
-1. App in Safari öffnen
+1. <https://bot.speedy-tools.info> in Safari öffnen
 2. **Offline & Credits → Offline vorbereiten**
 3. **Teilen → Zum Home-Bildschirm**
 
@@ -63,7 +64,10 @@ Mehr dazu: [Deck Manager](docs/deck-manager.md) · [Simulator](docs/simulator.md
 
 ### Auf GitHub Pages veröffentlichen
 
-**Settings → Pages**, Branch `main`, Ordner `/ (root)`. Vor jeder neuen Fassung die
+Jede Änderung im Branch `main` erscheint automatisch auf <https://bot.speedy-tools.info>.
+Eingestellt ist das unter **Settings → Pages** (Branch `main`, Ordner `/ (root)`). Die Datei
+`CNAME` enthält die Domain und muss im Repository bleiben. Wer das Projekt kopiert, löscht sie
+oder trägt die eigene Domain ein. Vor jeder neuen Fassung die
 Versionsnummern der Offline-Speicher erhöhen, siehe
 [Deck Manager](docs/deck-manager.md#neue-fassung-veröffentlichen).
 
@@ -107,7 +111,7 @@ you can search for cards by their German or English names.
 
 ### Install on iPhone or iPad
 
-1. Open the app in Safari
+1. Open <https://bot.speedy-tools.info> in Safari
 2. Tap **Offline & Credits → Offline vorbereiten** (prepare for offline use)
 3. Tap **Share → Add to Home Screen**
 
@@ -145,7 +149,10 @@ Further reading (in German): [Deck manager](docs/deck-manager.md) ·
 
 ### Publish on GitHub Pages
 
-**Settings → Pages**, branch `main`, folder `/ (root)`. Before each release, increase the
+Every change on the `main` branch goes live automatically at <https://bot.speedy-tools.info>.
+This is set under **Settings → Pages** (branch `main`, folder `/ (root)`). The `CNAME` file
+holds the domain and must stay in the repository. If you copy this project, delete it or enter
+your own domain. Before each release, increase the
 version numbers of the offline caches, see
 [Deck manager](docs/deck-manager.md#neue-fassung-veröffentlichen).
 
