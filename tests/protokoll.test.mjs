@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as ocg from '../src/simulator/vendor/ocgcore-wasm/index.js';
-import { createEdisonDuel } from '../src/simulator/engine/edison-engine.js';
+import { createEdisonDuel, displayLog, forViewer } from '../src/simulator/engine/edison-engine.js';
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../src/data/engine/${n}`, import.meta.url), 'utf8'));
 const cards = load('cards.json');
@@ -16,6 +16,13 @@ const toMain = (d) => { while (d.pending.kind !== 'select_idlecmd') d.respond({ 
 const act = (d, kind, n) => d.respond({ actionId: d.pending.actions.find((a) => a.kind === kind && (!n || a.code === id(n))).id });
 const text = (d, viewer) => d.logFor(viewer).join('\n');
 
+{ // Anzeige: Du/Bot statt S1/S2, keine Ladezeilen
+  assert.deepEqual(displayLog(['[core] loadScript constant.lua: true', '— Zug 2: Spieler 2 —', 'S2 zieht 1 Karte', 'S1 erhält 500 Schaden (LP 7500)',
+    'Kette 1: Honest (S1)', 'S1 ▸ Auswahl: verdeckte Karte (Z/F-Zone S2)', 'LP S2: 100', 'Duellende: Sieger ist S1 (reason 0)'], 0),
+  ['— Zug 2: Bot —', 'Bot zieht 1 Karte', 'Du erhältst 500 Schaden (LP 7500)', 'Kette 1: Honest (du)',
+    'Du ▸ Auswahl: verdeckte Karte (Z/F-Zone, Bot)', 'LP Bot: 100', 'Duellende: Du gewinnst']);
+  assert.equal(forViewer('S1 zieht 1 Karte', 1), 'Bot zieht 1 Karte');
+}
 { // Setzen: Der Gegner erfährt nur, dass gesetzt wurde
   const d = await start([['Mirror Force', HAND, 0]]);
   toMain(d); act(d, 'spell_set', 'Mirror Force');

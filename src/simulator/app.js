@@ -3,7 +3,7 @@
 // Bedienung: Drag & Drop aus der Hand, Kontextmenü auf der Karte,
 // Auswahl durch Tippen auf markierte Karten, Animationen für Bot-/Spielerzüge.
 import * as ocg from './vendor/ocgcore-wasm/index.js';
-import { createEdisonDuel, validateDeck } from './engine/edison-engine.js';
+import { createEdisonDuel, validateDeck, forViewer, displayLog } from './engine/edison-engine.js';
 import { botSideboard } from './engine/bot.js';
 import { decideChainPrompt } from './engine/chain-mode.js';
 
@@ -85,6 +85,7 @@ function isHumanPending() { return duel?.pending && duel.pending.player === huma
 const TOKEN_ICON = { 1: '⚔️', 2: '🔮', 4: '👼', 8: '😈', 16: '🧟', 32: '⚙️', 64: '💧', 128: '🔥', 256: '🪨',
   512: '🪶', 1024: '🌱', 2048: '🐛', 4096: '⚡', 8192: '🐉', 16384: '🐑', 32768: '🐺', 65536: '🦖',
   131072: '🐟', 262144: '🐍', 524288: '🦎', 1048576: '🌀' };
+const statLabel = (v) => (v < 0 ? '?' : v); // negative Werte stehen in den Kartendaten für "?"
 const frameOf = (type) => type & 2 ? ' spell' : type & 4 ? ' trap' : type & 8192 ? ' synchro' : type & 64 ? ' fusion' : ' mon';
 function cardInner(code, opts = {}) {
   const info = cards[code];
@@ -93,14 +94,14 @@ function cardInner(code, opts = {}) {
   if (!code) return '';
   if (info && (info.type & 0x4000)) return `<div class="fallback token" title="${esc(cardName(code))}"><div>
     <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/-?Spielmarken?$/, ''))}</b><i>Spielmarke</i></div></div>`;
-  return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${info.attack}/${info.defense}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>`;
+  return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${statLabel(info.attack)}/${statLabel(info.defense)}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>`;
 }
 function statsHtml(c) {
   const info = cards[c.code];
   if (!info || !(info.type & 1) || (c.position & 10)) return '';
   const atk = c.attack ?? info.attack, def = c.defense ?? info.defense;
   const cls = (v, base) => v > base ? 'up' : v < base ? 'down' : '';
-  return `<div class="stats">★${c.level || info.level} <span class="${cls(atk, info.attack)}">${atk}</span>/<span class="${cls(def, info.defense)}">${def}</span></div>`;
+  return `<div class="stats">★${c.level || info.level} <span class="${cls(atk, info.attack)}">${statLabel(atk)}</span>/<span class="${cls(def, info.defense)}">${statLabel(def)}</span></div>`;
 }
 function fieldCardEl(c, controller, location, sequence) {
   if (!c) return null;
@@ -495,7 +496,7 @@ function openZoom(code) {
     ${img ? `<img class="zoom-img" src="${img}" alt="">` : `<div class="zoom-img" style="display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem">${esc(cardName(code))}</div>`}
     <h2>${esc(cardName(code))}</h2>
     ${info?.nameDe && info.nameDe !== info.name ? `<div lang="en" style="color:var(--mut)">${esc(info.name)}</div>` : ''}
-    ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${info.attack} / DEF ${info.defense}</div>` : ''}
+    ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${statLabel(info.attack)} / DEF ${statLabel(info.defense)}</div>` : ''}
     <div class="card-text">${esc(cardText(code))}</div>
     ${info?.edison ? `<div class="edison-note"><b>Edison (2010), anders als heute:</b> ${esc(info.edison.note)}${info.edison.simToday ? ' <i>Der Simulator spielt hier noch die heutige Fassung.</i>' : ''}</div>` : ''}
     ${info?.descDe ? `<details><summary>Englischer Text</summary><div class="card-text" lang="en">${esc(info.edison?.en ?? info.desc)}</div></details>` : ''}
@@ -567,7 +568,7 @@ function openStepSheet() {
     <div class="sheet-grid">${p.actions.filter((a) => a.kind === 'select' || a.kind === 'unselect').map((a) => {
       const secret = a.secret?.[human];
       return sheetCardHtml(secret ? null : a.code, a.kind === 'unselect' ? 'selected' : 'selectable',
-        `data-act="${a.id}" title="${esc(secret ? 'Verdeckte Karte' : a.label)}"`);
+        `data-act="${a.id}" title="${esc(secret ? 'Verdeckte Karte' : forViewer(a.label, human))}"`);
     }).join('')}</div>
     ${fin ? `<div class="row"><button class="big-btn primary" data-act="${fin.id}">${esc(fin.label)}</button></div>` : ''}`, { must: true });
   $('sheetCard').querySelectorAll('[data-act]').forEach((el) =>
@@ -580,7 +581,7 @@ function openSelectionSheet() {
     <div class="sheet-grid" id="selGrid">${p.multi.options.map((o) => {
       const secret = o.secret?.[human];
       return sheetCardHtml(secret ? null : o.code, 'selectable' + (selection.has(o.index) ? ' selected' : ''),
-        `data-opt="${o.index}" title="${esc(secret ? 'Verdeckte Karte' : o.label)}"`);
+        `data-opt="${o.index}" title="${esc(secret ? 'Verdeckte Karte' : forViewer(o.label, human))}"`);
     }).join('')}</div>
     <div class="row">
       <button class="big-btn primary" id="selSheetConfirm">Bestätigen</button>
@@ -869,7 +870,7 @@ function maybeHumanModal() {
     case 'select_option': case 'announce_number': case 'announce_race': case 'announce_attrib': {
       openModal(`<h2>${esc(p.prompt || 'Wähle')}</h2>
         <div class="row" style="flex-direction:column;align-items:stretch">
-        ${p.actions.map((a) => `<button class="big-btn" data-act="${a.id}">${esc(a.label)}</button>`).join('')}
+        ${p.actions.map((a) => `<button class="big-btn" data-act="${a.id}">${esc(forViewer(a.label, human))}</button>`).join('')}
         </div>`, { must: true });
       $('modalCard').querySelectorAll('[data-act]').forEach((el) =>
         el.onclick = () => { closeModal(); doRespond({ actionId: +el.dataset.act }); });
@@ -882,7 +883,7 @@ function maybeHumanModal() {
       const grid = $('annGrid');
       const draw = (q) => {
         const list = p.actions.filter((a) => !q || (a.label + ' ' + (cards[a.code]?.name || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
-        grid.innerHTML = list.map((a) => sheetCardHtml(a.code, 'selectable', `data-act="${a.id}" title="${esc(a.label)}"`)).join('')
+        grid.innerHTML = list.map((a) => sheetCardHtml(a.code, 'selectable', `data-act="${a.id}" title="${esc(forViewer(a.label, human))}"`)).join('')
           || '<p>Keine passende Karte im unterstützten Kartenpool.</p>';
         grid.querySelectorAll('[data-act]').forEach((el) =>
           el.onclick = () => { closeModal(); doRespond({ actionId: +el.dataset.act }); });
@@ -895,7 +896,7 @@ function maybeHumanModal() {
       const keep = p.actions.find((a) => a.kind === 'keep');
       openModal(`<h2>${esc(p.prompt)}</h2>
         <div class="sheet-grid">${p.actions.filter((a) => a.kind === 'sort').map((a) =>
-          sheetCardHtml(a.code, 'selectable', `data-act="${a.id}" title="${esc(a.label)}"`)).join('')}</div>
+          sheetCardHtml(a.code, 'selectable', `data-act="${a.id}" title="${esc(forViewer(a.label, human))}"`)).join('')}</div>
         ${keep ? `<div class="row"><button class="big-btn" data-act="${keep.id}">${esc(keep.label)}</button></div>` : ''}`, { must: true });
       $('modalCard').querySelectorAll('[data-act]').forEach((el) =>
         el.onclick = () => { closeModal(); doRespond({ actionId: +el.dataset.act }); });
@@ -910,7 +911,7 @@ function maybeHumanModal() {
 }
 
 /* ---------------- Setup / Start / Spielende ---------------- */
-let setupChoice = { first: 'random', bo3: false };
+let setupChoice = { first: 'random', bo3: false, my: null, bot: 'preset:0' };
 function deckOptionsHtml(selected) {
   const saved = savedDecks();
   const opt = (v, label) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(label)}</option>`;
@@ -924,9 +925,11 @@ function resolveDeck(value) {
   return { name: src.name, main: [...src.main], extra: [...src.extra], side: [...(src.side || [])] };
 }
 function openSetup() {
-  // Erstes spielbares eigenes Deck vorwählen; ein leeres neues Deck würde den Start blockieren
-  const ownPlayable = savedDecks().findIndex((_, i) => !validatePlayable(resolveDeck('saved:' + i)));
-  const mySel = ownPlayable >= 0 ? 'saved:' + ownPlayable : 'preset:1';
+  // Vorwahl: letzte Auswahl, dann das aktive Deck aus dem Deck Manager, dann das erste spielbare
+  // eigene. Nicht spielbare (z. B. ein leeres neues Deck) würden den Start blockieren.
+  const saved = savedDecks(), active = saved.findIndex((d) => d.id && d.id === localStorage.getItem('edison-active-deck-v1'));
+  const mySel = [setupChoice.my, 'saved:' + active, ...saved.map((_, i) => 'saved:' + i)]
+    .find((v) => v && !validatePlayable(resolveDeck(v))) ?? 'preset:1';
   $('setupCard').className = 'modal-card';
   $('setupCard').style.width = 'min(96vw,640px)';
   $('setupCard').innerHTML = `
@@ -936,7 +939,7 @@ function openSetup() {
     <div class="setup-grid">
       <div><label>Dein Deck</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
       <div><label>Deck des Bots</label><select id="setupBot">${presets.map((d, i) =>
-        `<option value="preset:${i}" ${i === 0 ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+        `<option value="preset:${i}" ${'preset:' + i === setupChoice.bot ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
       <div><label>Wer beginnt?</label><div class="seg" id="setupFirst">
         <button data-v="random" class="${setupChoice.first === 'random' ? 'on' : ''}">🎲 Zufall</button>
         <button data-v="me" class="${setupChoice.first === 'me' ? 'on' : ''}">Ich</button>
@@ -963,6 +966,7 @@ function openSetup() {
     botDeckDef = resolveDeck($('setupBot').value);
     const err = validatePlayable(myDeckDef) || validatePlayable(botDeckDef);
     if (err) { $('setupErr').textContent = err; return; }
+    setupChoice.my = $('setupMy').value; setupChoice.bot = $('setupBot').value;
     match = { bo3: setupChoice.bo3, wins: [0, 0], game: 1, decks: [myDeckDef, botDeckDef] };
     $('setup').hidden = true;
     let first = setupChoice.first;
@@ -1137,7 +1141,7 @@ $('btnPause').onclick = () => {
 };
 $('btnSkip').onclick = () => { skipFx = true; };
 $('btnLog').onclick = () => {
-  $('logBox').textContent = duel ? duel.logFor(human).slice(-220).join('\n') : '';
+  $('logBox').textContent = duel ? displayLog(duel.logFor(human), human).slice(-220).join('\n') : '';
   $('drawer').hidden = false;
   $('logBox').scrollTop = $('logBox').scrollHeight;
 };
@@ -1153,16 +1157,23 @@ $('btnMenu').onclick = () => {
       <button class="big-btn primary" id="mClose">Zurück zum Duell</button>
     </div>`);
   $('mClose').onclick = closeModal;
-  $('mSetup').onclick = () => { closeModal(); runId++; openSetup(); };
-  $('mSurrender').onclick = () => {
-    closeModal();
+  $('mSetup').onclick = () => confirmEnd('Neues Duell beginnen?', 'Ja, neues Duell', () => { runId++; openSetup(); });
+  $('mSurrender').onclick = () => confirmEnd('Wirklich aufgeben?', 'Ja, aufgeben', () => {
     if (duel && !duel.ended) {
       duel.winner = bot; duel.ended = true;
       duel.log.push('Du hast aufgegeben.');
       render(); checkGameOver();
     }
-  };
+  });
 };
+// Rückfrage, damit ein falscher Tipp das laufende Duell nicht beendet
+function confirmEnd(question, yes, action) {
+  openModal(`<h2>${question}</h2><p>Das laufende ${match.bo3 ? 'Spiel' : 'Duell'} endet damit.</p>
+    <div class="row"><button class="big-btn" id="ceYes">${yes}</button>
+    <button class="big-btn primary" id="ceNo">Weiterspielen</button></div>`);
+  $('ceYes').onclick = () => { closeModal(); action(); };
+  $('ceNo').onclick = closeModal;
+}
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { dismissModal(); dismissSheet(); closeCtx(); $('drawer').hidden = true; }
 });

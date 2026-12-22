@@ -336,14 +336,30 @@
   }
 
   /* ---------- Katalogsuche / -filter ---------- */
+  // Zwei Schreibweisen ohne Umlaute, damit "Löwe", "Lowe" und "Loewe" dasselbe finden
+  function foldings(text) {
+    var low = String(text || '').toLowerCase();
+    var plain = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss'); };
+    return [plain(low), plain(low.normalize('NFC').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'))];
+  }
+  var searchCache = new WeakMap(); // je Karte nur einmal berechnen, nicht bei jedem Tastendruck
+  function searchText(c) {
+    var t = searchCache.get(c);
+    if (!t) {
+      t = foldings([c.name, c.nameEn, c.desc, c.descEn, c.archetype, c.archetypeEn].join('\n'));
+      searchCache.set(c, t);
+    }
+    return t;
+  }
+  // In den Kartendaten steht ein negativer Wert für "?"
+  function statLabel(v) { return v == null || v < 0 ? '?' : String(v); }
   function filterCards(cards, f, banMap) {
     f = f || {};
-    var q = (f.query || '').trim().toLowerCase();
+    var q = (f.query || '').trim();
+    var folded = foldings(q);
     return (cards || []).filter(function (c) {
       // Suche in beiden Sprachen
-      if (q && ![c.name, c.nameEn, c.desc, c.descEn, c.archetype, c.archetypeEn].some(function (s) {
-        return (s || '').toLowerCase().indexOf(q) >= 0;
-      })) return false;
+      if (q && !searchText(c).some(function (s, i) { return s.indexOf(folded[i]) >= 0; })) return false;
       if (f.type && (c.type + ' ' + c.frameType).toLowerCase().indexOf(String(f.type).toLowerCase()) < 0) return false;
       if (f.attribute && c.attribute !== f.attribute) return false;
       if (f.race && c.race !== f.race) return false;
@@ -482,7 +498,7 @@
     choose: choose, hypergeometricExactly: hypergeometricExactly,
     hypergeometricAtLeast: hypergeometricAtLeast, openingOdds: openingOdds,
     shuffle: shuffle, drawHand: drawHand,
-    filterCards: filterCards, sortCards: sortCards,
+    filterCards: filterCards, statLabel: statLabel, sortCards: sortCards,
     toYdk: toYdk, parseYdk: parseYdk,
     toTextDeck: toTextDeck, parseTextDeck: parseTextDeck,
     makeBackup: makeBackup, parseBackup: parseBackup

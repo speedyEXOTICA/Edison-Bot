@@ -4,7 +4,7 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v21';
+var CACHE_NAME = 'edison-deck-v22';
 var SHELL = [
   './', './index.html', './src/app/styles.css', './src/app/logic.js', './src/app/app.js',
   './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',

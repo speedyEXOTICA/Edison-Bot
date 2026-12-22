@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic;
-  var CACHE_NAME = 'edison-deck-v21';
+  var CACHE_NAME = 'edison-deck-v22';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
@@ -53,7 +53,7 @@
   function addDeck(deck, makeActive) {
     deck.id = uid(); deck.updatedAt = new Date().toISOString();
     state.decks.push(deck);
-    if (makeActive !== false) state.activeId = deck.id;
+    if (makeActive !== false) { state.activeId = deck.id; clearHand(); }
     saveDecks(); renderAll();
     return deck;
   }
@@ -115,10 +115,10 @@
     var badge = status ? '<span class="badge ' + esc(status) + '">' + esc(L.banLabel(status)) + '</span>' : '';
     var stats = L.isMonster(card)
       ? (card.level != null ? 'Stufe ' + card.level + ' · ' : '') +
-        (card.atk != null ? 'ATK ' + card.atk : '') + (card.def != null ? ' / DEF ' + card.def : '')
+        (card.atk != null ? 'ATK ' + L.statLabel(card.atk) : '') + (card.def != null ? ' / DEF ' + L.statLabel(card.def) : '')
       : esc(L.label(card.race || card.type));
     var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(card.id)];
-    return '<div class="' + cls + '" data-open-card="' + card.id + '" role="button" aria-label="Details: ' + esc(card.name) + '">' +
+    return '<div class="' + cls + '" data-open-card="' + card.id + '" role="button" tabindex="0" aria-label="Details: ' + esc(card.name) + '">' +
       badge +
       (embedded
         ? '<img alt="' + esc(card.name) + '" loading="lazy" data-card-img="' + card.id + '" src="' + embedded + '">'
@@ -166,7 +166,7 @@
     if (card.attribute) bits.push(L.label(card.attribute));
     if (card.race && L.isMonster(card)) bits.push(L.label(card.race));
     if (card.level != null) bits.push('Stufe ' + card.level);
-    if (card.atk != null) bits.push(card.atk + '/' + (card.def == null ? '?' : card.def));
+    if (card.atk != null) bits.push(L.statLabel(card.atk) + '/' + L.statLabel(card.def));
     return bits.filter(Boolean).join(' · ');
   }
 
@@ -230,6 +230,8 @@
   }
 
   /* ---------- Kartendetails (Zoom schließbar: X + Tippen auf den Hintergrund) ---------- */
+  var openedFrom = null; // dorthin kehrt der Tastaturfokus beim Schließen zurück
+  function copiesText(n) { return n + (n === 1 ? ' Kopie' : ' Kopien'); }
   function openCard(id) {
     var card = state.byId[id];
     if (!card) { toast('Karte ' + id + ' ist nicht im geladenen Katalog.'); return; }
@@ -245,11 +247,11 @@
       (card.attribute ? '<dt>Eigenschaft</dt><dd>' + esc(L.label(card.attribute)) + '</dd>' : '') +
       (card.race ? '<dt>' + (L.isMonster(card) ? 'Typ' : 'Untertyp') + '</dt><dd>' + esc(L.label(card.race)) + '</dd>' : '') +
       (card.level != null ? '<dt>Stufe</dt><dd>' + card.level + '</dd>' : '') +
-      (card.atk != null ? '<dt>ATK / DEF</dt><dd>' + card.atk + ' / ' + (card.def == null ? '?' : card.def) + '</dd>' : '') +
+      (card.atk != null ? '<dt>ATK / DEF</dt><dd>' + L.statLabel(card.atk) + ' / ' + L.statLabel(card.def) + '</dd>' : '') +
       (card.archetype ? '<dt>Archetyp</dt><dd>' + esc(card.archetype) + '</dd>' : '') +
       '<dt>Banlist</dt><dd>' + (status ? esc(L.banLabel(status)) + ' (max. ' + L.copyLimitOf(card.id, state.banMap) + ')' : 'Keine Beschränkung (max. 3)') + '</dd>' +
       '<dt>Passcode</dt><dd>' + card.id + '</dd>' +
-      '<dt>Im aktiven Deck</dt><dd>' + copies + (copies === 1 ? ' Kopie' : ' Kopien') + '</dd></dl>' +
+      '<dt>Im aktiven Deck</dt><dd id="modalCopies" data-id="' + card.id + '">' + copiesText(copies) + '</dd></dl>' +
       '<div class="modal-desc">' + esc(card.desc || 'Kein Text verfügbar.') + '</div>' +
       (card.edisonNote ? '<p class="edison-note"><strong>Edison (2010), anders als heute:</strong> ' + esc(card.edisonNote) +
         (card.edisonSimToday ? ' <em>Der Simulator spielt hier noch die heutige Fassung.</em>' : '') + '</p>' : '') +
@@ -260,9 +262,19 @@
                '<button class="btn ghost" data-add="side" data-id="' + card.id + '">+ Side</button>') +
       '</div></div></div>';
     wireImages($('modalBody'));
+    openedFrom = { el: document.activeElement, id: card.id };
     $('cardModal').hidden = false;
+    document.querySelector('.modal-close').focus({ preventScroll: true });
   }
-  function closeCard() { $('cardModal').hidden = true; }
+  function closeCard() {
+    if ($('cardModal').hidden) return;
+    $('cardModal').hidden = true;
+    // Nach +Main ist das Raster neu gezeichnet: dann die gleiche Karte im sichtbaren Bereich nehmen
+    var back = openedFrom && (openedFrom.el.isConnected ? openedFrom.el
+      : document.querySelector('.tab-panel:not([hidden]) [role=button][data-open-card="' + openedFrom.id + '"]'));
+    if (back) back.focus({ preventScroll: true });
+    openedFrom = null;
+  }
 
   /* ---------- Decks ---------- */
   function renderDeckSelect() {
@@ -277,7 +289,7 @@
       var name = g.card ? g.card.name : 'Karte ' + g.id + ' (nicht im Katalog)';
       var status = L.banStatusOf(g.id, state.banMap);
       return '<li>' + thumbHtml(g.id) + '<span class="copies">' + g.count + '×</span>' +
-        '<span class="nm" data-open-card="' + g.id + '">' + esc(name) +
+        '<span class="nm" role="button" tabindex="0" data-open-card="' + g.id + '">' + esc(name) +
         (status ? ' <span class="muted">(' + esc(L.banLabel(status)) + ')</span>' : '') + '</span>' +
         '<button class="mini" data-remove="' + zone + '" data-id="' + g.id + '" aria-label="Eine Kopie entfernen">−</button>' +
         '<button class="mini" data-add="' + zone + '" data-id="' + g.id + '" aria-label="Eine Kopie hinzufügen">+</button></li>';
@@ -293,7 +305,7 @@
       ['Monster', 'Zauber', 'Falle'].map(function (k) { return barRow(k, s.kinds[k], Math.max(1, s.main)); }).join('') +
       '<h3>Stufenkurve der Monster</h3>' +
       ['1-4', '5-6', '7+'].map(function (k) { return barRow('Stufe ' + k, s.curve[k] || 0, Math.max(1, s.monsters)); }).join('') +
-      '<p class="hint">Monster: ' + s.monsters + (s.avgLevel != null ? ' · Durchschnittsstufe ' + s.avgLevel : '') + '</p>';
+      '<p class="hint">Monster: ' + s.monsters + (s.avgLevel != null ? ' · Durchschnittsstufe ' + s.avgLevel.toLocaleString('de-DE') : '') + '</p>';
     var attrs = Object.keys(s.attributes).sort(function (a, b) { return s.attributes[b] - s.attributes[a]; });
     if (attrs.length) html += '<h3>Eigenschaften</h3>' + attrs.map(function (a) {
       return barRow(L.label(a), s.attributes[a], Math.max(1, s.monsters));
@@ -304,6 +316,7 @@
     }).join('');
     $('deckStats').innerHTML = html;
   }
+  function decimal(n) { return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function renderOdds(deck) {
     var groups = L.grouped(deck.main, state.byId);
     var sel = $('oddsCard'), cur = sel.value;
@@ -313,10 +326,11 @@
     if (cur && groups.some(function (g) { return String(g.id) === cur; })) sel.value = cur;
     var g = groups.find(function (x) { return String(x.id) === sel.value; });
     if (!g || deck.main.length === 0) { $('oddsOut').textContent = ''; return; }
+    function pct(p) { return decimal(p * 100) + ' %'; }
     function fmt(hand) {
       var o = L.openingOdds(deck.main.length, g.count, hand);
-      return hand + ' Karten auf der Hand: mindestens 1 Kopie ' + (o.atLeast1 * 100).toFixed(1) + '%' +
-        ' · genau: ' + o.exactly.map(function (p, k) { return k + '→' + (p * 100).toFixed(1) + '%'; }).join('  ');
+      return hand + ' Karten auf der Hand: mindestens 1 Kopie ' + pct(o.atLeast1) +
+        ' · genau: ' + o.exactly.map(function (p, k) { return k + '→' + pct(p); }).join('  ');
     }
     $('oddsOut').textContent = fmt(5) + '\n' + fmt(6) +
       '\n(Main Deck mit ' + deck.main.length + ' Karten, ' + g.count + '× enthalten — hypergeometrisch, ohne Zurücklegen)';
@@ -352,6 +366,8 @@
     fn(deck);
     deck.updatedAt = new Date().toISOString();
     saveDecks(); renderDeck(); renderCatalog(false);
+    var shown = $('modalCopies'); // offene Kartenansicht mitzählen lassen
+    if (shown) shown.textContent = copiesText(L.countCopies(deck)[shown.getAttribute('data-id')] || 0);
   }
   function addToDeck(id, zone) {
     var card = state.byId[id];
@@ -374,12 +390,13 @@
     $('handCards').innerHTML = state.hand.map(function (id) {
       var c = state.byId[id];
       var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(id)];
-      return '<span class="hand-card" data-open-card="' + id + '">' +
+      return '<span class="hand-card" role="button" tabindex="0" data-open-card="' + id + '">' +
         (embedded ? '<img alt="" src="' + embedded + '">' : '') +
         '<span>' + esc(c ? c.name : 'Karte ' + id) + '</span></span>';
     }).join('') || '<span class="muted">Noch keine Hand gezogen.</span>';
     $('handDraw').disabled = state.handRest.length === 0;
   }
+  function clearHand() { state.hand = []; state.handRest = []; renderHand(); } // gehört zum vorher aktiven Deck
   function drawOpening(n) {
     var deck = activeDeck();
     if (!deck || deck.main.length < n) { toast('Main Deck zu klein, um ' + n + ' Karten zu ziehen.'); return; }
@@ -405,7 +422,7 @@
         var decks = L.parseBackup(trimmed);
         decks.forEach(function (d) { d.id = uid(); state.decks.push(d); });
         if (decks.length) state.activeId = state.decks[state.decks.length - 1].id;
-        saveDecks(); renderAll();
+        clearHand(); saveDecks(); renderAll();
         toast('Backup wiederhergestellt: ' + decks.length + (decks.length === 1 ? ' Deck' : ' Decks') + ' hinzugefügt.');
         return;
       }
@@ -430,7 +447,6 @@
     var list = $('presetList');
     if (!state.presets.length) {
       list.innerHTML = '<p class="empty">Keine Presets geladen (presets.json fehlt oder ist leer).</p>';
-      $('presetDetail').innerHTML = '';
       return;
     }
     list.innerHTML = state.presets.map(function (p) {
@@ -445,21 +461,20 @@
         (state.openPresetId === p.id ? 'Schließen' : 'Öffnen') + '</button>' +
         '<button class="btn small" data-preset-copy="' + esc(p.id) + '">In meine Decks kopieren</button>' +
         '<button class="btn small ghost" data-preset-ydk="' + esc(p.id) + '">.ydk exportieren</button>' +
-        '</div></article>';
+        '</div></article>' + (state.openPresetId === p.id ? '<div id="presetDetail"></div>' : '');
     }).join('');
     var open = state.presets.find(function (p) { return p.id === state.openPresetId; });
-    if (!open) { $('presetDetail').innerHTML = ''; return; }
+    if (!open) return;
     function readOnlyZone(title, ids) {
       var groups = L.grouped(ids, state.byId);
       return '<div class="zone"><h2>' + title + ' <span class="count">(' + ids.length + ')</span></h2><ul class="zone-list">' +
         (groups.map(function (g) {
-          return '<li>' + thumbHtml(g.id) + '<span class="copies">' + g.count + '×</span><span class="nm" data-open-card="' + g.id + '">' +
+          return '<li>' + thumbHtml(g.id) + '<span class="copies">' + g.count + '×</span><span class="nm" role="button" tabindex="0" data-open-card="' + g.id + '">' +
             esc(g.card ? g.card.name : 'Karte ' + g.id) + '</span></li>';
         }).join('') || '<li class="empty">Leer</li>') + '</ul></div>';
     }
     var v = L.validateDeck(open, state.byId, state.banMap);
     $('presetDetail').innerHTML = '<h2 style="margin-top:1rem">' + esc(open.name) + '</h2>' +
-      (open.source ? '<p class="hint">Quelle: ' + esc(open.source) + '</p>' : '') +
       (v.legal ? '<p class="hint">✅ Edison-legal.</p>'
                : '<div class="legality bad">⚠️<ul>' + v.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>') +
       '<div class="zones">' + readOnlyZone('Main', open.main) + readOnlyZone('Extra', open.extra) + readOnlyZone('Side', open.side) + '</div>';
@@ -563,7 +578,7 @@
         : 'Service Worker: steuert diese Seite nicht (erster Aufruf? Neu laden – oder unsicherer Kontext).';
       var est = (navigator.storage && navigator.storage.estimate)
         ? navigator.storage.estimate().then(function (e) {
-            return '\nBelegter Speicher (geschätzt): ' + ((e.usage || 0) / 1048576).toFixed(1) + ' MB' +
+            return '\nBelegter Speicher (geschätzt): ' + decimal((e.usage || 0) / 1048576) + ' MB' +
               (e.quota ? ' von ~' + (e.quota / 1048576).toFixed(0) + ' MB verfügbar' : '') + '.';
           })
         : Promise.resolve('');
@@ -626,7 +641,12 @@
       if (pOpen) {
         var pid = pOpen.getAttribute('data-preset-open');
         state.openPresetId = state.openPresetId === pid ? null : pid;
-        renderPresets(); return;
+        // Beim Neuzeichnen bleibt der angetippte Knopf an seiner Stelle, die Liste klappt darunter auf
+        var before = pOpen.getBoundingClientRect().top;
+        renderPresets();
+        var again = document.querySelector('[data-preset-open="' + CSS.escape(pid) + '"]');
+        if (again) { window.scrollBy(0, again.getBoundingClientRect().top - before); again.focus({ preventScroll: true }); }
+        return;
       }
       var pCopy = e.target.closest('[data-preset-copy]');
       if (pCopy) {
@@ -642,11 +662,16 @@
       }
       if (e.target.closest('[data-close]')) closeCard();
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeCard();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-open-card]')) {
+        e.preventDefault(); openCard(Number(e.target.getAttribute('data-open-card')));
+      }
+    });
 
     $('deckSelect').addEventListener('change', function () {
       state.activeId = $('deckSelect').value; saveDecks();
-      state.hand = []; state.handRest = []; renderHand();
+      clearHand();
       renderDeck(); renderCatalog(false);
     });
     $('deckNew').addEventListener('click', function () {
@@ -666,7 +691,7 @@
       if (state.decks.length === 1) { toast('Das ist dein einziges Deck: Erstelle erst ein anderes, bevor du es löschst.'); return; }
       if (!confirm('"' + d.name + '" löschen? (Erstelle ein JSON-Backup, wenn du es behalten möchtest)')) return;
       state.decks = state.decks.filter(function (x) { return x.id !== d.id; });
-      state.activeId = state.decks[0].id; saveDecks(); renderAll();
+      state.activeId = state.decks[0].id; clearHand(); saveDecks(); renderAll();
     });
 
     $('hand5').addEventListener('click', function () { drawOpening(5); });

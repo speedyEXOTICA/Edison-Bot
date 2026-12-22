@@ -159,6 +159,10 @@ test('zweisprachige Karten: Anzeige, Suche, Import und Export', () => {
   for (const query of ['spiegelkraft', 'mirror force']) {
     assert.ok(L.filterCards(all, { query }, {}).includes(mirror), query);
   }
+  // Umlaute dürfen fehlen oder umschrieben sein
+  const lion = all.find((c) => c.name === 'Löwenzahn-Löwe');
+  for (const query of ['löwenzahn', 'Lowenzahn', 'LOEWENZAHN']) assert.ok(L.filterCards(all, { query }, {}).includes(lion), query);
+  assert.deepEqual([-1, null, 0, 1500].map(L.statLabel), ['?', '?', '0', '1500']);
   // Import in beiden Sprachen, auch gemischt
   const { deck, unknown } = L.parseTextDeck('Main Deck\n1x Spiegelkraft\n2x Mirror Force', all);
   assert.deepEqual([deck.main, unknown], [[mirror.id, mirror.id, mirror.id], []]);

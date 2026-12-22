@@ -61,6 +61,20 @@ export function validateDeck(deck, cards, banlist) {
   return { ok: errors.length === 0, errors };
 }
 
+// Protokollzeilen und Beschriftungen für die Anzeige: "Du/Bot" statt "S1/S2", ohne Ladezeilen der Engine
+const VERBS = { zieht: 'ziehst', erhält: 'erhältst', zahlt: 'zahlst', beschwört: 'beschwörst', setzt: 'setzt', deklariert: 'deklarierst' };
+export function forViewer(text, viewer) {
+  const me = `S${viewer + 1}`;
+  return text
+    .replace(/^— Zug (\d+): Spieler (\d) —$/, (_, turn, n) => `— Zug ${turn}: ${+n === viewer + 1 ? 'Du' : 'Bot'} —`)
+    .replace(/^Duellende: Sieger ist S(\d).*$/, (_, n) => `Duellende: ${+n === viewer + 1 ? 'Du gewinnst' : 'Der Bot gewinnt'}`)
+    .replace(/^(S[12]) (\p{L}+)/u, (all, who, verb) => (VERBS[verb] ? `${who === me ? `Du ${VERBS[verb]}` : `Bot ${verb}`}` : all))
+    .replace(/ (S[12])\)/g, (_, who) => (who === me ? ', du)' : ', Bot)'))
+    .replace(/\((S[12])\)/g, (_, who) => (who === me ? '(du)' : '(Bot)'))
+    .replace(/\bS[12]\b/g, (who) => (who === me ? 'Du' : 'Bot'));
+}
+export const displayLog = (lines, viewer) => lines.filter((l) => !l.startsWith('[core] loadScript')).map((l) => forViewer(l, viewer));
+
 export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed, onLog, setup = [], startingLP = 8000 }) {
   const {
     default: createCore, OcgDuelMode, OcgLocation, OcgPosition,
