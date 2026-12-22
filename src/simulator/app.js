@@ -7,6 +7,8 @@ import { createEdisonDuel, validateDeck, forViewer, displayLog } from './engine/
 import { botSideboard } from './engine/bot.js';
 import { decideChainPrompt } from './engine/chain-mode.js';
 
+const { t: T, lang } = globalThis.EdisonSprache; // sprache.js lädt die Seite vor diesem Modul
+
 const $ = (id) => document.getElementById(id);
 const LOC = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 16, REMOVED: 32, EXTRA: 64 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,29 +34,29 @@ try {
   [cards, scripts, presets, banlist, german, edisonScripts, errata, terms] = await Promise.all([
     loadMerged('cards'), loadMerged('scripts'),
     fetchJson('../data/engine/decks.json'), fetchJson('../data/engine/banlist-2010-03.json'),
-    fetchJson('../data/catalog/cards-de.json').catch(() => ({})), // fehlt: Karten auf Englisch
+    fetchJson('../data/catalog/cards-de.json').catch(() => ({})), // fehlt: alle Karten auf Englisch
     fetchJson('../data/engine/scripts-edison.json'),
     fetchJson('../data/catalog/edison-errata.json').catch(() => ({})),
     fetchJson('../data/catalog/begriffe-de.json').catch(() => ({})), // fehlt: Effekt-Abfragen auf Englisch
   ]);
   // Deutsch nur für die Anzeige: name/desc bleiben englisch, weil der Bot darauf prüft.
   for (const [code, [nameDe, descDe]] of Object.entries(german))
-    if (cards[code]) Object.assign(cards[code], { nameDe, descDe });
-  for (const card of Object.values(cards))
+    if (cards[code]) Object.assign(cards[code], { german: [nameDe, descDe] }, lang === 'de' && { nameDe, descDe });
+  if (lang === 'de') for (const card of Object.values(cards))
     card.stringsDe = card.strings?.map((s) => terms.effekte?.[s] ?? s);
   Object.assign(scripts, edisonScripts); // Kartenwirkung von 2010 statt heutiger Errata
   for (const [code, e] of Object.entries(errata)) {
     if (!cards[code]) continue;
     cards[code].edison = e;
-    if (e.de) cards[code].descDe = e.de;
+    if (e.de && lang === 'de') cards[code].descDe = e.de;
   }
 } catch (e) {
-  $('loadingText').textContent = 'Fehler beim Laden der Daten: ' + e.message;
+  $('loadingText').textContent = T('Fehler beim Laden der Daten: {0}', e.message);
   throw e;
 }
 if (!Array.isArray(presets)) presets = Object.values(presets);
 const cardName = (code) => cards[code]?.nameDe ?? cards[code]?.name ?? ('#' + code);
-const cardText = (code) => cards[code]?.descDe ?? cards[code]?.desc ?? '';
+const cardText = (code) => cards[code]?.descDe ?? cards[code]?.edison?.en ?? cards[code]?.desc ?? '';
 const imgOf = (code) => (window.EDISON_IMAGES || {})[String(code)] || null;
 
 function savedDecks() {
@@ -93,7 +95,7 @@ function cardInner(code, opts = {}) {
   if (img) return `<img src="${img}" alt="${esc(cardName(code))}" draggable="false">`;
   if (!code) return '';
   if (info && (info.type & 0x4000)) return `<div class="fallback token" title="${esc(cardName(code))}"><div>
-    <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/-?Spielmarken?$/, ''))}</b><i>Spielmarke</i></div></div>`;
+    <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/(-?Spielmarken?| Token)$/, ''))}</b><i>${T('Spielmarke')}</i></div></div>`;
   return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${statLabel(info.attack)}/${statLabel(info.defense)}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>`;
 }
 function statsHtml(c) {
@@ -134,17 +136,17 @@ function render() {
   if (!duel) return;
   const st = state();
   const me = st.players[human], opp = st.players[bot];
-  $('myName').textContent = myDeckDef?.name || 'Du';
+  $('myName').textContent = myDeckDef?.name || T('Du');
   $('oppName').textContent = 'Bot · ' + (botDeckDef?.name || '');
   tweenLp(human, st.lp[human]); tweenLp(bot, st.lp[bot]);
-  $('turnLabel').textContent = duel.ended ? 'Duell beendet' :
-    `Zug ${st.turn} · ${st.turnPlayer === human ? 'du' : 'Gegner'}`;
+  $('turnLabel').textContent = duel.ended ? T('Duell beendet') :
+    T('Zug {0} · {1}', st.turn, T(st.turnPlayer === human ? 'du' : 'Gegner'));
   $('phaseLabel').textContent = st.phaseName || '';
   const chain = st.chain || [];
   $('chainPill').hidden = !chain.length;
   if (chain.length) $('chainPill').textContent =
-    `Kette ${chain.length}: ${chain.map((c) => c.name).join(' → ')}`;
-  $('matchScore').textContent = match.bo3 ? `Match ${match.wins[0]}–${match.wins[1]} · Spiel ${match.game}` : '';
+    T('Kette {0}: {1}', chain.length, chain.map((c) => c.name).join(' → '));
+  $('matchScore').textContent = match.bo3 ? T('Match {0}–{1} · Spiel {2}', ...match.wins, match.game) : '';
 
   // gegnerische Hand (Kartenrücken als Fächer)
   const oh = $('oppHand'); oh.innerHTML = '';
@@ -169,19 +171,19 @@ function render() {
   };
   const pile = (z) => { const p = document.createElement('div'); p.className = 'pile'; z.appendChild(p); };
   // Zauber-/Fallenreihe des Gegners: [Spielfeldzauber, 5 Zonen, Deck]
-  addZone('fieldzone', 'Feld', `p${bot}-l8-s5`, opp.spells[5], bot, LOC.SZONE, 5);
+  addZone('fieldzone', T('Feld'), `p${bot}-l8-s5`, opp.spells[5], bot, LOC.SZONE, 5);
   for (let i = 0; i < 5; i++) addZone('szone', '', `p${bot}-l8-s${i}`, opp.spells[i], bot, LOC.SZONE, i);
   pile(addZone('sidezone', 'Deck', `p${bot}-l1`, null, bot, LOC.DECK, 0, opp.deckCount));
   // Monsterreihe des Gegners: [Extra, 5 Zonen, Friedhof]
   pile(addZone('sidezone', 'Extra', `p${bot}-l64`, null, bot, LOC.EXTRA, 0, opp.extraCount));
   for (let i = 0; i < 5; i++) addZone('mzone', '', `p${bot}-l4-s${i}`, opp.monsters[i], bot, LOC.MZONE, i);
-  addZone('sidezone', 'Friedhof', `p${bot}-l16`, opp.grave[opp.grave.length - 1] || null, bot, LOC.GRAVE, Math.max(0, opp.grave.length - 1), opp.grave.length);
+  addZone('sidezone', lang === 'en' ? 'GY' : 'Friedhof', `p${bot}-l16`, opp.grave[opp.grave.length - 1] || null, bot, LOC.GRAVE, Math.max(0, opp.grave.length - 1), opp.grave.length);
   // meine Monsterreihe
   pile(addZone('sidezone', 'Extra', `p${human}-l64`, null, human, LOC.EXTRA, 0, me.extraCount));
   for (let i = 0; i < 5; i++) addZone('mzone', '', `p${human}-l4-s${i}`, me.monsters[i], human, LOC.MZONE, i);
-  addZone('sidezone', 'Friedhof', `p${human}-l16`, me.grave[me.grave.length - 1] || null, human, LOC.GRAVE, Math.max(0, me.grave.length - 1), me.grave.length);
+  addZone('sidezone', lang === 'en' ? 'GY' : 'Friedhof', `p${human}-l16`, me.grave[me.grave.length - 1] || null, human, LOC.GRAVE, Math.max(0, me.grave.length - 1), me.grave.length);
   // meine Zauber-/Fallenreihe
-  addZone('fieldzone', 'Feld', `p${human}-l8-s5`, me.spells[5], human, LOC.SZONE, 5);
+  addZone('fieldzone', T('Feld'), `p${human}-l8-s5`, me.spells[5], human, LOC.SZONE, 5);
   for (let i = 0; i < 5; i++) addZone('szone', '', `p${human}-l8-s${i}`, me.spells[i], human, LOC.SZONE, i);
   pile(addZone('sidezone', 'Deck', `p${human}-l1`, null, human, LOC.DECK, 0, me.deckCount));
 
@@ -229,7 +231,7 @@ function tweenLp(player, target) {
 }
 
 /* ---------------- Hinweise, markierte Aktionen ---------------- */
-const PHASE_ACTIONS = { to_bp: 'Battle Phase ▶', to_m2: 'Main Phase 2 ▶', to_ep: 'Zug beenden ⏭' };
+const PHASE_ACTIONS = { to_bp: 'Battle Phase ▶', to_m2: 'Main Phase 2 ▶', to_ep: T('Zug beenden ⏭') };
 function renderPrompt(st) {
   const bar = $('promptBar'), txt = $('promptText'), btns = $('promptBtns');
   const phaseBtn = $('phaseBtn');
@@ -240,7 +242,7 @@ function renderPrompt(st) {
   if (!p) { bar.hidden = true; return; }
   if (p.player !== human) {
     bar.hidden = false; bar.className = '';
-    txt.textContent = '🤖 Der Gegner ist am Zug…';
+    txt.textContent = T('🤖 Der Gegner ist am Zug…');
     return;
   }
   bar.className = p.kind === 'select_chain' ? 'chain' : '';
@@ -254,8 +256,8 @@ function renderPrompt(st) {
   if (p.multi) {
     bar.hidden = true;
     const sb = $('selectBar'); sb.hidden = false;
-    $('selectText').textContent = `${p.prompt || 'Auswählen'} (${selection.size}/${p.multi.min}–${p.multi.max}` +
-      (p.multi.sum ? `, Summe ${p.multi.sum([...selection])}/${p.multi.amount}` : '') + ')';
+    $('selectText').textContent = `${p.prompt || T('Auswählen')} (${selection.size}/${p.multi.min}–${p.multi.max}` +
+      (p.multi.sum ? T(', Summe {0}/{1}', p.multi.sum([...selection]), p.multi.amount) : '') + ')';
     $('selectConfirm').disabled = !p.multi.valid([...selection]);
     $('selectConfirm').onclick = () => { closeSheet(); doRespond({ selection: [...selection] }); };
     $('selectCancel').hidden = !p.multi.canCancel;
@@ -265,24 +267,24 @@ function renderPrompt(st) {
   if (p.kind === 'select_unselect_card') {
     bar.hidden = true;
     const sb = $('selectBar'); sb.hidden = false;
-    $('selectText').textContent = `${p.prompt || 'Materialien auswählen'} (${p.selectedCount || 0} gewählt)`;
+    $('selectText').textContent = T('{0} ({1} gewählt)', p.prompt || T('Materialien auswählen'), p.selectedCount || 0);
     const fin = p.actions.find((a) => a.kind === 'finish' || a.kind === 'cancel');
     $('selectConfirm').disabled = !fin;
-    $('selectConfirm').textContent = fin?.kind === 'cancel' ? 'Abbrechen' : 'Bestätigen';
+    $('selectConfirm').textContent = T(fin?.kind === 'cancel' ? 'Abbrechen' : 'Bestätigen');
     $('selectConfirm').onclick = () => fin && doRespond({ actionId: fin.id });
     $('selectCancel').hidden = true;
     return;
   }
-  $('selectConfirm').textContent = 'Bestätigen';
+  $('selectConfirm').textContent = T('Bestätigen');
   bar.hidden = false;
   const hints = {
-    select_idlecmd: 'Tippe auf eine Karte oder ziehe sie, um sie zu spielen',
-    select_battlecmd: 'Tippe auf ein Monster, um anzugreifen',
-    select_chain: '⚡ Möchtest du in einer Kette antworten? Tippe auf eine markierte Karte',
-    select_place: 'Tippe auf die markierte Zone',
-    select_disfield: p.collect?.left > 1 ? `Tippe auf ${p.collect.left} Zonen, die gesperrt werden sollen` : 'Tippe auf die Zone, die gesperrt werden soll',
+    select_idlecmd: T('Tippe auf eine Karte oder ziehe sie, um sie zu spielen'),
+    select_battlecmd: T('Tippe auf ein Monster, um anzugreifen'),
+    select_chain: T('⚡ Möchtest du in einer Kette antworten? Tippe auf eine markierte Karte'),
+    select_place: T('Tippe auf die markierte Zone'),
+    select_disfield: p.collect?.left > 1 ? T('Tippe auf {0} Zonen, die gesperrt werden sollen', p.collect.left) : T('Tippe auf die Zone, die gesperrt werden soll'),
   };
-  txt.textContent = hints[p.kind] || p.prompt || 'Du bist dran';
+  txt.textContent = hints[p.kind] || p.prompt || T('Du bist dran');
   // Der runde Knopf zeigt die nächste Phase, weitere mögliche Phasen stehen daneben
   for (const a of morePhases) {
     const b = document.createElement('button');
@@ -294,7 +296,7 @@ function renderPrompt(st) {
     const pass = p.actions.find((a) => a.kind === 'pass');
     if (pass) {
       const b = document.createElement('button');
-      b.className = 'big-btn'; b.textContent = 'Nicht antworten';
+      b.className = 'big-btn'; b.textContent = T('Nicht antworten');
       b.onclick = () => doRespond({ actionId: pass.id });
       btns.appendChild(b);
     }
@@ -370,7 +372,7 @@ function onZoneTap(controller, location, sequence, el) {
   }
   if (location === LOC.GRAVE || location === LOC.REMOVED) openPileSheet(controller, 'grave');
   else if (location === LOC.EXTRA) openPileSheet(controller, 'extra');
-  else if (location === LOC.DECK) flashPrompt(`${controller === human ? 'Dein Deck' : 'Gegnerisches Deck'}: ${state().players[controller].deckCount} Karten`);
+  else if (location === LOC.DECK) flashPrompt(T(controller === human ? 'Dein Deck: {0} Karten' : 'Gegnerisches Deck: {0} Karten', state().players[controller].deckCount));
 }
 function flashPrompt(msg) {
   const bar = $('promptBar'); bar.hidden = false; bar.className = '';
@@ -378,16 +380,16 @@ function flashPrompt(msg) {
   setTimeout(() => { if (duel && !duel.ended) render(); }, 1600);
 }
 const ACT_LABEL = {
-  summon: '⬆ Normalbeschwörung', monster_set: '⬇ Monster setzen',
-  special_summon: '✨ Spezialbeschwörung', spell_set: '⬇ Setzen',
-  activate: '⚡ Effekt aktivieren', chain: '⚡ In Kette aktivieren',
-  attack: '⚔ Angreifen', pos_change: '🔄 Position ändern',
-  select: '✓ Auswählen', unselect: '✗ Abwählen',
+  summon: T('⬆ Normalbeschwörung'), monster_set: T('⬇ Monster setzen'),
+  special_summon: T('✨ Spezialbeschwörung'), spell_set: T('⬇ Setzen'),
+  activate: T('⚡ Effekt aktivieren'), chain: T('⚡ In Kette aktivieren'),
+  attack: T('⚔ Angreifen'), pos_change: T('🔄 Position ändern'),
+  select: T('✓ Auswählen'), unselect: T('✗ Abwählen'),
 };
 function openCtxMenu(anchorEl, code, acts) {
   closeCtx();
   const menu = $('ctxMenu');
-  menu.innerHTML = `<div class="ctx-title">${esc(code ? cardName(code) : 'Karte')}</div>`;
+  menu.innerHTML = `<div class="ctx-title">${esc(code ? cardName(code) : T('Verdeckte Karte'))}</div>`;
   const order = ['summon', 'special_summon', 'attack', 'activate', 'chain', 'monster_set', 'spell_set', 'pos_change', 'select', 'unselect'];
   [...acts].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).forEach((a) => {
     const b = document.createElement('button');
@@ -398,7 +400,7 @@ function openCtxMenu(anchorEl, code, acts) {
   });
   if (code) {
     const z = document.createElement('button');
-    z.textContent = '🔍 Vergrößern';
+    z.textContent = T('🔍 Vergrößern');
     z.onclick = () => { closeCtx(); closeSheet(); openZoom(code); };
     menu.appendChild(z);
   }
@@ -492,15 +494,18 @@ $('modal').addEventListener('pointerdown', (e) => { if (e.target === $('modal'))
 function openZoom(code) {
   const info = cards[code];
   const img = imgOf(code);
+  // Name und Text der jeweils anderen Sprache
+  const other = lang === 'en' ? { lang: 'de', name: info?.german?.[0], text: info?.edison?.de ?? info?.german?.[1] }
+    : { lang: 'en', name: info?.name, text: info?.descDe && (info.edison?.en ?? info.desc) };
   openModal(`
     ${img ? `<img class="zoom-img" src="${img}" alt="">` : `<div class="zoom-img" style="display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem">${esc(cardName(code))}</div>`}
     <h2>${esc(cardName(code))}</h2>
-    ${info?.nameDe && info.nameDe !== info.name ? `<div lang="en" style="color:var(--mut)">${esc(info.name)}</div>` : ''}
+    ${other.name && other.name !== cardName(code) ? `<div lang="${other.lang}" style="color:var(--mut)">${esc(other.name)}</div>` : ''}
     ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${statLabel(info.attack)} / DEF ${statLabel(info.defense)}</div>` : ''}
     <div class="card-text">${esc(cardText(code))}</div>
-    ${info?.edison ? `<div class="edison-note"><b>Edison (2010), anders als heute:</b> ${esc(info.edison.note)}${info.edison.simToday ? ' <i>Der Simulator spielt hier noch die heutige Fassung.</i>' : ''}</div>` : ''}
-    ${info?.descDe ? `<details><summary>Englischer Text</summary><div class="card-text" lang="en">${esc(info.edison?.en ?? info.desc)}</div></details>` : ''}
-    <div class="row"><button class="big-btn primary" onclick="document.getElementById('modal').hidden=true">Schließen ✕</button></div>`);
+    ${info?.edison ? `<div class="edison-note"><b>${T('Edison (2010), anders als heute:')}</b> ${esc((lang === 'en' && info.edison.noteEn) || info.edison.note)}${info.edison.simToday ? ` <i>${T('Der Simulator spielt hier noch die heutige Fassung.')}</i>` : ''}</div>` : ''}
+    ${other.text ? `<details><summary>${T('Englischer Text')}</summary><div class="card-text" lang="${other.lang}">${esc(other.text)}</div></details>` : ''}
+    <div class="row"><button class="big-btn primary" onclick="document.getElementById('modal').hidden=true">${T('Schließen ✕')}</button></div>`);
 }
 function openSheet(html, { must = false } = {}) {
   $('sheet').dataset.must = must ? '1' : '';
@@ -520,7 +525,7 @@ function sheetCardHtml(code, extraCls = '', data = '') {
 function openPileSheet(controller, which) {
   const st = state();
   const pl = st.players[controller];
-  const title = which === 'extra' ? 'Extra Deck' : 'Friedhof';
+  const title = which === 'extra' ? 'Extra Deck' : T('Friedhof');
   const list = which === 'extra' ? pl.extra : pl.grave;
   const ban = which === 'grave' ? pl.banished : [];
   // Karten mit spielbarem Effekt sind markiert und öffnen beim Antippen ihr Menü
@@ -530,10 +535,10 @@ function openPileSheet(controller, which) {
     const key = `p${controller}-l${c.location}-s${c.sequence}`;
     return sheetCardHtml(c.code, map.has(key) ? 'selectable' : '', `data-zoom="${c.code}" data-pile="${key}"`);
   };
-  openSheet(`<h2>${title} ${controller === human ? '(du)' : '(Gegner)'} · ${list.length}</h2>
-    <div class="sheet-grid">${list.map(pileCard).join('') || '<p>Keine Karten.</p>'}</div>
-    ${ban.length ? `<h2>Verbannt · ${ban.length}</h2><div class="sheet-grid">${ban.map(pileCard).join('')}</div>` : ''}
-    <div class="row"><button class="big-btn primary" id="sheetClose">Schließen ✕</button></div>`);
+  openSheet(`<h2>${title} ${T(controller === human ? '(du)' : '(Gegner)')} · ${list.length}</h2>
+    <div class="sheet-grid">${list.map(pileCard).join('') || `<p>${T('Keine Karten.')}</p>`}</div>
+    ${ban.length ? `<h2>${T('Verbannt')} · ${ban.length}</h2><div class="sheet-grid">${ban.map(pileCard).join('')}</div>` : ''}
+    <div class="row"><button class="big-btn primary" id="sheetClose">${T('Schließen ✕')}</button></div>`);
   $('sheetClose').onclick = closeSheet;
   $('sheetCard').querySelectorAll('[data-zoom]').forEach((el) =>
     el.onclick = () => {
@@ -545,12 +550,12 @@ function openPileSheet(controller, which) {
 function openExtraSheet(summons) {
   const st = state();
   const extra = st.players[human].extra;
-  openSheet(`<h2>Extra Deck — zum Beschwören antippen</h2>
+  openSheet(`<h2>${T('Extra Deck — zum Beschwören antippen')}</h2>
     <div class="sheet-grid">${extra.map((c, i) => {
       const act = summons.find((a) => a.sequence === i);
       return sheetCardHtml(c.code, act ? 'selectable' : '', `data-extra="${i}" style="${act ? '' : 'opacity:.45'}"`);
     }).join('')}</div>
-    <div class="row"><button class="big-btn" id="sheetClose">Schließen ✕</button></div>`);
+    <div class="row"><button class="big-btn" id="sheetClose">${T('Schließen ✕')}</button></div>`);
   $('sheetClose').onclick = closeSheet;
   $('sheetCard').querySelectorAll('[data-extra]').forEach((el) => {
     el.onclick = () => {
@@ -568,7 +573,7 @@ function openStepSheet() {
     <div class="sheet-grid">${p.actions.filter((a) => a.kind === 'select' || a.kind === 'unselect').map((a) => {
       const secret = a.secret?.[human];
       return sheetCardHtml(secret ? null : a.code, a.kind === 'unselect' ? 'selected' : 'selectable',
-        `data-act="${a.id}" title="${esc(secret ? 'Verdeckte Karte' : forViewer(a.label, human))}"`);
+        `data-act="${a.id}" title="${esc(secret ? T('Verdeckte Karte') : forViewer(a.label, human))}"`);
     }).join('')}</div>
     ${fin ? `<div class="row"><button class="big-btn primary" data-act="${fin.id}">${esc(fin.label)}</button></div>` : ''}`, { must: true });
   $('sheetCard').querySelectorAll('[data-act]').forEach((el) =>
@@ -577,15 +582,15 @@ function openStepSheet() {
 function openSelectionSheet() {
   const p = duel.pending;
   if (!p?.multi) return;
-  openSheet(`<h2>${esc(p.prompt || 'Auswählen')}</h2>
+  openSheet(`<h2>${esc(p.prompt || T('Auswählen'))}</h2>
     <div class="sheet-grid" id="selGrid">${p.multi.options.map((o) => {
       const secret = o.secret?.[human];
       return sheetCardHtml(secret ? null : o.code, 'selectable' + (selection.has(o.index) ? ' selected' : ''),
-        `data-opt="${o.index}" title="${esc(secret ? 'Verdeckte Karte' : forViewer(o.label, human))}"`);
+        `data-opt="${o.index}" title="${esc(secret ? T('Verdeckte Karte') : forViewer(o.label, human))}"`);
     }).join('')}</div>
     <div class="row">
-      <button class="big-btn primary" id="selSheetConfirm">Bestätigen</button>
-      ${p.multi.canCancel ? '<button class="big-btn" id="selSheetCancel">Abbrechen</button>' : ''}
+      <button class="big-btn primary" id="selSheetConfirm">${T('Bestätigen')}</button>
+      ${p.multi.canCancel ? '<button class="big-btn" id="selSheetCancel">' + T('Abbrechen') + '</button>' : ''}
     </div>`, { must: true });
   $('sheetCard').querySelectorAll('[data-opt]').forEach((el) =>
     el.onclick = () => toggleSelection(+el.dataset.opt));
@@ -708,7 +713,7 @@ async function playEvents(events) {
     if (skipFx && e.kind !== 'win') break;
     switch (e.kind) {
       case 'new_turn':
-        await banner(e.player === human ? 'Dein Zug' : 'Zug des Gegners', 780); break;
+        await banner(T(e.player === human ? 'Dein Zug' : 'Zug des Gegners'), 780); break;
       case 'draw': {
         const from = rectOf(zoneKey(e.player, LOC.DECK, 0));
         const to = e.player === human ? $('myHand').getBoundingClientRect() : rectOf('oppHand');
@@ -759,7 +764,7 @@ async function playEvents(events) {
         }
         break;
       }
-      case 'coin': await banner('🪙 ' + (e.results?.map((r) => r ? 'Kopf' : 'Zahl').join(' · ') || ''), 700); break;
+      case 'coin': await banner('🪙 ' + (e.results?.map((r) => T(r ? 'Kopf' : 'Zahl')).join(' · ') || ''), 700); break;
       case 'dice': await banner('🎲 ' + (e.results?.join(' · ') || ''), 700); break;
       case 'win': break; // wird vom Overlay am Duellende behandelt
     }
@@ -783,7 +788,7 @@ async function doRespond(choice) {
     await runBot();
   } catch (err) {
     console.error(err);
-    flashPrompt('Fehler: ' + err.message);
+    flashPrompt(T('Fehler: {0}', err.message));
   }
   if (run !== runId) return;
   busy = false;
@@ -846,10 +851,10 @@ function maybeHumanModal() {
       const no = p.actions.find((a) => a.kind === 'no');
       const img = p.code ? imgOf(p.code) : null;
       openModal(`${img ? `<img class="zoom-img" style="width:min(46vw,190px)" src="${img}" alt="">` : ''}
-        <h2>${esc(p.prompt || 'Aktivieren?')}</h2>
+        <h2>${esc(p.prompt || T('Aktivieren?'))}</h2>
         <div class="row">
-          <button class="big-btn primary" id="ynYes">${p.kind === 'select_effectyn' ? 'Ja, aktivieren' : 'Ja'}</button>
-          <button class="big-btn" id="ynNo">Nein</button>
+          <button class="big-btn primary" id="ynYes">${T(p.kind === 'select_effectyn' ? 'Ja, aktivieren' : 'Ja')}</button>
+          <button class="big-btn" id="ynNo">${T('Nein')}</button>
         </div>`, { must: true });
       $('ynYes').onclick = () => { closeModal(); doRespond({ actionId: yes.id }); };
       $('ynNo').onclick = () => { closeModal(); doRespond({ actionId: no.id }); };
@@ -857,7 +862,7 @@ function maybeHumanModal() {
     }
     case 'select_position': {
       const img = p.code ? imgOf(p.code) : null;
-      const labels = { 1: 'Angriff', 2: 'Verdeckter Angriff', 4: 'Verteidigung', 8: 'Verdeckte Verteidigung' };
+      const labels = { 1: T('Angriff'), 2: T('Verdeckter Angriff'), 4: T('Verteidigung'), 8: T('Verdeckte Verteidigung') };
       openModal(`<h2>${esc(p.prompt || 'Position')}</h2>
         <div class="pos-choices">${p.actions.map((a) => `
           <button class="pos-choice ${(a.position & 12) ? 'def' : ''}" data-pos="${a.id}">
@@ -868,7 +873,7 @@ function maybeHumanModal() {
       break;
     }
     case 'select_option': case 'announce_number': case 'announce_race': case 'announce_attrib': {
-      openModal(`<h2>${esc(p.prompt || 'Wähle')}</h2>
+      openModal(`<h2>${esc(p.prompt || T('Wähle'))}</h2>
         <div class="row" style="flex-direction:column;align-items:stretch">
         ${p.actions.map((a) => `<button class="big-btn" data-act="${a.id}">${esc(forViewer(a.label, human))}</button>`).join('')}
         </div>`, { must: true });
@@ -877,14 +882,14 @@ function maybeHumanModal() {
       break;
     }
     case 'announce_card': {
-      openModal(`<h2>Nenne eine Karte</h2>
-        <input type="search" id="annSearch" placeholder="Kartenname suchen…">
+      openModal(`<h2>${T('Nenne eine Karte')}</h2>
+        <input type="search" id="annSearch" placeholder="${T('Kartenname suchen…')}">
         <div class="sheet-grid" id="annGrid"></div>`, { must: true });
       const grid = $('annGrid');
       const draw = (q) => {
-        const list = p.actions.filter((a) => !q || (a.label + ' ' + (cards[a.code]?.name || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
+        const list = p.actions.filter((a) => !q || (a.label + ' ' + (cards[a.code]?.name || '') + ' ' + (cards[a.code]?.german?.[0] || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
         grid.innerHTML = list.map((a) => sheetCardHtml(a.code, 'selectable', `data-act="${a.id}" title="${esc(forViewer(a.label, human))}"`)).join('')
-          || '<p>Keine passende Karte im unterstützten Kartenpool.</p>';
+          || `<p>${T('Keine passende Karte im unterstützten Kartenpool.')}</p>`;
         grid.querySelectorAll('[data-act]').forEach((el) =>
           el.onclick = () => { closeModal(); doRespond({ actionId: +el.dataset.act }); });
       };
@@ -912,11 +917,15 @@ function maybeHumanModal() {
 
 /* ---------------- Setup / Start / Spielende ---------------- */
 let setupChoice = { first: 'random', bo3: false, my: null, bot: 'preset:0' };
+try {
+  Object.assign(setupChoice, JSON.parse(sessionStorage.getItem('edison-setup') || '{}'));
+  sessionStorage.removeItem('edison-setup');
+} catch { /* egal */ }
 function deckOptionsHtml(selected) {
   const saved = savedDecks();
   const opt = (v, label) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(label)}</option>`;
-  return (saved.length ? `<optgroup label="Deine Decks">${saved.map((d, i) => opt('saved:' + i, d.name)).join('')}</optgroup>` : '') +
-    `<optgroup label="Edison-Presets">${presets.map((d, i) => opt('preset:' + i, d.name)).join('')}</optgroup>`;
+  return (saved.length ? `<optgroup label="${T('Deine Decks')}">${saved.map((d, i) => opt('saved:' + i, d.name)).join('')}</optgroup>` : '') +
+    `<optgroup label="${T('Edison-Presets')}">${presets.map((d, i) => opt('preset:' + i, d.name)).join('')}</optgroup>`;
 }
 function resolveDeck(value) {
   const [kind, idx] = value.split(':');
@@ -933,24 +942,26 @@ function openSetup() {
   $('setupCard').className = 'modal-card';
   $('setupCard').style.width = 'min(96vw,640px)';
   $('setupCard').innerHTML = `
-    <h2>⚔ Edison-Duell</h2>
-    <p style="color:var(--mut);margin:.2rem 0 .9rem">EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) ·
-    heuristischer Bot, nicht auf Turnierniveau · Preset-Bilder eingebettet, andere Karten als Text.</p>
+    <h2>${T('⚔ Edison-Duell')}</h2>
+    <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Preset-Bilder eingebettet, andere Karten als Text.')}</p>
     <div class="setup-grid">
-      <div><label>Dein Deck</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
-      <div><label>Deck des Bots</label><select id="setupBot">${presets.map((d, i) =>
+      <div><label>${T('Dein Deck')}</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
+      <div><label>${T('Deck des Bots')}</label><select id="setupBot">${presets.map((d, i) =>
         `<option value="preset:${i}" ${'preset:' + i === setupChoice.bot ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
-      <div><label>Wer beginnt?</label><div class="seg" id="setupFirst">
-        <button data-v="random" class="${setupChoice.first === 'random' ? 'on' : ''}">🎲 Zufall</button>
-        <button data-v="me" class="${setupChoice.first === 'me' ? 'on' : ''}">Ich</button>
+      <div><label>${T('Wer beginnt?')}</label><div class="seg" id="setupFirst">
+        <button data-v="random" class="${setupChoice.first === 'random' ? 'on' : ''}">${T('🎲 Zufall')}</button>
+        <button data-v="me" class="${setupChoice.first === 'me' ? 'on' : ''}">${T('Ich')}</button>
         <button data-v="bot" class="${setupChoice.first === 'bot' ? 'on' : ''}">Bot</button></div></div>
-      <div><label>Format</label><div class="seg" id="setupFormat">
-        <button data-v="single" class="${!setupChoice.bo3 ? 'on' : ''}">Einzelspiel</button>
-        <button data-v="bo3" class="${setupChoice.bo3 ? 'on' : ''}">Bo3-Match + Side</button></div></div>
+      <div><label>${T('Format')}</label><div class="seg" id="setupFormat">
+        <button data-v="single" class="${!setupChoice.bo3 ? 'on' : ''}">${T('Einzelspiel')}</button>
+        <button data-v="bo3" class="${setupChoice.bo3 ? 'on' : ''}">${T('Bo3-Match + Side')}</button></div></div>
+      <div class="wide"><label>${T('Sprache')}</label><div class="seg" id="setupLang">
+        <button data-v="de" lang="de" class="${lang === 'de' ? 'on' : ''}">Deutsch</button>
+        <button data-v="en" lang="en" class="${lang === 'en' ? 'on' : ''}">English</button></div></div>
     </div>
     <div id="setupErr" style="color:#ff8a8a;font-weight:700;margin-top:.6rem"></div>
     <div class="row">
-      <button class="big-btn primary" id="setupStart" style="font-size:1.15rem;padding:.8rem 2rem">Duell starten</button>
+      <button class="big-btn primary" id="setupStart" style="font-size:1.15rem;padding:.8rem 2rem">${T('Duell starten')}</button>
       <a href="../../index.html"><button class="big-btn">Deck Manager</button></a>
       <a href="credits.html"><button class="big-btn">Credits</button></a>
     </div>`;
@@ -961,6 +972,11 @@ function openSetup() {
   });
   seg('setupFirst', (v) => setupChoice.first = v);
   seg('setupFormat', (v) => setupChoice.bo3 = v === 'bo3');
+  seg('setupLang', (v) => { // lädt die Seite neu; die Auswahl hier bleibt erhalten
+    const choice = { ...setupChoice, my: $('setupMy').value, bot: $('setupBot').value };
+    try { sessionStorage.setItem('edison-setup', JSON.stringify(choice)); } catch { /* egal */ }
+    globalThis.EdisonSprache.set(v);
+  });
   $('setupStart').onclick = async () => {
     myDeckDef = resolveDeck($('setupMy').value);
     botDeckDef = resolveDeck($('setupBot').value);
@@ -973,15 +989,15 @@ function openSetup() {
     if (first === 'random') first = Math.random() < .5 ? 'me' : 'bot';
     await startGame(first);
     if (setupChoice.first === 'random')
-      await banner(first === 'me' ? '🎲 Du beginnst' : '🎲 Der Bot beginnt', 900);
+      await banner(T(first === 'me' ? '🎲 Du beginnst' : '🎲 Der Bot beginnt'), 900);
   };
 }
 function validatePlayable(deck) {
-  if (!deck) return 'Deck nicht gefunden.';
+  if (!deck) return T('Deck nicht gefunden.');
   const v = validateDeck(deck, cards, banlist);
-  if (!v.ok) return `Deck "${deck.name}" ist nicht Edison-legal: ${v.errors.slice(0, 3).join('; ')}`;
+  if (!v.ok) return T('Deck "{0}" ist nicht Edison-legal: {1}', deck.name, v.errors.slice(0, 3).join('; '));
   const missing = [...deck.main, ...deck.extra, ...(deck.side || [])].filter((c) => !cards[c]);
-  if (missing.length) return `Von der Engine nicht unterstützte Karten: ${missing.slice(0, 3).join(', ')}`;
+  if (missing.length) return T('Von der Engine nicht unterstützte Karten: {0}', missing.slice(0, 3).join(', '));
   return null;
 }
 async function startGame(first) {
@@ -1002,7 +1018,7 @@ async function startGame(first) {
   duel.drainEvents();
   render();
   busy = true;
-  await banner(match.bo3 ? `Spiel ${match.game}` : 'Duell!', 800);
+  await banner(match.bo3 ? T('Spiel {0}', match.game) : T('Duell!'), 800);
   if (run !== runId) return;
   await runBot();
   if (run !== runId) return;
@@ -1025,18 +1041,18 @@ function showResult() {
   const result = duel.winner === human ? 'win' : duel.winner === bot ? 'loss' : 'draw';
   const matchDone = !match.bo3 || match.wins[0] === 2 || match.wins[1] === 2;
   const title = match.bo3 && matchDone
-    ? (match.wins[0] === 2 ? 'MATCH GEWONNEN!' : 'MATCH VERLOREN')
-    : { win: 'SIEG!', loss: 'NIEDERLAGE', draw: 'UNENTSCHIEDEN' }[result];
+    ? (T(match.wins[0] === 2 ? 'MATCH GEWONNEN!' : 'MATCH VERLOREN'))
+    : { win: T('SIEG!'), loss: T('NIEDERLAGE'), draw: T('UNENTSCHIEDEN') }[result];
   openModal(`
     <div style="font-size:3.4rem">${{ win: '🏆', loss: '💀', draw: '🤝' }[result]}</div>
     <h2 style="font-size:2rem">${title}</h2>
-    <p>LP am Ende — Du: ${duel.lp[human]} · Bot: ${duel.lp[bot]}
-    ${match.bo3 ? `<br>Match: ${match.wins[0]}–${match.wins[1]} (Spiel ${match.game})` : ''}</p>
+    <p>${T('LP am Ende — Du: {0} · Bot: {1}', duel.lp[human], duel.lp[bot])}
+    ${match.bo3 ? `<br>${T('Match: {0}–{1} (Spiel {2})', ...match.wins, match.game)}` : ''}</p>
     <div class="row">
-      ${!matchDone ? `<button class="big-btn primary" id="goSide">Side Deck → Spiel ${match.game + 1}</button>` : ''}
-      <button class="big-btn ${matchDone ? 'primary' : ''}" id="goRematch">${match.bo3 ? 'Neues Match' : 'Revanche'}</button>
-      <button class="big-btn" id="goSetup">Decks wechseln</button>
-      <button class="big-btn" id="goField">Feld ansehen</button>
+      ${!matchDone ? `<button class="big-btn primary" id="goSide">${T('Side Deck → Spiel {0}', match.game + 1)}</button>` : ''}
+      <button class="big-btn ${matchDone ? 'primary' : ''}" id="goRematch">${T(match.bo3 ? 'Neues Match' : 'Revanche')}</button>
+      <button class="big-btn" id="goSetup">${T('Decks wechseln')}</button>
+      <button class="big-btn" id="goField">${T('Feld ansehen')}</button>
     </div>`, { must: true });
   $('goRematch').onclick = async () => {
     // Ein neues Match beginnt wieder mit den Decks vor dem Siden
@@ -1045,7 +1061,7 @@ function showResult() {
     await startGame(setupChoice.first === 'random' ? coinFlip() : setupChoice.first);
   };
   $('goSetup').onclick = () => { closeModal(); openSetup(); };
-  $('goField').onclick = () => { closeModal(); flashPrompt('Mit ☰ kommst du zurück zum Ergebnis'); };
+  $('goField').onclick = () => { closeModal(); flashPrompt(T('Mit ☰ kommst du zurück zum Ergebnis')); };
   const side = $('goSide');
   if (side) side.onclick = () => openSideboard(result);
 }
@@ -1057,18 +1073,18 @@ function openSideboard(lastResult) {
   const extraOnly = (c) => !!(cards[c]?.type & (64 | 8192));
   const draw = () => {
     const scroll = ['sbMain', 'sbSide'].map((id) => $(id)?.scrollTop || 0);
-    openModal(`<h2>Side Deck — Spiel ${match.game + 1}</h2>
-      <p style="color:var(--mut)">Tippe auf je eine Karte im Main und im Side Deck, um sie zu tauschen. Das Main Deck bleibt so bei ${main.length} Karten.</p>
+    openModal(`<h2>${T('Side Deck — Spiel {0}', match.game + 1)}</h2>
+      <p style="color:var(--mut)">${T('Tippe auf je eine Karte im Main und im Side Deck, um sie zu tauschen. Das Main Deck bleibt so bei {0} Karten.', main.length)}</p>
       <div class="side-cols">
         <div><label style="font-weight:800">Main (${main.length})</label><div class="side-list" id="sbMain">
           ${main.map((c, i) => `<button data-i="${i}" class="${i === selMain ? 'sel' : ''}">${esc(cardName(c))}</button>`).join('')}
         </div></div>
         <div><label style="font-weight:800">Side (${side.length})</label><div class="side-list" id="sbSide">
-          ${side.map((c, i) => `<button data-i="${i}" class="${i === selSide ? 'sel' : ''}" ${extraOnly(c) ? 'disabled title="Fusion/Synchro: nur Extra Deck"' : ''}>${esc(cardName(c))}</button>`).join('') || '<p>Side Deck leer.</p>'}
+          ${side.map((c, i) => `<button data-i="${i}" class="${i === selSide ? 'sel' : ''}" ${extraOnly(c) ? `disabled title="${T('Fusion/Synchro: nur Extra Deck')}"` : ''}>${esc(cardName(c))}</button>`).join('') || `<p>${T('Side Deck leer.')}</p>`}
         </div></div>
       </div>
-      <div class="row"><button class="big-btn primary" id="sbDone">Bestätigen und spielen</button>
-        <button class="big-btn" id="sbReset">Ausgangsdeck</button></div>`, { must: true });
+      <div class="row"><button class="big-btn primary" id="sbDone">${T('Bestätigen und spielen')}</button>
+        <button class="big-btn" id="sbReset">${T('Ausgangsdeck')}</button></div>`, { must: true });
     $('sbMain').scrollTop = scroll[0]; $('sbSide').scrollTop = scroll[1];
     const swap = () => {
       if (selMain >= 0 && selSide >= 0) {
@@ -1091,9 +1107,9 @@ function openSideboard(lastResult) {
       // Der Verlierer bestimmt, wer beginnt: Hast du verloren, wählst du, sonst beginnt der Bot.
       // Nach einem Unentschieden gibt es keinen Verlierer, dann entscheidet der Zufall.
       if (lastResult === 'loss') {
-        openModal(`<h2>Du hast das letzte Spiel verloren: Wähle, wer beginnt</h2>
-          <div class="row"><button class="big-btn primary" id="fsMe">Ich beginne</button>
-          <button class="big-btn" id="fsBot">Der Bot beginnt</button></div>`, { must: true });
+        openModal(`<h2>${T('Du hast das letzte Spiel verloren: Wähle, wer beginnt')}</h2>
+          <div class="row"><button class="big-btn primary" id="fsMe">${T('Ich beginne')}</button>
+          <button class="big-btn" id="fsBot">${T('Der Bot beginnt')}</button></div>`, { must: true });
         $('fsMe').onclick = () => startGame('me');
         $('fsBot').onclick = () => startGame('bot');
       } else {
@@ -1114,9 +1130,9 @@ document.querySelectorAll('#chainMode button').forEach((b) => {
     chainMode = b.dataset.mode;
     localStorage.setItem('edison-chain-mode', chainMode);
     updateChainModeUi();
-    flashPrompt('Kette: ' + chainMode.toUpperCase() +
-      (chainMode === 'on' ? ' — Fenster bei jeder Aktion' :
-       chainMode === 'auto' ? ' — nur wichtige Fenster' : ' — keine Fenster'));
+    flashPrompt(T('Kette: {0}', chainMode.toUpperCase()) +
+      T(chainMode === 'on' ? ' — Fenster bei jeder Aktion' :
+        chainMode === 'auto' ? ' — nur wichtige Fenster' : ' — keine Fenster'));
     // Ist bereits eine Kettenabfrage offen und der neue Modus filtert sie, sofort passen.
     if (duel && !busy && humanAutoPass()) {
       const run = runId;
@@ -1132,12 +1148,12 @@ $('btnSpeed').onclick = () => {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
   speed = SPEEDS[speedIdx];
   $('btnSpeed').textContent = speed < 1 ? '▶' : speed > 1 ? '▶▶▶' : '▶▶';
-  flashPrompt('Animationstempo ×' + speed);
+  flashPrompt(T('Animationstempo ×{0}', speed));
 };
 $('btnPause').onclick = () => {
   paused = !paused;
   $('btnPause').textContent = paused ? '▶' : '⏸';
-  flashPrompt(paused ? '⏸ Bot pausiert' : '▶ Fortgesetzt');
+  flashPrompt(T(paused ? '⏸ Bot pausiert' : '▶ Fortgesetzt'));
 };
 $('btnSkip').onclick = () => { skipFx = true; };
 $('btnLog').onclick = () => {
@@ -1148,29 +1164,32 @@ $('btnLog').onclick = () => {
 $('drawerClose').onclick = () => $('drawer').hidden = true;
 $('btnMenu').onclick = () => {
   if (gameOverShown) { showResult(); return; } // Duell vorbei: zurück zum Ergebnis
-  openModal(`<h2>Duellmenü</h2>
+  const otherLang = lang === 'en' ? 'de' : 'en';
+  openModal(`<h2>${T('Duellmenü')}</h2>
     <div class="row" style="flex-direction:column;align-items:stretch">
-      <button class="big-btn" id="mSetup">Neues Duell / Decks wechseln</button>
-      <button class="big-btn" id="mSurrender">🏳 Aufgeben</button>
+      <button class="big-btn" id="mSetup">${T('Neues Duell / Decks wechseln')}</button>
+      <button class="big-btn" id="mSurrender">${T('🏳 Aufgeben')}</button>
+      <button class="big-btn" id="mLang" lang="${otherLang}">🌐 ${otherLang === 'en' ? 'English' : 'Deutsch'}</button>
       <a href="../../index.html"><button class="big-btn" style="width:100%">Deck Manager</button></a>
-      <a href="credits.html"><button class="big-btn" style="width:100%">Credits und Lizenzen</button></a>
-      <button class="big-btn primary" id="mClose">Zurück zum Duell</button>
+      <a href="credits.html"><button class="big-btn" style="width:100%">${T('Credits und Lizenzen')}</button></a>
+      <button class="big-btn primary" id="mClose">${T('Zurück zum Duell')}</button>
     </div>`);
   $('mClose').onclick = closeModal;
-  $('mSetup').onclick = () => confirmEnd('Neues Duell beginnen?', 'Ja, neues Duell', () => { runId++; openSetup(); });
-  $('mSurrender').onclick = () => confirmEnd('Wirklich aufgeben?', 'Ja, aufgeben', () => {
+  $('mLang').onclick = () => confirmEnd(T('Sprache wechseln?'), T('Ja, wechseln'), () => globalThis.EdisonSprache.set(otherLang));
+  $('mSetup').onclick = () => confirmEnd(T('Neues Duell beginnen?'), T('Ja, neues Duell'), () => { runId++; openSetup(); });
+  $('mSurrender').onclick = () => confirmEnd(T('Wirklich aufgeben?'), T('Ja, aufgeben'), () => {
     if (duel && !duel.ended) {
       duel.winner = bot; duel.ended = true;
-      duel.log.push('Du hast aufgegeben.');
+      duel.log.push(T('Du hast aufgegeben.'));
       render(); checkGameOver();
     }
   });
 };
 // Rückfrage, damit ein falscher Tipp das laufende Duell nicht beendet
 function confirmEnd(question, yes, action) {
-  openModal(`<h2>${question}</h2><p>Das laufende ${match.bo3 ? 'Spiel' : 'Duell'} endet damit.</p>
+  openModal(`<h2>${question}</h2><p>${T(match.bo3 ? 'Das laufende Spiel endet damit.' : 'Das laufende Duell endet damit.')}</p>
     <div class="row"><button class="big-btn" id="ceYes">${yes}</button>
-    <button class="big-btn primary" id="ceNo">Weiterspielen</button></div>`);
+    <button class="big-btn primary" id="ceNo">${T('Weiterspielen')}</button></div>`);
   $('ceYes').onclick = () => { closeModal(); action(); };
   $('ceNo').onclick = closeModal;
 }

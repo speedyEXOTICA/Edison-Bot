@@ -25,7 +25,14 @@ Die App lädt `src/data/catalog/`. Fehlt dort `cards.json`, nutzt sie 40 erfunde
 | `presets.json` | `name,source,main[],extra[],side[]` als Passcodes |
 
 Die Bilder der Preset-Karten stecken als WebP (Base64) in `src/data/images/images-1.js` bis
-`images-3.js`. Karten ohne Bild erscheinen als Text.
+`images-3.js`, die englischen im Unterordner `en/`. Geladen werden nur die der gewählten Sprache.
+Karten ohne Bild erscheinen als Text.
+
+## Sprache
+
+`src/app/sprache.js` gilt für Deck Manager und Simulator. Der deutsche Text ist der Schlüssel:
+`T('Karte {0}', id)` im Code, `data-en="…"` im HTML. Ein neuer Text braucht seine englische Fassung
+im Wörterbuch; `tests/sprache.test.mjs` meldet fehlende.
 
 ## Funktionen
 

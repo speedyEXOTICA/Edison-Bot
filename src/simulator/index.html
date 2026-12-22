@@ -28,24 +28,24 @@
     </div>
     <div id="oppHand" class="opp-hand"></div>
     <div class="top-controls">
-      <button class="icon-btn" id="btnSpeed" title="Animationstempo">▶▶</button>
-      <button class="icon-btn" id="btnPause" title="Pause">⏸</button>
-      <button class="icon-btn" id="btnSkip" title="Animation überspringen">⏭</button>
-      <button class="icon-btn" id="btnLog" title="Protokoll">📜</button>
-      <button class="icon-btn" id="btnMenu" title="Duellmenü">☰</button>
+      <button class="icon-btn" id="btnSpeed" title="Animationstempo" data-en-title="Animation speed">▶▶</button>
+      <button class="icon-btn" id="btnPause" title="Pause" data-en-title="Pause">⏸</button>
+      <button class="icon-btn" id="btnSkip" title="Animation überspringen" data-en-title="Skip animation">⏭</button>
+      <button class="icon-btn" id="btnLog" title="Protokoll" data-en-title="Log">📜</button>
+      <button class="icon-btn" id="btnMenu" title="Duellmenü" data-en-title="Duel menu">☰</button>
     </div>
   </div>
 
   <!-- Kettenmodus im Stil von Master Duel -->
-  <div id="chainMode" role="group" aria-label="Kettenmodus">
-    <span class="cm-label">KETTE</span>
-    <button data-mode="on" title="Reaktionsfenster bei jeder Aktion">ON</button>
-    <button data-mode="auto" title="Nur wichtige Fenster">AUTO</button>
-    <button data-mode="off" title="Kein Reaktionsfenster">OFF</button>
+  <div id="chainMode" role="group" aria-label="Kettenmodus" data-en-aria-label="Chain mode">
+    <span class="cm-label" data-en="CHAIN">KETTE</span>
+    <button data-mode="on" title="Reaktionsfenster bei jeder Aktion" data-en-title="Response prompt on every action">ON</button>
+    <button data-mode="auto" title="Nur wichtige Fenster" data-en-title="Important prompts only">AUTO</button>
+    <button data-mode="off" title="Kein Reaktionsfenster" data-en-title="No response prompts">OFF</button>
   </div>
 
   <!-- Zug-/Phasenanzeige -->
-  <div id="phasePill"><span id="turnLabel">Zug 1</span><span id="phaseLabel">Draw Phase</span></div>
+  <div id="phasePill"><span id="turnLabel" data-en="Turn 1">Zug 1</span><span id="phaseLabel">Draw Phase</span></div>
   <div id="chainPill" hidden></div>
 
   <!-- Spielfeld -->
@@ -59,15 +59,15 @@
   <!-- Auswahlleiste -->
   <div id="selectBar" hidden>
     <span id="selectText"></span>
-    <button id="selectConfirm" class="big-btn primary">Bestätigen</button>
-    <button id="selectCancel" class="big-btn">Abbrechen</button>
+    <button id="selectConfirm" class="big-btn primary" data-en="Confirm">Bestätigen</button>
+    <button id="selectCancel" class="big-btn" data-en="Cancel">Abbrechen</button>
   </div>
 
   <!-- Spielerleiste + Hand -->
   <div id="myBar" class="player-bar bottom">
     <div class="avatar my-avatar">🧑</div>
     <div class="pinfo">
-      <div class="pname" id="myName">Du</div>
+      <div class="pname" id="myName" data-en="You">Du</div>
       <div class="lpbar"><div class="lpfill" id="myLpFill"></div><span class="lpnum" id="myLp">8000</span></div>
       <div class="match-score" id="matchScore"></div>
     </div>
@@ -82,16 +82,15 @@
   <div id="modal" hidden><div id="modalCard"></div></div>
   <div id="sheet" hidden><div id="sheetCard"></div></div>
   <div id="drawer" hidden>
-    <div class="drawer-head"><b>Duellprotokoll</b><button class="icon-btn" id="drawerClose">✕</button></div>
+    <div class="drawer-head"><b data-en="Duel log">Duellprotokoll</b><button class="icon-btn" id="drawerClose">✕</button></div>
     <div id="logBox"></div>
   </div>
   <div id="setup" hidden><div id="setupCard"></div></div>
-  <div id="loading"><div class="spin"></div><div id="loadingText">EDOPro-Engine wird geladen…</div></div>
+  <div id="loading"><div class="spin"></div><div id="loadingText" data-en="Loading EDOPro engine…">EDOPro-Engine wird geladen…</div></div>
 </div>
 
-<script src="../data/images/images-1.js"></script>
-<script src="../data/images/images-2.js"></script>
-<script src="../data/images/images-3.js"></script>
+<script src="../app/sprache.js"></script>
+<script>EdisonSprache.apply(); EdisonSprache.images('../data/images/');</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,10 +1,13 @@
 /* Edison Deck Manager — reine Logik (Browser + Node).
    Kein Zugriff auf DOM/localStorage/Netzwerk: alles mit node --test testbar. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.EdisonLogic = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) {
+    require('./sprache.js');
+    module.exports = factory(globalThis.EdisonSprache);
+  } else root.EdisonLogic = factory(root.EdisonSprache);
+})(typeof self !== 'undefined' ? self : this, function (S) {
   'use strict';
+  var T = S.t;
 
   var LIMITS = { mainMin: 40, mainMax: 60, extraMax: 15, sideMax: 15, copiesMax: 3 };
 
@@ -14,16 +17,20 @@
   // de (optional): cards-de.json {passcode: [Name, Text]}; Englisch bleibt in nameEn/descEn
   // errata (optional): edison-errata.json, Kartentexte mit der Wirkung von 2010
   // terms (optional): begriffe-de.json, deutsche Archetypen; Englisch bleibt in archetypeEn
+  // name/desc/archetype stehen in der gewählten Sprache, …De und …En immer in ihrer
   function normalizeCards(raw, de, errata, terms) {
     de = de || {}; errata = errata || {};
     var archetypes = (terms && terms.archetypen) || {};
+    var en = S.lang === 'en';
     var arr = Array.isArray(raw) ? raw : (raw && (raw.cards || raw.data)) || [];
     return arr.filter(function (c) { return c && c.id != null && c.name; }).map(function (c) {
       var g = de[c.id] || [], old = errata[c.id] || {};
+      var nameDe = g[0] || String(c.name), descEn = old.en || c.desc || '', descDe = old.de || g[1] || c.desc || '';
+      var archetypeEn = c.archetype || '', archetypeDe = archetypes[c.archetype] || archetypeEn;
       return {
         id: Number(c.id),
-        name: g[0] || String(c.name),
-        nameEn: String(c.name),
+        name: en ? String(c.name) : nameDe,
+        nameEn: String(c.name), nameDe: nameDe,
         type: c.type || '',
         frameType: c.frameType || '',
         attribute: c.attribute || '',
@@ -31,10 +38,10 @@
         level: (c.level == null ? null : Number(c.level)),
         atk: (c.atk == null ? null : Number(c.atk)),
         def: (c.def == null ? null : Number(c.def)),
-        desc: old.de || g[1] || c.desc || '',
-        descEn: old.en || c.desc || '',
-        edisonNote: old.note || '', edisonText: old.de || '', edisonSimToday: !!old.simToday,
-        archetype: archetypes[c.archetype] || c.archetype || '', archetypeEn: c.archetype || ''
+        desc: en ? descEn : descDe,
+        descEn: descEn, descDe: descDe,
+        edisonNote: (en && old.noteEn) || old.note || '', edisonText: old.de || '', edisonSimToday: !!old.simToday,
+        archetype: en ? archetypeEn : archetypeDe, archetypeEn: archetypeEn, archetypeDe: archetypeDe
       };
     });
   }
@@ -125,10 +132,11 @@
     'Gemini Monster': 'Zwillingsmonster', 'Union Effect Monster': 'Union-Effektmonster',
     'Spirit Monster': 'Spirit-Monster', 'Toon Monster': 'Toon-Monster'
   };
-  function label(v) { return LABELS[v] || v; }
+  function label(v) { return (S.lang !== 'en' && LABELS[v]) || v; }
   function banStatusOf(id, banMap) { return (banMap && banMap[Number(id)]) || null; }
   // Anzeigename eines Banlist-Status (die Daten behalten die englischen Schlüssel)
   function banLabel(status) {
+    if (S.lang === 'en') return status || '';
     return { Forbidden: 'Verboten', Limited: 'Limitiert', 'Semi-Limited': 'Semi-limitiert' }[status] || status || '';
   }
   function copyLimitOf(id, banMap) {
@@ -143,7 +151,7 @@
       return {
         id: p.id != null ? String(p.id) : 'preset-' + i,
         name: String(p.name),
-        source: p.source || '',
+        source: (S.lang === 'en' && p.sourceEn) || p.source || '',
         note: p.note || p.description || '',
         main: toIdArray(p.main), extra: toIdArray(p.extra), side: toIdArray(p.side)
       };
@@ -176,7 +184,7 @@
 
   /* ---------- Decks ---------- */
   function emptyDeck(name) {
-    return { id: null, name: name || 'Neues Deck', main: [], extra: [], side: [], updatedAt: null };
+    return { id: null, name: name || T('Neues Deck'), main: [], extra: [], side: [], updatedAt: null };
   }
   function cloneDeck(deck, newName) {
     return {
@@ -216,31 +224,31 @@
   function validateDeck(deck, byId, banMap) {
     var errors = [];
     var main = deck.main || [], extra = deck.extra || [], side = deck.side || [];
-    if (main.length < LIMITS.mainMin) errors.push('Main Deck: ' + main.length + ' Karten, mindestens ' + LIMITS.mainMin + ' nötig (es fehlen ' + (LIMITS.mainMin - main.length) + ').');
-    if (main.length > LIMITS.mainMax) errors.push('Main Deck: ' + main.length + ' Karten, maximal ' + LIMITS.mainMax + ' (' + (main.length - LIMITS.mainMax) + ' zu viel).');
-    if (extra.length > LIMITS.extraMax) errors.push('Extra Deck: ' + extra.length + ' Karten, maximal ' + LIMITS.extraMax + '.');
-    if (side.length > LIMITS.sideMax) errors.push('Side Deck: ' + side.length + ' Karten, maximal ' + LIMITS.sideMax + '.');
+    if (main.length < LIMITS.mainMin) errors.push(T('Main Deck: {0} Karten, mindestens {1} nötig (es fehlen {2}).', main.length, LIMITS.mainMin, LIMITS.mainMin - main.length));
+    if (main.length > LIMITS.mainMax) errors.push(T('Main Deck: {0} Karten, maximal {1} ({2} zu viel).', main.length, LIMITS.mainMax, main.length - LIMITS.mainMax));
+    if (extra.length > LIMITS.extraMax) errors.push(T('Extra Deck: {0} Karten, maximal {1}.', extra.length, LIMITS.extraMax));
+    if (side.length > LIMITS.sideMax) errors.push(T('Side Deck: {0} Karten, maximal {1}.', side.length, LIMITS.sideMax));
 
     extra.forEach(function (id) {
       var c = byId && byId[id];
-      if (c && !isExtraDeckCard(c)) errors.push('Extra Deck: "' + c.name + '" ist kein Fusions-/Synchromonster und gehört ins Main oder Side Deck.');
+      if (c && !isExtraDeckCard(c)) errors.push(T('Extra Deck: "{0}" ist kein Fusions-/Synchromonster und gehört ins Main oder Side Deck.', c.name));
     });
     main.concat(side).forEach(function (id) {
       var c = byId && byId[id];
-      if (c && isExtraDeckCard(c)) errors.push('"' + c.name + '" ist ein Fusions-/Synchromonster und gehört ins Extra Deck, nicht ins Main/Side Deck.');
+      if (c && isExtraDeckCard(c)) errors.push(T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra Deck, nicht ins Main/Side Deck.', c.name));
     });
 
     var counts = countCopies(deck);
     Object.keys(counts).forEach(function (id) {
       var limit = copyLimitOf(id, banMap);
       var c = byId && byId[id];
-      var label = c ? '"' + c.name + '"' : 'Karte ' + id;
+      var label = c ? '"' + c.name + '"' : T('Karte {0}', id);
       if (counts[id] > limit) {
         var status = banStatusOf(id, banMap);
-        errors.push(label + ': ' + counts[id] + ' Kopien insgesamt (Main+Extra+Side), maximal ' + limit +
+        errors.push(T('{0}: {1} Kopien insgesamt (Main+Extra+Side), maximal {2}', label, counts[id], limit) +
           (status ? ' (' + banLabel(status) + ')' : '') + '.');
       }
-      if (!c && byId) errors.push('Karte ' + id + ': nicht im geladenen Edison-Katalog vorhanden.');
+      if (!c && byId) errors.push(T('Karte {0}: nicht im geladenen Edison-Katalog vorhanden.', id));
     });
     // identische Fehler zusammenfassen (gleiche Karte mehrfach)
     errors = errors.filter(function (e, i) { return errors.indexOf(e) === i; });
@@ -253,17 +261,17 @@
 
   /* Kann 1 Kopie in zone hinzugefügt werden? Liefert {ok, reason}, ohne etwas zu verändern. */
   function canAdd(deck, card, zone, banMap) {
-    if (!card) return { ok: false, reason: 'Unbekannte Karte.' };
-    if (zone === 'extra' && !isExtraDeckCard(card)) return { ok: false, reason: '"' + card.name + '" ist kein Fusions-/Synchromonster und darf nicht ins Extra Deck.' };
-    if (zone !== 'extra' && isExtraDeckCard(card)) return { ok: false, reason: '"' + card.name + '" ist ein Fusions-/Synchromonster und gehört ins Extra Deck.' };
-    if (zone === 'main' && deck.main.length >= LIMITS.mainMax) return { ok: false, reason: 'Main Deck voll (' + LIMITS.mainMax + ').' };
-    if (zone === 'extra' && deck.extra.length >= LIMITS.extraMax) return { ok: false, reason: 'Extra Deck voll (' + LIMITS.extraMax + ').' };
-    if (zone === 'side' && deck.side.length >= LIMITS.sideMax) return { ok: false, reason: 'Side Deck voll (' + LIMITS.sideMax + ').' };
+    if (!card) return { ok: false, reason: T('Unbekannte Karte.') };
+    if (zone === 'extra' && !isExtraDeckCard(card)) return { ok: false, reason: T('"{0}" ist kein Fusions-/Synchromonster und darf nicht ins Extra Deck.', card.name) };
+    if (zone !== 'extra' && isExtraDeckCard(card)) return { ok: false, reason: T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra Deck.', card.name) };
+    if (zone === 'main' && deck.main.length >= LIMITS.mainMax) return { ok: false, reason: T('Main Deck voll ({0}).', LIMITS.mainMax) };
+    if (zone === 'extra' && deck.extra.length >= LIMITS.extraMax) return { ok: false, reason: T('Extra Deck voll ({0}).', LIMITS.extraMax) };
+    if (zone === 'side' && deck.side.length >= LIMITS.sideMax) return { ok: false, reason: T('Side Deck voll ({0}).', LIMITS.sideMax) };
     var total = countCopies(deck)[card.id] || 0;
     var limit = copyLimitOf(card.id, banMap);
     if (total >= limit) {
       var s = banStatusOf(card.id, banMap);
-      return { ok: false, reason: '"' + card.name + '": bereits ' + total + '/' + limit + ' Kopien' + (s ? ' (' + banLabel(s) + ')' : '') + '.' };
+      return { ok: false, reason: T('"{0}": bereits {1}/{2} Kopien', card.name, total, limit) + (s ? ' (' + banLabel(s) + ')' : '') + '.' };
     }
     return { ok: true, reason: '' };
   }
@@ -346,7 +354,7 @@
   function searchText(c) {
     var t = searchCache.get(c);
     if (!t) {
-      t = foldings([c.name, c.nameEn, c.desc, c.descEn, c.archetype, c.archetypeEn].join('\n'));
+      t = foldings([c.nameDe, c.nameEn, c.descDe, c.descEn, c.archetypeDe, c.archetypeEn].join('\n'));
       searchCache.set(c, t);
     }
     return t;
@@ -395,7 +403,7 @@
     return lines.join('\n') + '\n';
   }
   function parseYdk(text) {
-    var deck = emptyDeck('Importiertes Deck (.ydk)');
+    var deck = emptyDeck(T('Importiertes Deck (.ydk)'));
     var zone = 'main', sawSection = false;
     String(text || '').split(/\r?\n/).forEach(function (raw) {
       var line = raw.trim();
@@ -408,7 +416,7 @@
       var n = parseInt(line, 10);
       if (isFinite(n) && n > 0 && /^\d+$/.test(line)) deck[zone].push(n);
     });
-    if (!sawSection && deck.main.length === 0) throw new Error('.ydk-Datei nicht erkannt: weder Abschnitte #main/#extra/!side noch Passcodes gefunden.');
+    if (!sawSection && deck.main.length === 0) throw new Error(T('.ydk-Datei nicht erkannt: weder Abschnitte #main/#extra/!side noch Passcodes gefunden.'));
     return deck;
   }
 
@@ -429,7 +437,7 @@
     function section(title, ids) {
       var out = [title + ' (' + ids.length + ')'];
       grouped(ids, byId).forEach(function (g) {
-        out.push(g.count + 'x ' + (g.card ? g.card.nameEn || g.card.name : 'Karte ' + g.id));
+        out.push(g.count + 'x ' + (g.card ? g.card.nameEn || g.card.name : T('Karte {0}', g.id)));
       });
       return out;
     }
@@ -442,16 +450,16 @@
   function parseTextDeck(text, cards) {
     var byName = {};
     // deutsche und englische Namen; bei Gleichheit gewinnt der englische
-    (cards || []).forEach(function (c) { byName[c.name.toLowerCase()] = c; });
+    (cards || []).forEach(function (c) { byName[(c.nameDe || c.name).toLowerCase()] = c; });
     (cards || []).forEach(function (c) { if (c.nameEn) byName[c.nameEn.toLowerCase()] = c; });
-    var deck = emptyDeck('Importiertes Deck (Text)');
+    var deck = emptyDeck(T('Importiertes Deck (Text)')), unnamed = deck.name;
     var unknown = [], zone = 'main';
     String(text || '').split(/\r?\n/).forEach(function (raw) {
       var line = raw.trim();
       if (!line) return;
       if (line[0] === '#') {
         var title = line.replace(/^#+\s*/, '');
-        if (title && deck.name === 'Importiertes Deck (Text)') deck.name = title;
+        if (title && deck.name === unnamed) deck.name = title;
         return;
       }
       var low = line.toLowerCase().replace(/[:()0-9\s]+$/, '');
@@ -477,7 +485,7 @@
   function parseBackup(raw) {
     var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
     var arr = Array.isArray(obj) ? obj : obj && obj.decks;
-    if (!Array.isArray(arr)) throw new Error('Backup nicht erkannt: Die Liste "decks" fehlt.');
+    if (!Array.isArray(arr)) throw new Error(T('Backup nicht erkannt: Die Liste "decks" fehlt.'));
     return arr.filter(function (d) { return d && d.name; }).map(function (d) {
       return {
         id: null, name: String(d.name),

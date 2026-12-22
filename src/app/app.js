@@ -1,15 +1,15 @@
 /* Edison Deck Manager — UI. Reine Logik in logic.js (window.EdisonLogic). */
 (function () {
   'use strict';
-  var L = window.EdisonLogic;
-  var CACHE_NAME = 'edison-deck-v22';
+  var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
+  var CACHE_NAME = 'edison-deck-v23';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
 
   var state = {
     cards: [], byId: {}, banMap: {}, banMeta: {}, presets: [],
-    dataBase: null, imageBases: ['./src/data/images/'], isSample: false,
+    dataBase: null, imageBases: ['./src/data/images/' + (S.lang === 'en' ? 'en/' : '')], isSample: false,
     decks: [], activeId: null,
     catalogShown: PAGE, catalogFiltered: [],
     hand: [], handRest: [], openPresetId: null
@@ -37,7 +37,7 @@
     try {
       localStorage.setItem(LS_DECKS, JSON.stringify(state.decks));
       localStorage.setItem(LS_ACTIVE, state.activeId || '');
-    } catch (e) { toast('Lokales Speichern fehlgeschlagen: ' + e.message); }
+    } catch (e) { toast(T('Lokales Speichern fehlgeschlagen: {0}', e.message)); }
   }
   function loadDecks() {
     try {
@@ -45,7 +45,7 @@
       state.activeId = localStorage.getItem(LS_ACTIVE) || null;
     } catch (e) { state.decks = []; }
     if (!Array.isArray(state.decks) || state.decks.length === 0) {
-      var d = L.emptyDeck('Mein Edison-Deck'); d.id = uid();
+      var d = L.emptyDeck(T('Mein Edison-Deck')); d.id = uid();
       state.decks = [d]; state.activeId = d.id; saveDecks();
     }
     if (!state.decks.some(function (d) { return d.id === state.activeId; })) state.activeId = state.decks[0].id;
@@ -95,16 +95,16 @@
       state.byId = L.cardsById(state.cards);
       var pill = $('dataStatus');
       if (state.isSample) {
-        pill.textContent = '⚠️ Dev-Beispieldaten (' + state.cards.length + ' erfundene Karten)';
+        pill.textContent = T('⚠️ Dev-Beispieldaten ({0} erfundene Karten)', state.cards.length);
         pill.className = 'pill dev';
         $('devBanner').hidden = false;
       } else {
-        pill.textContent = state.cards.length.toLocaleString('de-DE') + ' Edison-Karten · ' +
-          Object.keys(state.banMap).length + ' auf der Banlist · ' + state.presets.length + ' Presets';
+        pill.textContent = T('{0} Edison-Karten · {1} auf der Banlist · {2} Presets',
+          S.num(state.cards.length), Object.keys(state.banMap).length, state.presets.length);
         pill.className = 'pill ok';
       }
     }).catch(function (err) {
-      $('dataStatus').textContent = 'Fehler beim Laden der Daten: ' + err.message;
+      $('dataStatus').textContent = T('Fehler beim Laden der Daten: {0}', err.message);
       $('dataStatus').className = 'pill dev';
     });
   }
@@ -114,17 +114,17 @@
     var status = L.banStatusOf(card.id, state.banMap);
     var badge = status ? '<span class="badge ' + esc(status) + '">' + esc(L.banLabel(status)) + '</span>' : '';
     var stats = L.isMonster(card)
-      ? (card.level != null ? 'Stufe ' + card.level + ' · ' : '') +
+      ? (card.level != null ? T('Stufe {0}', card.level) + ' · ' : '') +
         (card.atk != null ? 'ATK ' + L.statLabel(card.atk) : '') + (card.def != null ? ' / DEF ' + L.statLabel(card.def) : '')
       : esc(L.label(card.race || card.type));
     var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(card.id)];
-    return '<div class="' + cls + '" data-open-card="' + card.id + '" role="button" tabindex="0" aria-label="Details: ' + esc(card.name) + '">' +
+    return '<div class="' + cls + '" data-open-card="' + card.id + '" role="button" tabindex="0" aria-label="' + esc(T('Details: {0}', card.name)) + '">' +
       badge +
       (embedded
         ? '<img alt="' + esc(card.name) + '" loading="lazy" data-card-img="' + card.id + '" src="' + embedded + '">'
         : '<div class="art-fallback"><strong>' + esc(card.name) + '</strong>' +
           esc(L.label(card.type)) + (card.attribute ? ' · ' + esc(L.label(card.attribute)) : '') + '<br>' + esc(stats) +
-          '<br><span class="muted">kein Bild eingebettet (nur Presets)</span></div>') +
+          '<br><span class="muted">' + T('kein Bild eingebettet (nur Presets)') + '</span></div>') +
       '</div>';
   }
   function wireImages(root) {
@@ -165,7 +165,7 @@
     var bits = [L.label(card.type)];
     if (card.attribute) bits.push(L.label(card.attribute));
     if (card.race && L.isMonster(card)) bits.push(L.label(card.race));
-    if (card.level != null) bits.push('Stufe ' + card.level);
+    if (card.level != null) bits.push(T('Stufe {0}', card.level));
     if (card.atk != null) bits.push(L.statLabel(card.atk) + '/' + L.statLabel(card.def));
     return bits.filter(Boolean).join(' · ');
   }
@@ -174,7 +174,7 @@
   function populateFilterOptions() {
     function fill(id, values) {
       var sel = $(id), cur = sel.value;
-      sel.innerHTML = '<option value="">Alle</option>' +
+      sel.innerHTML = '<option value="">' + T('Alle') + '</option>' +
         values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(L.label(v)) + '</option>'; }).join('');
       sel.value = cur;
     }
@@ -206,8 +206,8 @@
       });
     }
     state.catalogFiltered = filtered;
-    $('catalogCount').textContent = filtered.length.toLocaleString('de-DE') + (filtered.length === 1 ? ' Karte' : ' Karten') +
-      (filtered.length > state.catalogShown ? ' (' + state.catalogShown + ' angezeigt)' : '');
+    $('catalogCount').textContent = T(filtered.length === 1 ? '{0} Karte' : '{0} Karten', S.num(filtered.length)) +
+      (filtered.length > state.catalogShown ? T(' ({0} angezeigt)', state.catalogShown) : '');
     var deck = activeDeck();
     $('activeDeckNameCatalog').textContent = deck ? deck.name : '—';
     var grid = $('catalogGrid');
@@ -218,44 +218,47 @@
       return '<article class="card-tile">' + artHtml(card, 'art') +
         '<div class="card-meta"><span class="name" data-open-card="' + card.id + '">' + esc(card.name) + '</span>' +
         '<span class="sub">' + esc(cardSub(card)) + '</span>' +
-        '<span class="sub">Im Deck: ' + copies + '/' + limit + '</span></div>' +
+        '<span class="sub">' + T('Im Deck: {0}/{1}', copies, limit) + '</span></div>' +
         '<div class="card-actions">' +
         (extra ? '' : '<button class="btn small" data-add="main" data-id="' + card.id + '">+Main</button>') +
         (extra ? '<button class="btn small" data-add="extra" data-id="' + card.id + '">+Extra</button>' : '') +
-        '<button class="btn small ghost" data-add="side" data-id="' + card.id + '"' + (extra ? ' disabled title="Fusion/Synchro: nur Extra"' : '') + '>+Side</button>' +
+        '<button class="btn small ghost" data-add="side" data-id="' + card.id + '"' + (extra ? ' disabled title="' + T('Fusion/Synchro: nur Extra') + '"' : '') + '>+Side</button>' +
         '</div></article>';
-    }).join('') || '<p class="empty">Keine Karten mit diesen Filtern.</p>';
+    }).join('') || '<p class="empty">' + T('Keine Karten mit diesen Filtern.') + '</p>';
     wireImages(grid);
     $('catalogMore').hidden = filtered.length <= state.catalogShown;
   }
 
   /* ---------- Kartendetails (Zoom schließbar: X + Tippen auf den Hintergrund) ---------- */
   var openedFrom = null; // dorthin kehrt der Tastaturfokus beim Schließen zurück
-  function copiesText(n) { return n + (n === 1 ? ' Kopie' : ' Kopien'); }
+  function copiesText(n) { return T(n === 1 ? '{0} Kopie' : '{0} Kopien', n); }
   function openCard(id) {
     var card = state.byId[id];
-    if (!card) { toast('Karte ' + id + ' ist nicht im geladenen Katalog.'); return; }
+    if (!card) { toast(T('Karte {0} ist nicht im geladenen Katalog.', id)); return; }
     var status = L.banStatusOf(card.id, state.banMap);
     var deck = activeDeck();
     var copies = deck ? (L.countCopies(deck)[card.id] || 0) : 0;
     var extra = L.isExtraDeckCard(card);
+    // Name und Text der jeweils anderen Sprache stehen klein dabei
+    var otherLang = S.lang === 'en' ? 'de' : 'en';
+    var otherName = S.lang === 'en' ? card.nameDe : card.nameEn, otherDesc = S.lang === 'en' ? card.descDe : card.descEn;
     $('modalBody').innerHTML = '<div class="modal-body-grid">' + artHtml(card, 'modal-art') +
       '<div><h2 id="modalName">' + esc(card.name) + '</h2>' +
-      (card.nameEn !== card.name ? '<p class="hint" lang="en">' + esc(card.nameEn) + '</p>' : '') +
+      (otherName !== card.name ? '<p class="hint" lang="' + otherLang + '">' + esc(otherName) + '</p>' : '') +
       '<dl class="kv">' +
-      '<dt>Kartenart</dt><dd>' + esc(L.label(card.type) || '—') + '</dd>' +
-      (card.attribute ? '<dt>Eigenschaft</dt><dd>' + esc(L.label(card.attribute)) + '</dd>' : '') +
-      (card.race ? '<dt>' + (L.isMonster(card) ? 'Typ' : 'Untertyp') + '</dt><dd>' + esc(L.label(card.race)) + '</dd>' : '') +
-      (card.level != null ? '<dt>Stufe</dt><dd>' + card.level + '</dd>' : '') +
+      '<dt>' + T('Kartenart') + '</dt><dd>' + esc(L.label(card.type) || '—') + '</dd>' +
+      (card.attribute ? '<dt>' + T('Eigenschaft') + '</dt><dd>' + esc(L.label(card.attribute)) + '</dd>' : '') +
+      (card.race ? '<dt>' + T(L.isMonster(card) ? 'Typ' : 'Untertyp') + '</dt><dd>' + esc(L.label(card.race)) + '</dd>' : '') +
+      (card.level != null ? '<dt>' + T('Stufe') + '</dt><dd>' + card.level + '</dd>' : '') +
       (card.atk != null ? '<dt>ATK / DEF</dt><dd>' + L.statLabel(card.atk) + ' / ' + L.statLabel(card.def) + '</dd>' : '') +
-      (card.archetype ? '<dt>Archetyp</dt><dd>' + esc(card.archetype) + '</dd>' : '') +
-      '<dt>Banlist</dt><dd>' + (status ? esc(L.banLabel(status)) + ' (max. ' + L.copyLimitOf(card.id, state.banMap) + ')' : 'Keine Beschränkung (max. 3)') + '</dd>' +
+      (card.archetype ? '<dt>' + T('Archetyp') + '</dt><dd>' + esc(card.archetype) + '</dd>' : '') +
+      '<dt>' + T('Banlist') + '</dt><dd>' + (status ? esc(L.banLabel(status)) + ' (max. ' + L.copyLimitOf(card.id, state.banMap) + ')' : T('Keine Beschränkung (max. 3)')) + '</dd>' +
       '<dt>Passcode</dt><dd>' + card.id + '</dd>' +
-      '<dt>Im aktiven Deck</dt><dd id="modalCopies" data-id="' + card.id + '">' + copiesText(copies) + '</dd></dl>' +
-      '<div class="modal-desc">' + esc(card.desc || 'Kein Text verfügbar.') + '</div>' +
-      (card.edisonNote ? '<p class="edison-note"><strong>Edison (2010), anders als heute:</strong> ' + esc(card.edisonNote) +
-        (card.edisonSimToday ? ' <em>Der Simulator spielt hier noch die heutige Fassung.</em>' : '') + '</p>' : '') +
-      (card.descEn !== card.desc ? '<details class="modal-en"><summary>Englischer Text</summary><div class="modal-desc" lang="en">' + esc(card.descEn) + '</div></details>' : '') +
+      '<dt>' + T('Im aktiven Deck') + '</dt><dd id="modalCopies" data-id="' + card.id + '">' + copiesText(copies) + '</dd></dl>' +
+      '<div class="modal-desc">' + esc(card.desc || T('Kein Text verfügbar.')) + '</div>' +
+      (card.edisonNote ? '<p class="edison-note"><strong>' + T('Edison (2010), anders als heute:') + '</strong> ' + esc(card.edisonNote) +
+        (card.edisonSimToday ? ' <em>' + T('Der Simulator spielt hier noch die heutige Fassung.') + '</em>' : '') + '</p>' : '') +
+      (otherDesc !== card.desc ? '<details class="modal-en"><summary>' + T('Englischer Text') + '</summary><div class="modal-desc" lang="' + otherLang + '">' + esc(otherDesc) + '</div></details>' : '') +
       '<div class="row wrap" style="margin-top:.8rem">' +
       (extra ? '<button class="btn" data-add="extra" data-id="' + card.id + '">+ Extra</button>'
              : '<button class="btn" data-add="main" data-id="' + card.id + '">+ Main</button>' +
@@ -284,15 +287,15 @@
   }
   function zoneHtml(ids, zone) {
     var groups = L.grouped(ids, state.byId);
-    if (!groups.length) return '<li class="empty">Leer — füge Karten aus dem Katalog hinzu.</li>';
+    if (!groups.length) return '<li class="empty">' + T('Leer — füge Karten aus dem Katalog hinzu.') + '</li>';
     return groups.map(function (g) {
-      var name = g.card ? g.card.name : 'Karte ' + g.id + ' (nicht im Katalog)';
+      var name = g.card ? g.card.name : T('Karte {0} (nicht im Katalog)', g.id);
       var status = L.banStatusOf(g.id, state.banMap);
       return '<li>' + thumbHtml(g.id) + '<span class="copies">' + g.count + '×</span>' +
         '<span class="nm" role="button" tabindex="0" data-open-card="' + g.id + '">' + esc(name) +
         (status ? ' <span class="muted">(' + esc(L.banLabel(status)) + ')</span>' : '') + '</span>' +
-        '<button class="mini" data-remove="' + zone + '" data-id="' + g.id + '" aria-label="Eine Kopie entfernen">−</button>' +
-        '<button class="mini" data-add="' + zone + '" data-id="' + g.id + '" aria-label="Eine Kopie hinzufügen">+</button></li>';
+        '<button class="mini" data-remove="' + zone + '" data-id="' + g.id + '" aria-label="' + T('Eine Kopie entfernen') + '">−</button>' +
+        '<button class="mini" data-add="' + zone + '" data-id="' + g.id + '" aria-label="' + T('Eine Kopie hinzufügen') + '">+</button></li>';
     }).join('');
   }
   function barRow(label, value, max) {
@@ -301,40 +304,39 @@
   }
   function renderStats(deck) {
     var s = L.deckStats(deck, state.byId);
-    var html = '<h3>Kartenarten (Main)</h3>' +
-      ['Monster', 'Zauber', 'Falle'].map(function (k) { return barRow(k, s.kinds[k], Math.max(1, s.main)); }).join('') +
-      '<h3>Stufenkurve der Monster</h3>' +
-      ['1-4', '5-6', '7+'].map(function (k) { return barRow('Stufe ' + k, s.curve[k] || 0, Math.max(1, s.monsters)); }).join('') +
-      '<p class="hint">Monster: ' + s.monsters + (s.avgLevel != null ? ' · Durchschnittsstufe ' + s.avgLevel.toLocaleString('de-DE') : '') + '</p>';
+    var html = '<h3>' + T('Kartenarten (Main)') + '</h3>' +
+      ['Monster', 'Zauber', 'Falle'].map(function (k) { return barRow(T(k), s.kinds[k], Math.max(1, s.main)); }).join('') +
+      '<h3>' + T('Stufenkurve der Monster') + '</h3>' +
+      ['1-4', '5-6', '7+'].map(function (k) { return barRow(T('Stufe {0}', k), s.curve[k] || 0, Math.max(1, s.monsters)); }).join('') +
+      '<p class="hint">' + T('Monster: {0}', s.monsters) + (s.avgLevel != null ? T(' · Durchschnittsstufe {0}', S.num(s.avgLevel)) : '') + '</p>';
     var attrs = Object.keys(s.attributes).sort(function (a, b) { return s.attributes[b] - s.attributes[a]; });
-    if (attrs.length) html += '<h3>Eigenschaften</h3>' + attrs.map(function (a) {
+    if (attrs.length) html += '<h3>' + T('Eigenschaften') + '</h3>' + attrs.map(function (a) {
       return barRow(L.label(a), s.attributes[a], Math.max(1, s.monsters));
     }).join('');
     var races = Object.keys(s.races).sort(function (a, b) { return s.races[b] - s.races[a]; }).slice(0, 6);
-    if (races.length) html += '<h3>Häufigste Typen</h3>' + races.map(function (r) {
+    if (races.length) html += '<h3>' + T('Häufigste Typen') + '</h3>' + races.map(function (r) {
       return barRow(L.label(r), s.races[r], Math.max(1, s.monsters));
     }).join('');
     $('deckStats').innerHTML = html;
   }
-  function decimal(n) { return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function renderOdds(deck) {
     var groups = L.grouped(deck.main, state.byId);
     var sel = $('oddsCard'), cur = sel.value;
     sel.innerHTML = groups.map(function (g) {
-      return '<option value="' + g.id + '">' + esc(g.card ? g.card.name : 'Karte ' + g.id) + ' (' + g.count + '×)</option>';
-    }).join('') || '<option value="">Main Deck leer</option>';
+      return '<option value="' + g.id + '">' + esc(g.card ? g.card.name : T('Karte {0}', g.id)) + ' (' + g.count + '×)</option>';
+    }).join('') || '<option value="">' + T('Main Deck leer') + '</option>';
     if (cur && groups.some(function (g) { return String(g.id) === cur; })) sel.value = cur;
     var g = groups.find(function (x) { return String(x.id) === sel.value; });
     if (!g || deck.main.length === 0) { $('oddsOut').textContent = ''; return; }
-    function pct(p) { return decimal(p * 100) + ' %'; }
+    function pct(p) { return S.num(p * 100, 1) + (S.lang === 'en' ? '%' : ' %'); }
     function fmt(hand) {
       var o = L.openingOdds(deck.main.length, g.count, hand);
-      return hand + ' Karten auf der Hand: mindestens 1 Kopie ' + pct(o.atLeast1) +
-        ' · genau: ' + o.exactly.map(function (p, k) { return k + '→' + pct(p); }).join('  ');
+      return T('{0} Karten auf der Hand: mindestens 1 Kopie {1} · genau: ', hand, pct(o.atLeast1)) + o.exactly.map(function (p, k) { return k + '→' + pct(p); }).join('  ');
     }
     $('oddsOut').textContent = fmt(5) + '\n' + fmt(6) +
-      '\n(Main Deck mit ' + deck.main.length + ' Karten, ' + g.count + '× enthalten — hypergeometrisch, ohne Zurücklegen)';
+      '\n' + T('(Main Deck mit {0} Karten, {1}× enthalten — hypergeometrisch, ohne Zurücklegen)', deck.main.length, g.count);
   }
+  function problems(v) { return T(v.errors.length === 1 ? '{0} Problem' : '{0} Probleme', v.errors.length); }
   function renderDeck() {
     var deck = activeDeck();
     renderDeckSelect();
@@ -349,17 +351,17 @@
     var box = $('legality');
     if (v.legal) {
       box.className = 'legality ok';
-      box.innerHTML = '✅ <strong>Edison-legales Deck</strong> — Main ' + v.counts.main +
+      box.innerHTML = '✅ <strong>' + T('Edison-legales Deck') + '</strong> — Main ' + v.counts.main +
         ', Extra ' + v.counts.extra + ', Side ' + v.counts.side + '.';
     } else {
       box.className = 'legality bad';
-      box.innerHTML = '⛔ <strong>Noch nicht legal</strong> (' + v.errors.length + (v.errors.length === 1 ? ' Problem' : ' Probleme') + '):<ul>' +
+      box.innerHTML = '⛔ <strong>' + T('Noch nicht legal') + '</strong> (' + problems(v) + '):<ul>' +
         v.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
     }
     renderStats(deck);
     renderOdds(deck);
     $('simMyDeck').textContent = deck.name + ' (Main ' + deck.main.length + ' / Extra ' + deck.extra.length + ' / Side ' + deck.side.length + ')' +
-      (v.legal ? ' — legal' : ' — ⚠️ nicht legal');
+      T(v.legal ? ' — legal' : ' — ⚠️ nicht legal');
   }
   function mutateDeck(fn) {
     var deck = activeDeck(); if (!deck) return;
@@ -392,14 +394,14 @@
       var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(id)];
       return '<span class="hand-card" role="button" tabindex="0" data-open-card="' + id + '">' +
         (embedded ? '<img alt="" src="' + embedded + '">' : '') +
-        '<span>' + esc(c ? c.name : 'Karte ' + id) + '</span></span>';
-    }).join('') || '<span class="muted">Noch keine Hand gezogen.</span>';
+        '<span>' + esc(c ? c.name : T('Karte {0}', id)) + '</span></span>';
+    }).join('') || '<span class="muted">' + T('Noch keine Hand gezogen.') + '</span>';
     $('handDraw').disabled = state.handRest.length === 0;
   }
   function clearHand() { state.hand = []; state.handRest = []; renderHand(); } // gehört zum vorher aktiven Deck
   function drawOpening(n) {
     var deck = activeDeck();
-    if (!deck || deck.main.length < n) { toast('Main Deck zu klein, um ' + n + ' Karten zu ziehen.'); return; }
+    if (!deck || deck.main.length < n) { toast(T('Main Deck zu klein, um {0} Karten zu ziehen.', n)); return; }
     var r = L.drawHand(deck.main, n);
     state.hand = r.hand; state.handRest = r.rest;
     renderHand();
@@ -416,14 +418,14 @@
   function safeName(name) { return name.replace(/[^\wÄÖÜäöüß\- ]+/g, '').trim().replace(/\s+/g, '_') || 'deck'; }
   function importDeckText(text, sourceName) {
     var trimmed = String(text || '').trim();
-    if (!trimmed) { toast('Nichts zu importieren.'); return; }
+    if (!trimmed) { toast(T('Nichts zu importieren.')); return; }
     try {
       if (trimmed[0] === '{' || trimmed[0] === '[') {
         var decks = L.parseBackup(trimmed);
         decks.forEach(function (d) { d.id = uid(); state.decks.push(d); });
         if (decks.length) state.activeId = state.decks[state.decks.length - 1].id;
         clearHand(); saveDecks(); renderAll();
-        toast('Backup wiederhergestellt: ' + decks.length + (decks.length === 1 ? ' Deck' : ' Decks') + ' hinzugefügt.');
+        toast(T(decks.length === 1 ? 'Backup wiederhergestellt: {0} Deck hinzugefügt.' : 'Backup wiederhergestellt: {0} Decks hinzugefügt.', decks.length));
         return;
       }
       var deck, unknown = [];
@@ -436,31 +438,31 @@
       }
       addDeck(deck, true);
       var v = L.validateDeck(deck, state.byId, state.banMap);
-      toast('"' + deck.name + '" importiert (Main ' + deck.main.length + ')' +
-        (v.legal ? ' — legal ✅' : ' — ⚠️ Legalitätsprobleme: ' + v.errors.length) +
-        (unknown.length ? ' · nicht erkannte Namen: ' + unknown.join(', ') : ''));
-    } catch (e) { toast('Import fehlgeschlagen: ' + e.message); }
+      toast(T('"{0}" importiert (Main {1})', deck.name, deck.main.length) +
+        (v.legal ? ' — legal ✅' : T(' — ⚠️ Legalitätsprobleme: {0}', v.errors.length)) +
+        (unknown.length ? T(' · nicht erkannte Namen: {0}', unknown.join(', ')) : ''));
+    } catch (e) { toast(T('Import fehlgeschlagen: {0}', e.message)); }
   }
 
   /* ---------- Presets ---------- */
   function renderPresets() {
     var list = $('presetList');
     if (!state.presets.length) {
-      list.innerHTML = '<p class="empty">Keine Presets geladen (presets.json fehlt oder ist leer).</p>';
+      list.innerHTML = '<p class="empty">' + T('Keine Presets geladen (presets.json fehlt oder ist leer).') + '</p>';
       return;
     }
     list.innerHTML = state.presets.map(function (p) {
       var v = L.validateDeck(p, state.byId, state.banMap);
       return '<article class="preset">' + presetCoverHtml(p) + '<h3>' + esc(p.name) + '</h3>' +
         '<p class="hint">Main ' + p.main.length + ' · Extra ' + p.extra.length + ' · Side ' + p.side.length +
-        (v.legal ? ' · ✅ legal' : ' · ⚠️ ' + v.errors.length + (v.errors.length === 1 ? ' Problem' : ' Probleme')) + '</p>' +
-        (p.source ? '<p class="hint">Quelle: ' + esc(p.source) + '</p>' : '') +
+        (v.legal ? ' · ✅ legal' : ' · ⚠️ ' + problems(v)) + '</p>' +
+        (p.source ? '<p class="hint">' + esc(T('Quelle: {0}', p.source)) + '</p>' : '') +
         (p.note ? '<p class="hint">' + esc(p.note) + '</p>' : '') +
         '<div class="row wrap">' +
         '<button class="btn small ghost" data-preset-open="' + esc(p.id) + '">' +
-        (state.openPresetId === p.id ? 'Schließen' : 'Öffnen') + '</button>' +
-        '<button class="btn small" data-preset-copy="' + esc(p.id) + '">In meine Decks kopieren</button>' +
-        '<button class="btn small ghost" data-preset-ydk="' + esc(p.id) + '">.ydk exportieren</button>' +
+        T(state.openPresetId === p.id ? 'Schließen' : 'Öffnen') + '</button>' +
+        '<button class="btn small" data-preset-copy="' + esc(p.id) + '">' + T('In meine Decks kopieren') + '</button>' +
+        '<button class="btn small ghost" data-preset-ydk="' + esc(p.id) + '">' + T('.ydk exportieren') + '</button>' +
         '</div></article>' + (state.openPresetId === p.id ? '<div id="presetDetail"></div>' : '');
     }).join('');
     var open = state.presets.find(function (p) { return p.id === state.openPresetId; });
@@ -470,21 +472,24 @@
       return '<div class="zone"><h2>' + title + ' <span class="count">(' + ids.length + ')</span></h2><ul class="zone-list">' +
         (groups.map(function (g) {
           return '<li>' + thumbHtml(g.id) + '<span class="copies">' + g.count + '×</span><span class="nm" role="button" tabindex="0" data-open-card="' + g.id + '">' +
-            esc(g.card ? g.card.name : 'Karte ' + g.id) + '</span></li>';
-        }).join('') || '<li class="empty">Leer</li>') + '</ul></div>';
+            esc(g.card ? g.card.name : T('Karte {0}', g.id)) + '</span></li>';
+        }).join('') || '<li class="empty">' + T('Leer') + '</li>') + '</ul></div>';
     }
     var v = L.validateDeck(open, state.byId, state.banMap);
     $('presetDetail').innerHTML = '<h2 style="margin-top:1rem">' + esc(open.name) + '</h2>' +
-      (v.legal ? '<p class="hint">✅ Edison-legal.</p>'
+      (v.legal ? '<p class="hint">✅ ' + T('Edison-legal.') + '</p>'
                : '<div class="legality bad">⚠️<ul>' + v.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>') +
       '<div class="zones">' + readOnlyZone('Main', open.main) + readOnlyZone('Extra', open.extra) + readOnlyZone('Side', open.side) + '</div>';
-    $('simBotDeck').textContent = state.presets.length + ' spielbare Edison-Presets';
+    $('simBotDeck').textContent = T('{0} spielbare Edison-Presets', state.presets.length);
   }
 
   /* ---------- offline / PWA ---------- */
   function shellUrls() {
-    return ['./', './index.html', './src/app/styles.css', './src/app/logic.js', './src/app/app.js',
-      './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',
+    var images = S.lang === 'en'
+      ? ['./src/data/images/en/images-1.js', './src/data/images/en/images-2.js', './src/data/images/en/images-3.js']
+      : ['./src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js'];
+    return images.concat(['./', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/logic.js', './src/app/app.js',
+      './manifest.webmanifest', './icon.svg',
       './src/simulator/index.html', './src/simulator/app.js', './src/simulator/style.css',
       './src/simulator/credits.html', './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/chain-mode.js',
       './src/simulator/vendor/ocgcore-wasm/index.js', './src/simulator/vendor/ocgcore-wasm/chunk-6GYI7QPM.js',
@@ -494,7 +499,7 @@
       './src/data/engine/cards.json', './src/data/engine/scripts-1.json',
       './src/data/engine/scripts-2.json', './src/data/engine/scripts-3.json', './src/data/engine/scripts-edison.json',
       './src/data/engine/decks.json', './src/data/engine/banlist-2010-03.json',
-      './src/data/engine/manifest.json'];
+      './src/data/engine/manifest.json']);
   }
   function dataUrls() {
     var base = state.dataBase || SAMPLE;
@@ -510,8 +515,8 @@
   }
   function prepareOffline() {
     var out = $('offlineOut');
-    if (!('caches' in window)) { out.textContent = 'Cache Storage ist in diesem Browser/Kontext nicht verfügbar (HTTPS oder localhost erforderlich).'; return; }
-    out.textContent = 'Cache wird vorbereitet…';
+    if (!('caches' in window)) { out.textContent = T('Cache Storage ist in diesem Browser/Kontext nicht verfügbar (HTTPS oder localhost erforderlich).'); return; }
+    out.textContent = T('Cache wird vorbereitet…');
     caches.open(CACHE_NAME).then(function (cache) {
       var stats = { shellOk: 0, shellFail: 0, dataOk: 0, dataFail: 0, imgOk: 0, imgFail: 0 };
       function put(url, kind) {
@@ -543,16 +548,16 @@
         }, Promise.resolve()).then(function () { return stats; });
       });
     }).then(function (stats) {
-      out.textContent = 'Vorbereitung abgeschlossen.\n' +
-        '• App (shell): ' + stats.shellOk + ' Dateien im Cache' + (stats.shellFail ? ' (' + stats.shellFail + ' fehlen)' : '') + '\n' +
-        '• Daten (' + (state.isSample ? 'Dev-Beispieldaten' : state.dataBase) + '): ' + stats.dataOk + '/' + dataUrls().length + ' Dateien' + (stats.dataFail ? ' (' + stats.dataFail + ' fehlen)' : '') + '\n' +
-        '• Preset-Bilder: ' + stats.imgOk + ' eingebettet/im Cache, ' + stats.imgFail + ' nicht gefunden (dafür wird der Text-Fallback verwendet).\n' +
-        'Jetzt: Zum Home-Bildschirm hinzufügen und dann im Flugmodus testen.';
-    }).catch(function (e) { out.textContent = 'Vorbereitung fehlgeschlagen: ' + e.message; });
+      out.textContent = T('Vorbereitung abgeschlossen.') + '\n' +
+        T('• App (shell): {0} Dateien im Cache', stats.shellOk) + (stats.shellFail ? T(' ({0} fehlen)', stats.shellFail) : '') + '\n' +
+        T('• Daten ({0}): {1}/{2} Dateien', state.isSample ? T('Dev-Beispieldaten') : state.dataBase, stats.dataOk, dataUrls().length) + (stats.dataFail ? T(' ({0} fehlen)', stats.dataFail) : '') + '\n' +
+        T('• Preset-Bilder: {0} eingebettet/im Cache, {1} nicht gefunden (dafür wird der Text-Fallback verwendet).', stats.imgOk, stats.imgFail) + '\n' +
+        T('Jetzt: Zum Home-Bildschirm hinzufügen und dann im Flugmodus testen.');
+    }).catch(function (e) { out.textContent = T('Vorbereitung fehlgeschlagen: {0}', e.message); });
   }
   function verifyOffline() {
     var out = $('offlineOut');
-    if (!('caches' in window)) { out.textContent = 'Cache Storage ist in diesem Browser/Kontext nicht verfügbar.'; return; }
+    if (!('caches' in window)) { out.textContent = T('Cache Storage ist in diesem Browser/Kontext nicht verfügbar (HTTPS oder localhost erforderlich).'); return; }
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
         return caches.open(name).then(function (c) { return c.keys(); }).then(function (keys) {
@@ -568,36 +573,22 @@
         });
       }));
     }).then(function (rows) {
-      if (!rows.length) { out.textContent = 'Kein Cache vorhanden. Tippe auf „Offline vorbereiten“ (HTTPS/localhost und aktiver Service Worker erforderlich).'; return; }
+      if (!rows.length) { out.textContent = T('Kein Cache vorhanden. Tippe auf „Offline vorbereiten“ (HTTPS/localhost und aktiver Service Worker erforderlich).'); return; }
       var lines = rows.map(function (r) {
-        return 'Cache "' + r.name + '": ' + r.total + ' Einträge — App ' + r.cats.shell +
-          ', Daten ' + r.cats.data + ', Bilder ' + r.cats.images + ', Sonstiges ' + r.cats.other + '.';
+        return T('Cache "{0}": {1} Einträge — App {2}, Daten {3}, Bilder {4}, Sonstiges {5}.',
+          r.name, r.total, r.cats.shell, r.cats.data, r.cats.images, r.cats.other);
       });
       var sw = ('serviceWorker' in navigator && navigator.serviceWorker.controller)
-        ? 'Service Worker: aktiv und steuert diese Seite ✅'
-        : 'Service Worker: steuert diese Seite nicht (erster Aufruf? Neu laden – oder unsicherer Kontext).';
+        ? T('Service Worker: aktiv und steuert diese Seite ✅')
+        : T('Service Worker: steuert diese Seite nicht (erster Aufruf? Neu laden – oder unsicherer Kontext).');
       var est = (navigator.storage && navigator.storage.estimate)
         ? navigator.storage.estimate().then(function (e) {
-            return '\nBelegter Speicher (geschätzt): ' + decimal((e.usage || 0) / 1048576) + ' MB' +
-              (e.quota ? ' von ~' + (e.quota / 1048576).toFixed(0) + ' MB verfügbar' : '') + '.';
+            return '\n' + T('Belegter Speicher (geschätzt): {0} MB', S.num((e.usage || 0) / 1048576, 1)) +
+              (e.quota ? T(' von ~{0} MB verfügbar', S.num(e.quota / 1048576, 0)) : '') + '.';
           })
         : Promise.resolve('');
       return est.then(function (extra) { out.textContent = lines.join('\n') + '\n' + sw + extra; });
-    }).catch(function (e) { out.textContent = 'Prüfung fehlgeschlagen: ' + e.message; });
-  }
-
-  /* ---------- Simulator: Geräteprüfung ---------- */
-  function checkDevice() {
-    var hasWasm = typeof WebAssembly === 'object';
-    var hasJspi = hasWasm && typeof WebAssembly.Suspending === 'function' &&
-      typeof WebAssembly.promising === 'function';
-    $('simCheckOut').textContent =
-      'WebAssembly: ' + (hasWasm ? '✅ vorhanden' : '⛔ fehlt') + '\n' +
-      'JSPI: ' + (hasJspi ? '✅ vorhanden (vom Sync-Build nicht benötigt)' : 'nicht erkannt — ok, der Sync-Build benötigt es nicht') + '\n' +
-      'User agent: ' + navigator.userAgent;
-    $('simEngine').textContent = hasWasm
-      ? 'EDOPro-WASM-Core bereit — Simulator öffnen'
-      : 'WebAssembly fehlt — Engine kann in diesem Browser nicht starten';
+    }).catch(function (e) { out.textContent = T('Prüfung fehlgeschlagen: {0}', e.message); });
   }
 
   /* ---------- Events ---------- */
@@ -630,6 +621,14 @@
       state.catalogShown += PAGE; renderCatalog(false);
     });
 
+    document.querySelectorAll('.topbar [data-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        // Nach dem Neuladen im selben Bereich weitermachen
+        try { sessionStorage.setItem('edison-tab', document.querySelector('.tabs [aria-selected=true]').getAttribute('data-tab')); } catch (e) { /* egal */ }
+        S.set(b.getAttribute('data-lang'));
+      });
+    });
+
     document.body.addEventListener('click', function (e) {
       var add = e.target.closest('[data-add]');
       if (add && !add.disabled) { addToDeck(Number(add.getAttribute('data-id')), add.getAttribute('data-add')); return; }
@@ -651,7 +650,7 @@
       var pCopy = e.target.closest('[data-preset-copy]');
       if (pCopy) {
         var p = state.presets.find(function (x) { return x.id === pCopy.getAttribute('data-preset-copy'); });
-        if (p) { addDeck(L.cloneDeck(p, p.name + ' (Kopie)'), true); toast('Preset in deine Decks kopiert.'); switchTab('decks'); }
+        if (p) { addDeck(L.cloneDeck(p, T('{0} (Kopie)', p.name)), true); toast(T('Preset in deine Decks kopiert.')); switchTab('decks'); }
         return;
       }
       var pYdk = e.target.closest('[data-preset-ydk]');
@@ -675,21 +674,21 @@
       renderDeck(); renderCatalog(false);
     });
     $('deckNew').addEventListener('click', function () {
-      var name = prompt('Name des neuen Decks:', 'Edison-Deck ' + (state.decks.length + 1));
+      var name = prompt(T('Name des neuen Decks:'), T('Edison-Deck {0}', state.decks.length + 1));
       if (name) addDeck(L.emptyDeck(name.trim()), true);
     });
     $('deckDuplicate').addEventListener('click', function () {
-      var d = activeDeck(); if (d) addDeck(L.cloneDeck(d, d.name + ' (Kopie)'), true);
+      var d = activeDeck(); if (d) addDeck(L.cloneDeck(d, T('{0} (Kopie)', d.name)), true);
     });
     $('deckRename').addEventListener('click', function () {
       var d = activeDeck(); if (!d) return;
-      var name = prompt('Neuer Name:', d.name);
+      var name = prompt(T('Neuer Name:'), d.name);
       if (name && name.trim()) mutateDeck(function (x) { x.name = name.trim(); });
     });
     $('deckDelete').addEventListener('click', function () {
       var d = activeDeck(); if (!d) return;
-      if (state.decks.length === 1) { toast('Das ist dein einziges Deck: Erstelle erst ein anderes, bevor du es löschst.'); return; }
-      if (!confirm('"' + d.name + '" löschen? (Erstelle ein JSON-Backup, wenn du es behalten möchtest)')) return;
+      if (state.decks.length === 1) { toast(T('Das ist dein einziges Deck: Erstelle erst ein anderes, bevor du es löschst.')); return; }
+      if (!confirm(T('"{0}" löschen? (Erstelle ein JSON-Backup, wenn du es behalten möchtest)', d.name))) return;
       state.decks = state.decks.filter(function (x) { return x.id !== d.id; });
       state.activeId = state.decks[0].id; clearHand(); saveDecks(); renderAll();
     });
@@ -711,9 +710,9 @@
       var d = activeDeck(); if (!d) return;
       var text = L.toTextDeck(d, state.byId);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { toast('Liste in die Zwischenablage kopiert.'); },
-          function () { $('importText').value = text; toast('Kopieren fehlgeschlagen: Der Text steht jetzt im Importfeld.'); });
-      } else { $('importText').value = text; toast('Der Text steht jetzt im Importfeld (kopiere ihn von dort).'); }
+        navigator.clipboard.writeText(text).then(function () { toast(T('Liste in die Zwischenablage kopiert.')); },
+          function () { $('importText').value = text; toast(T('Kopieren fehlgeschlagen: Der Text steht jetzt im Importfeld.')); });
+      } else { $('importText').value = text; toast(T('Der Text steht jetzt im Importfeld (kopiere ihn von dort).')); }
     });
     $('importPaste').addEventListener('click', function () {
       importDeckText($('importText').value, null);
@@ -722,7 +721,7 @@
       var f = input.files && input.files[0];
       if (!f) return;
       f.text().then(function (text) { cb(text, f.name); })
-        .catch(function (e) { toast('Datei konnte nicht gelesen werden: ' + e.message); });
+        .catch(function (e) { toast(T('Datei konnte nicht gelesen werden: {0}', e.message)); });
       input.value = '';
     }
     $('importFile').addEventListener('change', function () {
@@ -737,12 +736,16 @@
 
     $('offlinePrepare').addEventListener('click', prepareOffline);
     $('offlineVerify').addEventListener('click', verifyOffline);
-    var _sc=$('simCheck'); if(_sc) _sc.addEventListener('click', checkDevice);
   }
 
   /* ---------- Start ---------- */
   loadDecks();
   wire();
+  try {
+    var lastTab = sessionStorage.getItem('edison-tab');
+    sessionStorage.removeItem('edison-tab');
+    if (lastTab && $('tab-' + lastTab)) switchTab(lastTab);
+  } catch (e) { /* egal */ }
   renderHand();
   loadData().then(function () {
     populateFilterOptions();

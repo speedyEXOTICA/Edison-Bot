@@ -2,6 +2,7 @@
  {
   "name": "Quickdraw Vayu",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Quickdraw+Vayu (Quickdraw Synchron, Dandylion, Vayu/Sirocco, Ryko/Caius); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Quickdraw+Vayu core (Quickdraw Synchron, Dandylion, Vayu/Sirocco, Ryko/Caius); not a copy of a tournament list.",
   "main": [
    20932152,
    20932152,
@@ -82,6 +83,7 @@
  {
   "name": "Blackwing",
   "source": "Rekonstruiert aus dem bekannten Edison-Top-Tier-Core Blackwing (Shura/Bora/Kalut, Black Whirlwind semi-limitiert, Icarus Attack); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison top-tier Blackwing core (Shura/Bora/Kalut, Black Whirlwind semi-limited, Icarus Attack); not a copy of a tournament list.",
   "main": [
    58820853,
    58820853,
@@ -162,6 +164,7 @@
  {
   "name": "Gladiator Beast",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Gladiator Beast (Bestiari limitiert, Laquari/Darius/Equeste, War Chariot, Gyzarus/Heraklinos); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Gladiator Beast core (Bestiari limited, Laquari/Darius/Equeste, War Chariot, Gyzarus/Heraklinos); not a copy of a tournament list.",
   "main": [
    41470137,
    78868776,
@@ -242,6 +245,7 @@
  {
   "name": "Hero Frog",
   "source": "Rekonstruiert aus dem bekannten Edison-Top-Tier-Core HERO Frog (Stratos/Alius/Ocean + Swap/Dupe/Substitoad (Ronintoadin NICHT legal: The Shining Darkness), Absolute Zero); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison top-tier HERO Frog core (Stratos/Alius/Ocean + Swap/Dupe/Substitoad (Ronintoadin NOT legal: The Shining Darkness), Absolute Zero); not a copy of a tournament list.",
   "main": [
    40044918,
    69884162,
@@ -322,6 +326,7 @@
  {
   "name": "Lightsworn",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Lightsworn (Judgment Dragon semi-limitiert, Lumina/Charge limitiert, Honest semi-limitiert); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Lightsworn core (Judgment Dragon semi-limited, Lumina/Charge limited, Honest semi-limited); not a copy of a tournament list.",
   "main": [
    57774843,
    57774843,
@@ -402,6 +407,7 @@
  {
   "name": "Vayu Turbo",
   "source": "Rekonstruiert aus dem bekannten Edison-Top-Tier-Core Vayu Turbo (Vayu/Sirocco, Armageddon/Grepher, Ryko/Lyla, Burial); stimmig mit der bei der Recherche gefundenen YGOPRODeck-Liste 'Vayu Turbo with sideboard guide', nicht 1:1 übernommen.",
+  "sourceEn": "Rebuilt from the well-known Edison top-tier Vayu Turbo core (Vayu/Sirocco, Armageddon/Grepher, Ryko/Lyla, Burial); consistent with the YGOPRODeck list 'Vayu Turbo with sideboard guide' found during research, not copied 1:1.",
   "main": [
    72714392,
    72714392,
@@ -482,6 +488,7 @@
  {
   "name": "Frog OTK",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Frog OTK (Substitoad/Des Frog + Mass Driver; Ronintoadin in Edison NICHT legal, Poison Draw Frog); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Frog OTK core (Substitoad/Des Frog + Mass Driver; Ronintoadin NOT legal in Edison, Poison Draw Frog); not a copy of a tournament list.",
   "main": [
    20663556,
    20663556,
@@ -564,6 +571,7 @@
  {
   "name": "Twilight",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Twilight/Twilightsworn (Lightsworn + DAD/Chaos Sorcerer/Plaguespreader, Honest semi-limitiert); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Twilight/Twilightsworn core (Lightsworn + DAD/Chaos Sorcerer/Plaguespreader, Honest semi-limited); not a copy of a tournament list.",
   "main": [
    57774843,
    57774843,
@@ -644,6 +652,7 @@
  {
   "name": "Diva Hero",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Diva HERO (Deep Sea Diva, Stratos/Alius/Ocean, Miracle Fusion/Absolute Zero); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Diva HERO core (Deep Sea Diva, Stratos/Alius/Ocean, Miracle Fusion/Absolute Zero); not a copy of a tournament list.",
   "main": [
    78868119,
    78868119,
@@ -724,6 +733,7 @@
  {
   "name": "Tele-DAD",
   "source": "In Edison LEGALE Version, rekonstruiert aus dem Tele-DAD-Core von 2008 und an die Liste vom März 2010 angepasst (Emergency Teleport/Destiny Draw/Allure limitiert, Malicious semi-limitiert, DAD limitiert); NICHT die Liste von 2008 vor dem Bann.",
+  "sourceEn": "Edison-LEGAL version, rebuilt from the 2008 Tele-DAD core and adapted to the March 2010 list (Emergency Teleport/Destiny Draw/Allure limited, Malicious semi-limited, DAD limited); NOT the 2008 list from before the bans.",
   "main": [
    65192027,
    9411399,
@@ -804,6 +814,7 @@
  {
   "name": "Macro Monarch",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Macro Monarch (Macro Cosmos/Dimensional Fissure + Monarchen, D.D. Survivor/Scout Plane); exakte Liste nicht auffindbar.",
+  "sourceEn": "Rebuilt from the well-known Edison Macro Monarch core (Macro Cosmos/Dimensional Fissure + Monarchs, D.D. Survivor/Scout Plane); exact list not available.",
   "main": [
    9748752,
    9748752,
@@ -885,6 +896,7 @@
  {
   "name": "Frog Monarch",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Frog Monarch/Frognarch (Treeborn semi-limitiert, Swap/Dupe/Substitoad (Ronintoadin NICHT legal: The Shining Darkness), Monarchen + Light and Darkness Dragon); exakte Liste nicht auffindbar.",
+  "sourceEn": "Rebuilt from the well-known Edison Frog Monarch/Frognarch core (Treeborn semi-limited, Swap/Dupe/Substitoad (Ronintoadin NOT legal: The Shining Darkness), Monarchs + Light and Darkness Dragon); exact list not available.",
   "main": [
    12538374,
    12538374,
@@ -965,6 +977,7 @@
  {
   "name": "Quickdraw Plants",
   "source": "Dandywarrior/Quickdraw Plant: rekonstruiert auf Basis des Cores der Siegerliste von Jeff Jones beim SJC Edison 2010 (Quickdraw/Dandylion/Ryko/Caius) wie in den recherchierten Quellen zusammengefasst; nicht 1:1 übernommen.",
+  "sourceEn": "Dandywarrior/Quickdraw Plant: rebuilt from the core of Jeff Jones' winning list at SJC Edison 2010 (Quickdraw/Dandylion/Ryko/Caius) as summarized in the sources researched; not copied 1:1.",
   "main": [
    20932152,
    20932152,
@@ -1045,6 +1058,7 @@
  {
   "name": "Machina",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Machina Gadget (Machina Mayhem: Gearframe/Fortress/Peacekeeper + Gadgets, Limiter Removal limitiert); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Machina Gadget core (Machina Mayhem: Gearframe/Fortress/Peacekeeper + Gadgets, Limiter Removal limited); not a copy of a tournament list.",
   "main": [
    42940404,
    42940404,
@@ -1126,6 +1140,7 @@
  {
   "name": "X-Saber",
   "source": "In Edison legal, aber abgeschwächt: XX-Saber Boggart Knight, X-Saber Pashuul/Palomuro und XX-Saber Fulhelmknight sind NICHT legal (The Shining Darkness/Duel Terminal 1). Rekonstruiert auf Basis des legalen Cores ABPF/HA01 (Faultroll/Emmersblade/Garsem/Hyunlei, Airbellum, Rescue Cat limitiert).",
+  "sourceEn": "Legal in Edison but weakened: XX-Saber Boggart Knight, X-Saber Pashuul/Palomuro and XX-Saber Fulhelmknight are NOT legal (The Shining Darkness/Duel Terminal 1). Rebuilt from the legal ABPF/HA01 core (Faultroll/Emmersblade/Garsem/Hyunlei, Airbellum, Rescue Cat limited).",
   "main": [
    51808422,
    51808422,
@@ -1206,6 +1221,7 @@
  {
   "name": "Zombie",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Zombie (Mezuki limitiert, Goblin Zombie semi-limitiert, Pyramid Turtle/Zombie Master, Book of Life); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Zombie core (Mezuki limited, Goblin Zombie semi-limited, Pyramid Turtle/Zombie Master, Book of Life); not a copy of a tournament list.",
   "main": [
    92826944,
    63665875,
@@ -1286,6 +1302,7 @@
  {
   "name": "Gravekeeper's",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Gravekeeper's (Spy/Descendant/Commandant, Necrovalley, Royal Tribute). Gravekeeper's Recruiter ist NICHT legal (The Shining Darkness) und daher nicht enthalten.",
+  "sourceEn": "Rebuilt from the well-known Edison Gravekeeper's core (Spy/Descendant/Commandant, Necrovalley, Royal Tribute). Gravekeeper's Recruiter is NOT legal (The Shining Darkness) and therefore not included.",
   "main": [
    24317029,
    24317029,
@@ -1366,6 +1383,7 @@
  {
   "name": "Disaster Dragon",
   "source": "Rekonstruiert aus dem bekannten Edison-Core Disaster Dragon (Red-Eyes Darkness Metal Dragon, Koa'ki Meiru Drago, Totem/Masked Dragon, Future Fusion limitiert); keine Abschrift einer Turnierliste.",
+  "sourceEn": "Rebuilt from the well-known Edison Disaster Dragon core (Red-Eyes Darkness Metal Dragon, Koa'ki Meiru Drago, Totem/Masked Dragon, Future Fusion limited); not a copy of a tournament list.",
   "main": [
    88264978,
    88264978,

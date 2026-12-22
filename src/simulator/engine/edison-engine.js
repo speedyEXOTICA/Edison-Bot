@@ -4,6 +4,11 @@
 // API: createEdisonDuel(...) -> { advance, respond, botStep, state, pending, log, destroy }
 //       validateDeck(deck, cards, banlist) -> {ok, errors[]}
 import { botChoose } from './bot.js';
+import '../../app/sprache.js'; // stellt globalThis.EdisonSprache bereit
+
+const { t: tr } = globalThis.EdisonSprache;
+const english = () => globalThis.EdisonSprache.lang === 'en';
+const translated = (table) => Object.fromEntries(Object.entries(table).map(([k, v]) => [k, tr(v)]));
 
 export const EDISON_FLAGS_NOTE =
   'MODE_MR1 (obsolete_ignition=Ignition Priority, first_turn_draw, one_faceup_field, ' +
@@ -14,31 +19,31 @@ export const EDISON_FLAGS_NOTE =
 const shown = (card) => card?.nameDe ?? card?.name;
 
 const LOC = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 16, REMOVED: 32, EXTRA: 64 };
-const LOC_DE = { 1: 'Deck', 2: 'Hand', 4: 'Monsterzone', 8: 'Z/F-Zone', 16: 'Friedhof', 32: 'verbannt', 64: 'Extra' };
-const PHASE_DE = { 1: 'Draw Phase', 2: 'Standby Phase', 4: 'Main Phase 1', 8: 'Battle Phase', 16: 'Battle Step', 32: 'Damage Step', 64: 'Damage Calculation', 128: 'End Step', 256: 'Main Phase 2', 512: 'End Phase' };
-const POS_DE = { 1: 'offene Angriffsposition', 2: 'verdeckte Angriffsposition', 4: 'offene Verteidigungsposition', 8: 'verdeckte Verteidigungsposition' };
+const LOC_NAME = translated({ 1: 'Deck', 2: 'Hand', 4: 'Monsterzone', 8: 'Z/F-Zone', 16: 'Friedhof', 32: 'verbannt', 64: 'Extra' });
+const PHASE_NAME = { 1: 'Draw Phase', 2: 'Standby Phase', 4: 'Main Phase 1', 8: 'Battle Phase', 16: 'Battle Step', 32: 'Damage Step', 64: 'Damage Calculation', 128: 'End Step', 256: 'Main Phase 2', 512: 'End Phase' };
+const POS_NAME = translated({ 1: 'offene Angriffsposition', 2: 'verdeckte Angriffsposition', 4: 'offene Verteidigungsposition', 8: 'verdeckte Verteidigungsposition' });
 
-const RACE_DE = ['Krieger', 'Hexer', 'Fee', 'Unterweltler', 'Zombie', 'Maschine', 'Aqua', 'Pyro', 'Fels', 'Geflügeltes Ungeheuer',
-  'Pflanze', 'Insekt', 'Donner', 'Drache', 'Ungeheuer', 'Ungeheuer-Krieger', 'Dinosaurier', 'Fisch', 'Seeschlange', 'Reptil', 'Psi', 'Göttliches Ungeheuer'];
-const ATTRIBUTE_DE = ['ERDE', 'WASSER', 'FEUER', 'WIND', 'LICHT', 'FINSTERNIS', 'GÖTTLICH'];
+const RACE_NAME = ['Krieger', 'Hexer', 'Fee', 'Unterweltler', 'Zombie', 'Maschine', 'Aqua', 'Pyro', 'Fels', 'Geflügeltes Ungeheuer',
+  'Pflanze', 'Insekt', 'Donner', 'Drache', 'Ungeheuer', 'Ungeheuer-Krieger', 'Dinosaurier', 'Fisch', 'Seeschlange', 'Reptil', 'Psi', 'Göttliches Ungeheuer'].map((v) => tr(v));
+const ATTRIBUTE_NAME = ['ERDE', 'WASSER', 'FEUER', 'WIND', 'LICHT', 'FINSTERNIS', 'GÖTTLICH'].map((v) => tr(v));
 // Systemtexte des Cores (Nummern ohne Karte), Bedeutung aus den Kartenskripten
-const SYSTEM_DE = {
+const SYSTEM_TEXT = translated({
   70: 'Monsterkarte', 71: 'Zauberkarte', 72: 'Fallenkarte', 94: 'Diesen Effekt jetzt verwenden?',
   96: 'Diesen Effekt anstelle der Zerstörung verwenden?', 98: 'Einen Effekt verwenden, der die Kosten ersetzt?',
   573: 'Der Hand hinzufügen', 1213: 'Ja', 1214: 'Nein',
-};
+});
 // HINTMSG_* aus constant.lua: wofür gerade gewählt wird
-const PURPOSE_DE = {
+const PURPOSE = translated({
   500: 'als Tribut', 501: 'zum Abwerfen', 502: 'zum Zerstören', 503: 'zum Verbannen', 504: 'für den Friedhof',
   505: 'zum Zurückgeben auf die Hand', 506: 'für die Hand', 507: 'für das Deck', 508: 'zum Beschwören',
   509: 'für die Spezialbeschwörung', 510: 'zum Setzen', 511: 'als Fusionsmaterial', 512: 'als Synchromaterial',
   518: 'zum Ausrüsten', 520: 'für den Kontrollwechsel', 521: 'als Ersatz für die Zerstörung', 526: 'zum Vorzeigen',
   527: 'für das Spielfeld', 528: 'für die Positionsänderung', 531: 'als Tribut', 549: 'als Angriffsziel', 551: 'als Ziel', 575: 'zum Annullieren',
-};
+});
 
 export function validateDeck(deck, cards, banlist) {
   const errors = [];
-  if (!deck || !Array.isArray(deck.main) || !Array.isArray(deck.extra)) return { ok: false, errors: ['fehlerhaftes Deck'] };
+  if (!deck || !Array.isArray(deck.main) || !Array.isArray(deck.extra)) return { ok: false, errors: [tr('fehlerhaftes Deck')] };
   if (deck.main.length < 40 || deck.main.length > 60) errors.push(`Main ${deck.main.length} (40-60)`);
   if (deck.extra.length > 15) errors.push(`Extra ${deck.extra.length} (max. 15)`);
   const counts = {};
@@ -48,27 +53,34 @@ export function validateDeck(deck, cards, banlist) {
   for (const code of [...deck.main, ...deck.extra, ...side]) {
     counts[code] = (counts[code] || 0) + 1;
     const card = cards[code];
-    if (!card) { errors.push(`unbekannter Passcode ${code}`); continue; }
+    if (!card) { errors.push(tr('unbekannter Passcode {0}', code)); continue; }
   }
   for (const code of deck.extra) {
     const card = cards[code];
-    if (card && !(card.type & (64 | 8192))) errors.push(`im Extra Deck, aber weder Fusion noch Synchro: ${shown(card)}`);
+    if (card && !(card.type & (64 | 8192))) errors.push(tr('im Extra Deck, aber weder Fusion noch Synchro: {0}', shown(card)));
   }
   for (const [code, qty] of Object.entries(counts)) {
     const limit = banlist[code] ?? 3;
-    if (qty > limit) errors.push(`${shown(cards[code]) ?? code}: ${qty} Kopien, Edison-Limit ${limit}`);
+    if (qty > limit) errors.push(tr('{0}: {1} Kopien, Edison-Limit {2}', shown(cards[code]) ?? code, qty, limit));
   }
   return { ok: errors.length === 0, errors };
 }
 
 // Protokollzeilen und Beschriftungen für die Anzeige: "Du/Bot" statt "S1/S2", ohne Ladezeilen der Engine
-const VERBS = { zieht: 'ziehst', erhält: 'erhältst', zahlt: 'zahlst', beschwört: 'beschwörst', setzt: 'setzt', deklariert: 'deklarierst' };
+const VERBS_DE = { zieht: 'ziehst', erhält: 'erhältst', zahlt: 'zahlst', beschwört: 'beschwörst', setzt: 'setzt', deklariert: 'deklarierst' };
 export function forViewer(text, viewer) {
   const me = `S${viewer + 1}`;
+  if (english()) return text
+    .replace(/^— Turn (\d+): Player (\d) —$/, (_, turn, n) => `— Turn ${turn}: ${+n === viewer + 1 ? 'You' : 'Bot'} —`)
+    .replace(/^Duel over: winner is S(\d).*$/, (_, n) => `Duel over: ${+n === viewer + 1 ? 'you win' : 'the bot wins'}`)
+    .replace(/^(S[12]) (draw|take|gain|pay|set|declare|(?:Normal|Special|Flip) Summon)s\b/, (_, who, verb) => (who === me ? `You ${verb}` : `Bot ${verb}s`))
+    .replace(/ (S[12])\)/g, (_, who) => (who === me ? ', you)' : ', Bot)'))
+    .replace(/\((S[12])\)/g, (_, who) => (who === me ? '(you)' : '(Bot)'))
+    .replace(/\bS[12]\b/g, (who) => (who === me ? 'You' : 'Bot'));
   return text
     .replace(/^— Zug (\d+): Spieler (\d) —$/, (_, turn, n) => `— Zug ${turn}: ${+n === viewer + 1 ? 'Du' : 'Bot'} —`)
     .replace(/^Duellende: Sieger ist S(\d).*$/, (_, n) => `Duellende: ${+n === viewer + 1 ? 'Du gewinnst' : 'Der Bot gewinnt'}`)
-    .replace(/^(S[12]) (\p{L}+)/u, (all, who, verb) => (VERBS[verb] ? `${who === me ? `Du ${VERBS[verb]}` : `Bot ${verb}`}` : all))
+    .replace(/^(S[12]) (\p{L}+)/u, (all, who, verb) => (VERBS_DE[verb] ? `${who === me ? `Du ${VERBS_DE[verb]}` : `Bot ${verb}`}` : all))
     .replace(/ (S[12])\)/g, (_, who) => (who === me ? ', du)' : ', Bot)'))
     .replace(/\((S[12])\)/g, (_, who) => (who === me ? '(du)' : '(Bot)'))
     .replace(/\bS[12]\b/g, (who) => (who === me ? 'Du' : 'Bot'));
@@ -173,62 +185,65 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const q = lib.duelQueryLocation(handle, { flags: OcgQueryFlags.CODE | OcgQueryFlags.POSITION, controller: c.controller, location: c.location });
     return ((q[c.sequence]?.position ?? 0) & 10) !== 0;
   });
-  const secretLabel = (c) => `verdeckte Karte (${LOC_DE[c.location] ?? c.location} S${c.controller + 1})`;
+  const secretLabel = (c) => tr('verdeckte Karte ({0} S{1})', LOC_NAME[c.location] ?? c.location, c.controller + 1);
 
   // everyone: beide Spieler sehen die Karten, sonst nur player und der Besitzer
   function confirmCards(m, everyone) {
     const sees = (viewer, c) => everyone || viewer === m.player || viewer === c.controller;
     for (const c of m.cards) for (const viewer of [0, 1]) if (sees(viewer, c)) revealed[viewer].add(cardKey(c));
-    const line = (viewer) => 'Vorgezeigt: ' + m.cards.map((c) => (viewer == null || sees(viewer, c) ? name(c.code) : 'verdeckte Karte')).join(', ');
+    const line = (viewer) => tr('Vorgezeigt: {0}', m.cards.map((c) => (viewer == null || sees(viewer, c) ? name(c.code) : tr('verdeckte Karte'))).join(', '));
     if (m.cards.length) pushLog(line(), [line(0), line(1)]);
     pushEvent({ kind: 'confirm', player: m.player, cards: m.cards, everyone });
   }
 
-  function describeDescription(desc, english = false) {
+  const GENERIC = english() ? 'Effect' : 'Effekt';
+  function describeDescription(desc, inEnglish = false) {
     // aux.Stringid(code, i) = (code << 20) | i -> strings[i] aus der CDB
     const d = BigInt(desc);
     const code = Number(d >> 20n), idx = Number(d & 0xfffffn);
     const card = cards[code];
-    if (card?.strings?.[idx]) return (!english && card.stringsDe?.[idx]) || card.strings[idx];
-    if (card) return `Effekt von ${shown(card)}`;
-    return SYSTEM_DE[d] ?? 'Effekt';
+    if (card?.strings?.[idx]) return (!inEnglish && card.stringsDe?.[idx]) || card.strings[idx];
+    if (card) return tr('Effekt von {0}', shown(card));
+    return SYSTEM_TEXT[d] ?? GENERIC;
   }
   // Zusatz nur, wenn der Text mehr sagt als „Effekt“
+  const isGeneric = (text) => text === GENERIC || text.startsWith(tr('Effekt von {0}', ''));
   const withText = (label, desc, sep = ': ') => {
     const text = describeDescription(desc);
-    return text === 'Effekt' || text.startsWith('Effekt von ') ? label : label + sep + text;
+    return isGeneric(text) ? label : label + sep + text;
   };
   // Der Core schickt vor einer Auswahl einen Hinweis, wofür sie ist
   function selectPrompt(count, noun) {
     const hint = duel._hint; duel._hint = null;
-    if (hint == null) return `Wähle ${count} ${noun}`;
-    if (PURPOSE_DE[hint]) return `Wähle ${count} ${noun} ${PURPOSE_DE[hint]}`;
+    const plain = tr('Wähle {0} {1}', count, noun);
+    if (hint == null) return plain;
+    if (PURPOSE[hint]) return `${plain} ${PURPOSE[hint]}`;
     const text = hint >= 1n << 20n ? describeDescription(hint) : '';
-    return text && !text.startsWith('Effekt') ? text : `Wähle ${count} ${noun}`;
+    return text && !isGeneric(text) ? text : plain;
   }
 
   function handleMessage(m) {
     const T = OcgMessageType;
     switch (m.type) {
-      case T.NEW_TURN: duel._endDiscard = false; duel.turn++; duel.turnPlayer = m.player; pushLog(`— Zug ${duel.turn}: Spieler ${m.player + 1} —`); pushEvent({kind:'new_turn',player:m.player,turn:duel.turn}); break;
-      case T.NEW_PHASE: forgetRevealed(); duel.phase = m.phase; pushLog(`[${PHASE_DE[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_DE[m.phase]??''}); break;
-      case T.DRAW: pushLog(`S${m.player + 1} zieht ${m.drawn.length} ${m.drawn.length === 1 ? 'Karte' : 'Karten'}`); pushEvent({kind:'draw',player:m.player,codes:m.drawn.map(d=>d.code)}); break;
+      case T.NEW_TURN: duel._endDiscard = false; duel.turn++; duel.turnPlayer = m.player; pushLog(tr('— Zug {0}: Spieler {1} —', duel.turn, m.player + 1)); pushEvent({kind:'new_turn',player:m.player,turn:duel.turn}); break;
+      case T.NEW_PHASE: forgetRevealed(); duel.phase = m.phase; pushLog(`[${PHASE_NAME[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_NAME[m.phase]??''}); break;
+      case T.DRAW: pushLog(tr(m.drawn.length === 1 ? 'S{0} zieht {1} Karte' : 'S{0} zieht {1} Karten', m.player + 1, m.drawn.length)); pushEvent({kind:'draw',player:m.player,codes:m.drawn.map(d=>d.code)}); break;
       case T.LPUPDATE: { const from=duel.lp[m.player]; duel.lp[m.player] = m.lp; pushLog(`LP S${m.player + 1}: ${m.lp}`); pushEvent({kind:'lp',player:m.player,from,to:m.lp}); } break;
-      case T.DAMAGE: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(`S${m.player + 1} erhält ${m.amount} Schaden (LP ${duel.lp[m.player]})`); pushEvent({kind:'damage',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
-      case T.RECOVER: { const from=duel.lp[m.player]; duel.lp[m.player] += m.amount; pushLog(`S${m.player + 1} erhält ${m.amount} LP zurück (LP ${duel.lp[m.player]})`); pushEvent({kind:'recover',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
-      case T.PAY_LPCOST: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(`S${m.player + 1} zahlt ${m.amount} LP (LP ${duel.lp[m.player]})`); pushEvent({kind:'pay_lp',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
-      case T.SUMMONING: pushLog(`S${m.controller + 1} beschwört ${name(m.code)} als Normalbeschwörung`); pushEvent({kind:'summon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
-      case T.SPSUMMONING: pushLog(`S${m.controller + 1} beschwört ${name(m.code)} als Spezialbeschwörung`); pushEvent({kind:'spsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
-      case T.FLIPSUMMONING: pushLog(`S${m.controller + 1} beschwört ${name(m.code)} als Flippbeschwörung`); pushEvent({kind:'flipsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
-      case T.SET: pushLog(`S${m.controller + 1} setzt eine Karte (${LOC_DE[m.location] ?? m.location})`); pushEvent({kind:'set',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.DAMAGE: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(tr('S{0} erhält {1} Schaden (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'damage',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
+      case T.RECOVER: { const from=duel.lp[m.player]; duel.lp[m.player] += m.amount; pushLog(tr('S{0} erhält {1} LP zurück (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'recover',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
+      case T.PAY_LPCOST: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(tr('S{0} zahlt {1} LP (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'pay_lp',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
+      case T.SUMMONING: pushLog(tr('S{0} beschwört {1} als Normalbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'summon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.SPSUMMONING: pushLog(tr('S{0} beschwört {1} als Spezialbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'spsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.FLIPSUMMONING: pushLog(tr('S{0} beschwört {1} als Flippbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'flipsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.SET: pushLog(tr('S{0} setzt eine Karte ({1})', m.controller + 1, LOC_NAME[m.location] ?? m.location)); pushEvent({kind:'set',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
       case T.CHAIN_END: forgetRevealed(); duel._chain = 0; break;
-      case T.CHAINING: duel._chain = m.chain_size; pushLog(`Kette ${m.chain_size}: ${name(m.code)} (S${m.controller + 1})`); pushEvent({kind:'chaining',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,chainSize:m.chain_size}); break;
-      case T.CHAIN_SOLVING: pushLog(`Auflösung von Kettenglied ${m.chain_size}`); pushEvent({kind:'chain_solving',chainSize:m.chain_size}); break;
-      case T.CHAIN_NEGATED: pushLog(`Kettenglied ${m.chain_size} annulliert`); pushEvent({kind:'chain_negated',chainSize:m.chain_size}); break;
-      case T.ATTACK: pushLog(`S${m.card.controller + 1} deklariert einen ${m.target ? 'Angriff' : 'direkten Angriff'}`); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
-      case T.BATTLE: pushLog(`Kampf: ATK ${m.card.attack} vs ${m.target ? `ATK/DEF ${m.target.attack}/${m.target.defense}` : 'direkt'}`); pushEvent({kind:'battle',card:m.card,target:m.target}); break;
+      case T.CHAINING: duel._chain = m.chain_size; pushLog(tr('Kette {0}: {1} (S{2})', m.chain_size, name(m.code), m.controller + 1)); pushEvent({kind:'chaining',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,chainSize:m.chain_size}); break;
+      case T.CHAIN_SOLVING: pushLog(tr('Auflösung von Kettenglied {0}', m.chain_size)); pushEvent({kind:'chain_solving',chainSize:m.chain_size}); break;
+      case T.CHAIN_NEGATED: pushLog(tr('Kettenglied {0} annulliert', m.chain_size)); pushEvent({kind:'chain_negated',chainSize:m.chain_size}); break;
+      case T.ATTACK: pushLog(tr(m.target ? 'S{0} deklariert einen Angriff' : 'S{0} deklariert einen direkten Angriff', m.card.controller + 1)); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
+      case T.BATTLE: pushLog(tr('Kampf: ATK {0} vs {1}', m.card.attack, m.target?.location ? `ATK/DEF ${m.target.attack}/${m.target.defense}` : tr('direkt'))); pushEvent({kind:'battle',card:m.card,target:m.target}); break;
       case T.MOVE: if ((m.reason & 0x4500) === 0x4500) duel._endDiscard = true; // Regel + Abwerfen + Anpassen: Handlimit
-        if (m.to.location === LOC.GRAVE && m.from.location !== LOC.GRAVE) pushLog(`${name(m.card)} wird auf den Friedhof gelegt`); pushEvent({kind:'move',code:m.card,from:m.from,to:m.to,reason:m.reason}); break;
+        if (m.to.location === LOC.GRAVE && m.from.location !== LOC.GRAVE) pushLog(tr('{0} wird auf den Friedhof gelegt', name(m.card))); pushEvent({kind:'move',code:m.card,from:m.from,to:m.to,reason:m.reason}); break;
       case T.POS_CHANGE: pushEvent({kind:'pos_change',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,prev:m.prev_position,position:m.position}); break;
       case T.CONFIRM_CARDS: confirmCards(m, false); break;
       case T.CONFIRM_DECKTOP: confirmCards(m, true); break;
@@ -238,7 +253,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       case T.WIN:
         // Duellende: Der Core erzeugt weiter Fenster, solange der Client
         // antwortet, deshalb stoppen wir selbst beim ersten WIN.
-        if (!duel.ended) { duel.winner = m.player; duel.winReason = m.reason; duel.ended = true; pushLog(m.player > 1 ? 'Duellende: Unentschieden' : `Duellende: Sieger ist S${m.player + 1} (reason ${m.reason})`); pushEvent({kind:'win',player:m.player,reason:m.reason}); }
+        if (!duel.ended) { duel.winner = m.player; duel.winReason = m.reason; duel.ended = true; pushLog(m.player > 1 ? tr('Duellende: Unentschieden') : tr('Duellende: Sieger ist S{0} (reason {1})', m.player + 1, m.reason)); pushEvent({kind:'win',player:m.player,reason:m.reason}); }
         break;
       case T.RETRY: pushLog('[core] RETRY: ungültige Antwort, bitte erneut versuchen'); break;
       default: break;
@@ -275,13 +290,13 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const blocked = p.raw.forced ? [] : p.actions.filter((a) => (seen.used.get(actionKey(a)) ?? 0) >= LOOP_LIMIT);
     if (blocked.length && blocked.length < p.actions.length) {
       p.actions = p.actions.filter((a) => !blocked.includes(a));
-      if (!seen.told) for (const a of blocked) pushLog(`Endlosschleife: „${a.label}“ ist in diesem Spielstand nicht noch einmal erlaubt`);
+      if (!seen.told) for (const a of blocked) pushLog(tr('Endlosschleife: „{0}“ ist in diesem Spielstand nicht noch einmal erlaubt', a.label));
       seen.told = true;
     }
     return false;
   }
   function endLoop() {
-    pushLog('Endlosschleife, die kein Spieler beenden kann: Das Duell endet unentschieden');
+    pushLog(tr('Endlosschleife, die kein Spieler beenden kann: Das Duell endet unentschieden'));
     duel.ended = true; duel.winner = 2; duel.pending = null;
     return null;
   }
@@ -289,56 +304,56 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
   function enumeratePending(m) {
     const T = OcgMessageType, R = OcgResponseType;
     const p = { player: m.player, kind: null, actions: [], multi: null, code: m.code ?? null, raw: m };
-    const locLabel = (c) => `${name(c.code)} (${LOC_DE[c.location] ?? c.location} S${c.controller + 1})`;
+    const locLabel = (c) => `${name(c.code)} (${LOC_NAME[c.location] ?? c.location} S${c.controller + 1})`;
     switch (m.type) {
       case T.SELECT_IDLECMD: {
         p.kind = 'select_idlecmd';
-        m.summons.forEach((c, i) => p.actions.push(act('summon', `Normalbeschwörung: ${name(c.code)}`, { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SUMMON, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.special_summons.forEach((c, i) => p.actions.push(act('special_summon', `Spezialbeschwörung: ${name(c.code)}`, { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SPECIAL_SUMMON, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.pos_changes.forEach((c, i) => p.actions.push(act('pos_change', `Position ändern: ${name(c.code)}`, { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_POS_CHANGE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.monster_sets.forEach((c, i) => p.actions.push(act('monster_set', `Monster setzen: ${name(c.code)}`, { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_MONSTER_SET, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.spell_sets.forEach((c, i) => p.actions.push(act('spell_set', `Setzen: ${name(c.code)}`, { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SPELL_SET, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.activates.forEach((c, i) => p.actions.push(act('activate', withText(`${name(c.code)} aktivieren`, c.description), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_ACTIVATE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        if (m.to_bp) p.actions.push(act('to_bp', 'Zur Battle Phase', { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.TO_BP, index: null }));
-        if (m.to_ep) p.actions.push(act('to_ep', 'Zur End Phase', { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.TO_EP, index: null }));
+        m.summons.forEach((c, i) => p.actions.push(act('summon', tr('Normalbeschwörung: {0}', name(c.code)), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SUMMON, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.special_summons.forEach((c, i) => p.actions.push(act('special_summon', tr('Spezialbeschwörung: {0}', name(c.code)), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SPECIAL_SUMMON, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.pos_changes.forEach((c, i) => p.actions.push(act('pos_change', tr('Position ändern: {0}', name(c.code)), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_POS_CHANGE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.monster_sets.forEach((c, i) => p.actions.push(act('monster_set', tr('Monster setzen: {0}', name(c.code)), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_MONSTER_SET, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.spell_sets.forEach((c, i) => p.actions.push(act('spell_set', tr('Setzen: {0}', name(c.code)), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_SPELL_SET, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.activates.forEach((c, i) => p.actions.push(act('activate', withText(tr('{0} aktivieren', name(c.code)), c.description), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.SELECT_ACTIVATE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        if (m.to_bp) p.actions.push(act('to_bp', tr('Zur Battle Phase'), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.TO_BP, index: null }));
+        if (m.to_ep) p.actions.push(act('to_ep', tr('Zur End Phase'), { type: R.SELECT_IDLECMD, action: SelectIdleCMDAction.TO_EP, index: null }));
         break;
       }
       case T.SELECT_BATTLECMD: {
         p.kind = 'select_battlecmd';
-        m.chains.forEach((c, i) => p.actions.push(act('chain', `${name(c.code)} aktivieren`, { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.attacks.forEach((c, i) => p.actions.push(act('attack', `Angriff mit ${name(c.code)}${c.can_direct ? ' (direkt möglich)' : ''}`, { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.SELECT_BATTLE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        if (m.to_m2) p.actions.push(act('to_m2', 'Zur Main Phase 2', { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.TO_M2, index: null }));
-        if (m.to_ep) p.actions.push(act('to_ep', 'Zur End Phase', { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.TO_EP, index: null }));
+        m.chains.forEach((c, i) => p.actions.push(act('chain', tr('{0} aktivieren', name(c.code)), { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.attacks.forEach((c, i) => p.actions.push(act('attack', tr('Angriff mit {0}', name(c.code)) + (c.can_direct ? tr(' (direkt möglich)') : ''), { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.SELECT_BATTLE, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        if (m.to_m2) p.actions.push(act('to_m2', tr('Zur Main Phase 2'), { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.TO_M2, index: null }));
+        if (m.to_ep) p.actions.push(act('to_ep', tr('Zur End Phase'), { type: R.SELECT_BATTLECMD, action: SelectBattleCMDAction.TO_EP, index: null }));
         break;
       }
       case T.SELECT_CHAIN: {
         p.kind = 'select_chain';
-        m.selects.forEach((c, i) => p.actions.push(act('chain', withText(`${name(c.code)} anketten`, c.description), { type: R.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        if (!m.forced) p.actions.push(act('pass', 'Nicht antworten', { type: R.SELECT_CHAIN, index: null }));
+        m.selects.forEach((c, i) => p.actions.push(act('chain', withText(tr('{0} anketten', name(c.code)), c.description), { type: R.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        if (!m.forced) p.actions.push(act('pass', tr('Nicht antworten'), { type: R.SELECT_CHAIN, index: null }));
         break;
       }
       case T.SELECT_EFFECTYN:
         p.kind = 'select_effectyn';
-        p.prompt = withText(`Effekt von ${name(m.code)} aktivieren?`, m.description, ' ');
-        p.actions.push(act('yes', 'Ja', { type: R.SELECT_EFFECTYN, yes: true }, { code: m.code }));
-        p.actions.push(act('no', 'Nein', { type: R.SELECT_EFFECTYN, yes: false }, { code: m.code }));
+        p.prompt = withText(tr('Effekt von {0} aktivieren?', name(m.code)), m.description, ' ');
+        p.actions.push(act('yes', tr('Ja'), { type: R.SELECT_EFFECTYN, yes: true }, { code: m.code }));
+        p.actions.push(act('no', tr('Nein'), { type: R.SELECT_EFFECTYN, yes: false }, { code: m.code }));
         break;
       case T.SELECT_YESNO:
         p.kind = 'select_yesno';
         p.prompt = describeDescription(m.description);
-        p.actions.push(act('yes', 'Ja', { type: R.SELECT_YESNO, yes: true }));
-        p.actions.push(act('no', 'Nein', { type: R.SELECT_YESNO, yes: false }));
+        p.actions.push(act('yes', tr('Ja'), { type: R.SELECT_YESNO, yes: true }));
+        p.actions.push(act('no', tr('Nein'), { type: R.SELECT_YESNO, yes: false }));
         break;
       case T.SELECT_OPTION:
         p.kind = 'select_option';
-        p.prompt = selectPrompt(1, 'Effekt').replace('1 Effekt', 'einen Effekt');
+        p.prompt = selectPrompt(1, tr('Effekt')).replace(tr('1 Effekt'), tr('einen Effekt'));
         m.options.forEach((o, i) => p.actions.push(act('option', describeDescription(o), { type: R.SELECT_OPTION, index: i }, { labelEn: describeDescription(o, true) })));
         break;
       case T.SELECT_POSITION:
         p.kind = 'select_position';
-        p.prompt = `Position für ${name(m.code)}`;
+        p.prompt = tr('Position für {0}', name(m.code));
         [1, 2, 4, 8].filter((pos) => m.positions & pos)
-          .forEach((pos) => p.actions.push(act('position', POS_DE[pos], { type: R.SELECT_POSITION, position: pos }, { position: pos, code: m.code })));
+          .forEach((pos) => p.actions.push(act('position', POS_NAME[pos], { type: R.SELECT_POSITION, position: pos }, { position: pos, code: m.code })));
         break;
       case T.SELECT_CARD:
       case T.SELECT_TRIBUTE: {
@@ -352,7 +367,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
           makeResponse: (indicies) => ({ type: isTribute ? R.SELECT_TRIBUTE : R.SELECT_CARD, indicies }),
           cancelResponse: { type: isTribute ? R.SELECT_TRIBUTE : R.SELECT_CARD, indicies: null },
         };
-        p.prompt = selectPrompt(m.min === m.max ? m.min : `${m.min}-${m.max}`, m.max === 1 ? 'Karte' : 'Karten');
+        p.prompt = selectPrompt(m.min === m.max ? m.min : `${m.min}-${m.max}`, tr(m.max === 1 ? 'Karte' : 'Karten'));
         break;
       }
       case T.SELECT_SUM: {
@@ -371,17 +386,17 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
           options: m.selects.map((c, i) => ({ index: i, code: c.code, controller: c.controller, location: c.location, sequence: c.sequence, amount: c.amount, label: `${locLabel(c)} [${values(c).join('/')}]`, secret: secretFor(c) })),
           makeResponse: (indicies) => ({ type: R.SELECT_SUM, indicies }),
         };
-        p.prompt = `Wähle Karten mit der Summe ${m.amount}`;
+        p.prompt = tr('Wähle Karten mit der Summe {0}', m.amount);
         break;
       }
       case T.SELECT_UNSELECT_CARD: {
         p.kind = 'select_unselect_card';
         p.selectedCount = m.unselect_cards.length;
-        m.select_cards.forEach((c, i) => p.actions.push(act('select', `Auswählen: ${locLabel(c)}`, { type: R.SELECT_UNSELECT_CARD, index: i }, { secret: secretFor(c), code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        m.unselect_cards.forEach((c, i) => p.actions.push(act('unselect', `Abwählen: ${locLabel(c)}`, { type: R.SELECT_UNSELECT_CARD, index: m.select_cards.length + i }, { secret: secretFor(c), code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
-        if (m.can_finish) p.actions.push(act('finish', 'Auswahl bestätigen', { type: R.SELECT_UNSELECT_CARD, index: null }));
-        else if (m.can_cancel) p.actions.push(act('cancel', 'Abbrechen', { type: R.SELECT_UNSELECT_CARD, index: null }));
-        p.prompt = selectPrompt(m.min === m.max ? m.min : `${m.min}-${m.max}`, m.max === 1 ? 'Karte' : 'Karten');
+        m.select_cards.forEach((c, i) => p.actions.push(act('select', tr('Auswählen: {0}', locLabel(c)), { type: R.SELECT_UNSELECT_CARD, index: i }, { secret: secretFor(c), code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.unselect_cards.forEach((c, i) => p.actions.push(act('unselect', tr('Abwählen: {0}', locLabel(c)), { type: R.SELECT_UNSELECT_CARD, index: m.select_cards.length + i }, { secret: secretFor(c), code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        if (m.can_finish) p.actions.push(act('finish', tr('Auswahl bestätigen'), { type: R.SELECT_UNSELECT_CARD, index: null }));
+        else if (m.can_cancel) p.actions.push(act('cancel', tr('Abbrechen'), { type: R.SELECT_UNSELECT_CARD, index: null }));
+        p.prompt = selectPrompt(m.min === m.max ? m.min : `${m.min}-${m.max}`, tr(m.max === 1 ? 'Karte' : 'Karten'));
         break;
       }
       case T.SELECT_PLACE:
@@ -399,7 +414,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
               const bit = block * 16 + base + seq;
               if (!(m.field_mask & (1 << bit))) {
                 p.actions.push(act('place',
-                  `${location === LOC.MZONE ? 'Monster' : seq === 5 ? 'Spielfeldzauber' : 'Z/F'} S${player + 1} Zone ${seq + 1}`,
+                  tr(location === LOC.MZONE ? 'Monster S{0} Zone {1}' : seq === 5 ? 'Spielfeldzauber S{0} Zone {1}' : 'Z/F S{0} Zone {1}', player + 1, seq + 1),
                   { type: isDis ? R.SELECT_DISFIELD : R.SELECT_PLACE, places: [{ player, location, sequence: seq }] },
                   { player, location, sequence: seq, part: { player, location, sequence: seq } }));
               }
@@ -407,7 +422,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
           }
         }
         collect(p, m.count, (places) => ({ type: isDis ? R.SELECT_DISFIELD : R.SELECT_PLACE, places }));
-        p.prompt = m.count > 1 ? `Wähle ${m.count} Zonen` : 'Wähle eine Zone';
+        p.prompt = m.count > 1 ? tr('Wähle {0} Zonen', m.count) : tr('Wähle eine Zone');
         break;
       }
       case T.SELECT_COUNTER: {
@@ -415,7 +430,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
         p.multi = {
           kind: 'select_counter', min: m.count, max: m.count, canCancel: false,
           // je Zählmarke eine Option, damit auch mehrere von derselben Karte wählbar sind
-          options: m.cards.flatMap((c, card) => Array.from({ length: Math.min(c.count, m.count) }, () => ({ card, code: c.code, controller: c.controller, location: c.location, sequence: c.sequence, label: `Zählmarke von ${locLabel(c)}` })))
+          options: m.cards.flatMap((c, card) => Array.from({ length: Math.min(c.count, m.count) }, () => ({ card, code: c.code, controller: c.controller, location: c.location, sequence: c.sequence, label: tr('Zählmarke von {0}', locLabel(c)) })))
             .map((o, index) => ({ ...o, index })),
           valid: (picked) => picked.length === m.count,
           makeResponse: (indicies) => {
@@ -424,15 +439,15 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
             return { type: R.SELECT_COUNTER, counters };
           },
         };
-        p.prompt = `Entferne ${m.count} Zählmarken`;
+        p.prompt = tr('Entferne {0} Zählmarken', m.count);
         break;
       }
       case T.SORT_CARD:
       case T.SORT_CHAIN:
         p.kind = 'sort_card';
-        p.prompt = m.type === T.SORT_CARD ? 'Karten der Reihe nach antippen, die oberste zuerst' : 'Effekte in der gewünschten Reihenfolge antippen';
-        p.actions.push(act('keep', 'Reihenfolge beibehalten', { type: R.SORT_CARD, order: null }));
-        m.cards.forEach((c, i) => p.actions.push(act('sort', `Als Nächstes: ${name(c.code)}`, null, { code: c.code, part: i, secret: [0, 1].map((v) => v !== p.player) })));
+        p.prompt = m.type === T.SORT_CARD ? tr('Karten der Reihe nach antippen, die oberste zuerst') : tr('Effekte in der gewünschten Reihenfolge antippen');
+        p.actions.push(act('keep', tr('Reihenfolge beibehalten'), { type: R.SORT_CARD, order: null }));
+        m.cards.forEach((c, i) => p.actions.push(act('sort', tr('Als Nächstes: {0}', name(c.code)), null, { code: c.code, part: i, secret: [0, 1].map((v) => v !== p.player) })));
         collect(p, m.cards.length, (picked) => {
           const order = m.cards.map((_, i) => picked.indexOf(i));
           // ocgcore-wasm 0.1.7 stellt der Reihenfolge ihre Länge voran, der Core erwartet nur die Plätze.
@@ -444,37 +459,37 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
         break;
       case T.ANNOUNCE_RACE:
         p.kind = 'announce_race';
-        p.prompt = m.count > 1 ? `Nenne ${m.count} Monstertypen` : 'Nenne einen Monstertyp';
-        RACE_DE.forEach((label, i) => {
-          if (m.available & (1n << BigInt(i))) p.actions.push(act('announce', `Ansage: ${label}`, null, { part: 1n << BigInt(i) }));
+        p.prompt = m.count > 1 ? tr('Nenne {0} Monstertypen', m.count) : tr('Nenne einen Monstertyp');
+        RACE_NAME.forEach((label, i) => {
+          if (m.available & (1n << BigInt(i))) p.actions.push(act('announce', tr('Ansage: {0}', label), null, { part: 1n << BigInt(i) }));
         });
         collect(p, m.count, (races) => ({ type: R.ANNOUNCE_RACE, races }));
         break;
       case T.ANNOUNCE_ATTRIB:
         p.kind = 'announce_attrib';
-        p.prompt = m.count > 1 ? `Nenne ${m.count} Eigenschaften` : 'Nenne eine Eigenschaft';
-        ATTRIBUTE_DE.forEach((label, i) => {
-          if (m.available & (1 << i)) p.actions.push(act('announce', `Ansage: ${label}`, null, { part: 1 << i }));
+        p.prompt = m.count > 1 ? tr('Nenne {0} Eigenschaften', m.count) : tr('Nenne eine Eigenschaft');
+        ATTRIBUTE_NAME.forEach((label, i) => {
+          if (m.available & (1 << i)) p.actions.push(act('announce', tr('Ansage: {0}', label), null, { part: 1 << i }));
         });
         collect(p, m.count, (attributes) => ({ type: R.ANNOUNCE_ATTRIB, attributes }));
         break;
       case T.ANNOUNCE_NUMBER:
         p.kind = 'announce_number';
-        p.prompt = 'Nenne eine Zahl';
-        m.options.forEach((o, i) => p.actions.push(act('announce', `Ansage: ${o}`, { type: R.ANNOUNCE_NUMBER, value: i }))); // value = Index, nicht die Zahl
+        p.prompt = tr('Nenne eine Zahl');
+        m.options.forEach((o, i) => p.actions.push(act('announce', tr('Ansage: {0}', o), { type: R.ANNOUNCE_NUMBER, value: i }))); // value = Index, nicht die Zahl
         break;
       case T.ANNOUNCE_CARD: {
         p.kind = 'announce_card';
         // Spielmarken und Bildvarianten haben keinen eigenen Kartennamen
         const matches = Object.values(cards).filter((c) => !(c.type & 0x4000) && !cards[c.alias] &&
           ocg.cardMatchesOpcode({ ...c, race: BigInt(c.race) }, m.opcodes));
-        matches.forEach((c) => p.actions.push(act('announce', `Ansage: ${shown(c)}`, { type: R.ANNOUNCE_CARD, card: c.code }, { code: c.code })));
-        if (!p.actions.length) p.actions.push(act('announce', 'Ansage (keine passende Karte)', { type: R.ANNOUNCE_CARD, card: 0 }));
+        matches.forEach((c) => p.actions.push(act('announce', tr('Ansage: {0}', shown(c)), { type: R.ANNOUNCE_CARD, card: c.code }, { code: c.code })));
+        if (!p.actions.length) p.actions.push(act('announce', tr('Ansage (keine passende Karte)'), { type: R.ANNOUNCE_CARD, card: 0 }));
         break;
       }
       case T.ROCK_PAPER_SCISSORS:
         p.kind = 'rps';
-        p.actions.push(act('rps', 'Stein', { type: R.ROCK_PAPER_SCISSORS, value: 2 }));
+        p.actions.push(act('rps', tr('Stein'), { type: R.ROCK_PAPER_SCISSORS, value: 2 }));
         break;
       default:
         p.kind = `unknown_${m.type}`;
@@ -549,13 +564,13 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     if (!p) throw new Error('keine ausstehende Aktion');
     let response, label, perViewer, part;
     if (choice.cancel && p.multi?.cancelResponse) {
-      response = p.multi.cancelResponse; label = 'Abbrechen';
+      response = p.multi.cancelResponse; label = tr('Abbrechen');
     } else if (choice.selection && p.multi) {
       response = p.multi.makeResponse(choice.selection);
-      const line = (viewer) => 'Auswahl: ' + choice.selection.map((i) => {
+      const line = (viewer) => tr('Auswahl: {0}', choice.selection.map((i) => {
         const o = p.multi.options[i];
         return o?.secret?.[viewer] ? secretLabel(o) : o?.label ?? i;
-      }).join(', ');
+      }).join(', '));
       label = line(); perViewer = [line(0), line(1)];
     } else {
       const a = p.actions.find((x) => x.id === choice.actionId);
@@ -565,10 +580,10 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
         const { used } = loop.seen.get(loop.key);
         used.set(actionKey(a), (used.get(actionKey(a)) ?? 0) + 1);
       }
-      const hidden = { monster_set: 'Monster setzen: verdeckte Karte', spell_set: 'Setzen: verdeckte Karte' }[a.kind];
+      const hidden = { monster_set: tr('Monster setzen: {0}', tr('verdeckte Karte')), spell_set: tr('Setzen: {0}', tr('verdeckte Karte')) }[a.kind];
       if (hidden) perViewer = [0, 1].map((viewer) => (viewer === p.player ? label : hidden));
-      else if (a.kind === 'sort') perViewer = a.secret.map((secret) => (secret ? 'Als Nächstes: verdeckte Karte' : label));
-      else if (a.secret) perViewer = a.secret.map((secret) => (secret ? `${a.kind === 'select' ? 'Auswählen' : 'Abwählen'}: ${secretLabel(a)}` : label));
+      else if (a.kind === 'sort') perViewer = a.secret.map((secret) => (secret ? tr('Als Nächstes: {0}', tr('verdeckte Karte')) : label));
+      else if (a.secret) perViewer = a.secret.map((secret) => (secret ? tr(a.kind === 'select' ? 'Auswählen: {0}' : 'Abwählen: {0}', secretLabel(a)) : label));
     }
     const line = (text) => `S${p.player + 1} ▸ ${text}`;
     pushLog(line(label), perViewer?.map(line));
@@ -597,7 +612,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
         (location === LOC.HAND || location === LOC.EXTRA || location === LOC.DECK || ((q.position & 10) !== 0 && (location === LOC.MZONE || location === LOC.SZONE)));
       return {
         code: hidden ? null : q.code,
-        name: hidden ? 'Verdeckte Karte' : name(q.code),
+        name: hidden ? tr('Verdeckte Karte') : name(q.code),
         position: q.position,
         attack: hidden ? null : q.attack, defense: hidden ? null : q.defense,
         level: hidden ? null : q.level || cards[q.code]?.level, type: hidden ? null : cards[q.code]?.type, controller, location, sequence,
@@ -618,7 +633,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     try { chain = lib.duelQueryField(handle).chain.map((c) => ({ code: c.code, name: name(c.code), controller: c.controller })); } catch { /* fine */ }
     return {
       lp: [...duel.lp], turn: duel.turn, turnPlayer: duel.turnPlayer,
-      phase: duel.phase, phaseName: PHASE_DE[duel.phase] ?? '',
+      phase: duel.phase, phaseName: PHASE_NAME[duel.phase] ?? '',
       winner: duel.winner, ended: duel.ended, players, chain,
       pending: duel.pending, cardInfo: cards,
     };

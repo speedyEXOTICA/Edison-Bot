@@ -1,7 +1,7 @@
 // Offline-Betrieb des Edison-Simulators: Precache für UI, WASM-Engine, Karten-/Skriptdaten (Chunks) und Preset-Bilder.
-const CACHE = 'edison-sim-v20';
+const CACHE = 'edison-sim-v21';
 const ASSETS = [
-  './', 'index.html', 'app.js', 'style.css', 'credits.html',
+  './', '../app/sprache.js', 'index.html', 'app.js', 'style.css', 'credits.html',
   'engine/edison-engine.js', 'engine/bot.js', 'engine/chain-mode.js',
   '../data/engine/cards.json', '../data/catalog/cards-de.json', '../data/catalog/edison-errata.json', '../data/catalog/begriffe-de.json', '../data/engine/scripts-edison.json', '../data/engine/scripts-1.json', '../data/engine/scripts-2.json', '../data/engine/scripts-3.json',
   '../data/engine/decks.json', '../data/engine/banlist-2010-03.json', '../data/engine/manifest.json',

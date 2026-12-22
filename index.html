@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Edison Deck">
-<title>Edison Deck Manager — Offline-Fan-App</title>
+<title data-en="Edison Deck Manager — Offline Fan App">Edison Deck Manager — Offline-Fan-App</title>
 <meta name="description" content="Decks bauen und gegen einen Bot spielen, im Yu-Gi-Oh! Edison-Format mit den Regeln von 2010. Kostenlos im Browser, auch offline.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
@@ -29,22 +29,28 @@
     <img src="icon.svg" alt="" width="34" height="34">
     <div>
       <h1>Edison Deck Manager</h1>
-      <p class="subtitle">Yu-Gi-Oh! Edison-Format · offline-first · Fan-App</p>
+      <p class="subtitle" data-en="Yu-Gi-Oh! Edison Format · offline-first · fan app">Yu-Gi-Oh! Edison-Format · offline-first · Fan-App</p>
     </div>
   </div>
-  <span id="dataStatus" class="pill" role="status">Lade Daten…</span>
+  <div class="topbar-side">
+    <span id="dataStatus" class="pill" role="status" data-en="Loading data…">Lade Daten…</span>
+    <div class="lang-switch" role="group" aria-label="Sprache" data-en-aria-label="Language">
+      <button type="button" data-lang="de" lang="de" title="Deutsch">DE</button>
+      <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    </div>
+  </div>
 </header>
 
-<div id="devBanner" class="dev-banner" hidden>
+<div id="devBanner" class="dev-banner" hidden data-en="⚠️ <strong>Dev mode — sample data.</strong> The real files (<code>cards.json</code>, <code>banlist.json</code>, <code>presets.json</code> in <code>src/data/catalog/</code>) were not found: the few made-up samples from <code>src/data/sample/</code> are used instead. Names, passcodes and ban list below are <em>not</em> the real Edison data.">
   ⚠️ <strong>Dev-Modus — Beispieldaten.</strong>
   Die echten Dateien (<code>cards.json</code>, <code>banlist.json</code>, <code>presets.json</code> in <code>src/data/catalog/</code>)
   wurden nicht gefunden: Es werden die wenigen erfundenen Beispieldaten aus <code>src/data/sample/</code> verwendet.
   Namen, Passcodes und Banlist unten sind <em>nicht</em> die echten Edison-Daten.
 </div>
 
-<nav class="tabs" role="tablist" aria-label="Bereiche">
-  <button role="tab" data-tab="katalog" aria-selected="true">Katalog</button>
-  <button role="tab" data-tab="decks" aria-selected="false">Meine Decks</button>
+<nav class="tabs" role="tablist" aria-label="Bereiche" data-en-aria-label="Sections">
+  <button role="tab" data-tab="katalog" aria-selected="true" data-en="Catalog">Katalog</button>
+  <button role="tab" data-tab="decks" aria-selected="false" data-en="My Decks">Meine Decks</button>
   <button role="tab" data-tab="preset" aria-selected="false">Presets</button>
   <button role="tab" data-tab="simulator" aria-selected="false">Simulator</button>
   <button role="tab" data-tab="offline" aria-selected="false">Offline & Credits</button>
@@ -54,64 +60,64 @@
   <!-- ============ KATALOG ============ -->
   <section id="tab-katalog" class="tab-panel">
     <form id="filters" class="filters" autocomplete="off">
-      <label class="f-wide">Name / Text / Archetyp suchen
-        <input id="fQuery" type="search" placeholder="z. B. Löwenzahn, Dandylion" enterkeyhint="search">
+      <label class="f-wide"><span data-en="Search name / text / archetype">Name / Text / Archetyp suchen</span>
+        <input id="fQuery" type="search" placeholder="z. B. Löwenzahn, Dandylion" data-en-placeholder="e.g. Dandylion, Löwenzahn" enterkeyhint="search">
       </label>
-      <label>Kartenart
+      <label><span data-en="Card type">Kartenart</span>
         <select id="fType">
-          <option value="">Alle</option>
+          <option value="" data-en="All">Alle</option>
           <option value="monster">Monster</option>
-          <option value="effect">Effekt</option>
+          <option value="effect" data-en="Effect">Effekt</option>
           <option value="normal">Normal</option>
-          <option value="tuner">Empfänger (Tuner)</option>
+          <option value="tuner" data-en="Tuner">Empfänger (Tuner)</option>
           <option value="fusion">Fusion</option>
           <option value="synchro">Synchro</option>
           <option value="ritual">Ritual</option>
-          <option value="spell">Zauber</option>
-          <option value="trap">Fallen</option>
+          <option value="spell" data-en="Spell">Zauber</option>
+          <option value="trap" data-en="Trap">Fallen</option>
         </select>
       </label>
-      <label>Eigenschaft <select id="fAttribute"><option value="">Alle</option></select></label>
-      <label>Typ <select id="fRace"><option value="">Alle</option></select></label>
-      <label>Stufe <select id="fLevel"><option value="">Alle</option></select></label>
+      <label><span data-en="Attribute">Eigenschaft</span> <select id="fAttribute"><option value="" data-en="All">Alle</option></select></label>
+      <label><span data-en="Type">Typ</span> <select id="fRace"><option value="" data-en="All">Alle</option></select></label>
+      <label><span data-en="Level">Stufe</span> <select id="fLevel"><option value="" data-en="All">Alle</option></select></label>
       <label>ATK ≥ <input id="fAtk" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
       <label>DEF ≥ <input id="fDef" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
-      <label>Banlist
+      <label><span data-en="Ban list">Banlist</span>
         <select id="fBan">
-          <option value="">Alle</option>
-          <option value="any">Nur gelistete</option>
-          <option value="Forbidden">Verboten</option>
-          <option value="Limited">Limitiert</option>
-          <option value="Semi-Limited">Semi-limitiert</option>
+          <option value="" data-en="All">Alle</option>
+          <option value="any" data-en="Listed only">Nur gelistete</option>
+          <option value="Forbidden" data-en="Forbidden">Verboten</option>
+          <option value="Limited" data-en="Limited">Limitiert</option>
+          <option value="Semi-Limited" data-en="Semi-Limited">Semi-limitiert</option>
         </select>
       </label>
-      <label>Sortierung
+      <label><span data-en="Sort by">Sortierung</span>
         <select id="fSort">
-          <option value="images" selected>Mit Bild zuerst</option>
+          <option value="images" selected data-en="With image first">Mit Bild zuerst</option>
           <option value="name">Name</option>
           <option value="atk">ATK ↓</option>
           <option value="def">DEF ↓</option>
-          <option value="level">Stufe ↓</option>
+          <option value="level" data-en="Level ↓">Stufe ↓</option>
         </select>
       </label>
-      <button type="button" id="fReset" class="btn ghost">Filter zurücksetzen</button>
+      <button type="button" id="fReset" class="btn ghost" data-en="Reset filters">Filter zurücksetzen</button>
     </form>
-    <p class="hint"><span id="catalogCount"></span> · Tippe auf eine Karte für Details; mit +Main/+Extra/+Side fügst du sie dem aktiven Deck hinzu
+    <p class="hint"><span id="catalogCount"></span> · <span data-en="Tap a card for details; use +Main/+Extra/+Side to add it to the active deck">Tippe auf eine Karte für Details; mit +Main/+Extra/+Side fügst du sie dem aktiven Deck hinzu</span>
       (<strong id="activeDeckNameCatalog">—</strong>).</p>
     <div id="catalogGrid" class="card-grid" aria-live="polite"></div>
-    <button id="catalogMore" class="btn" hidden>Mehr Karten anzeigen</button>
+    <button id="catalogMore" class="btn" hidden data-en="Show more cards">Mehr Karten anzeigen</button>
   </section>
 
   <!-- ============ DECKS ============ -->
   <section id="tab-decks" class="tab-panel" hidden>
     <div class="deck-toolbar">
-      <label class="grow">Aktives Deck
+      <label class="grow"><span data-en="Active deck">Aktives Deck</span>
         <select id="deckSelect"></select>
       </label>
-      <button id="deckNew" class="btn">+ Neu</button>
-      <button id="deckDuplicate" class="btn ghost">Duplizieren</button>
-      <button id="deckRename" class="btn ghost">Umbenennen</button>
-      <button id="deckDelete" class="btn danger-ghost">Löschen</button>
+      <button id="deckNew" class="btn" data-en="+ New">+ Neu</button>
+      <button id="deckDuplicate" class="btn ghost" data-en="Duplicate">Duplizieren</button>
+      <button id="deckRename" class="btn ghost" data-en="Rename">Umbenennen</button>
+      <button id="deckDelete" class="btn danger-ghost" data-en="Delete">Löschen</button>
     </div>
 
     <div id="legality" class="legality" aria-live="polite"></div>
@@ -121,24 +127,24 @@
       <div class="zone"><h2>Extra <span id="countExtra" class="count"></span></h2><ul id="zoneExtra" class="zone-list"></ul></div>
       <div class="zone"><h2>Side <span id="countSide" class="count"></span></h2><ul id="zoneSide" class="zone-list"></ul></div>
     </div>
-    <p class="hint">Tippe auf den Namen für Details. −/+ ändert die Anzahl der Kopien (Banlist-Limits gelten für Main+Extra+Side zusammen).</p>
+    <p class="hint" data-en="Tap a name for details. −/+ changes the number of copies (ban list limits apply to Main+Extra+Side combined).">Tippe auf den Namen für Details. −/+ ändert die Anzahl der Kopien (Banlist-Limits gelten für Main+Extra+Side zusammen).</p>
 
     <div class="panels">
       <article class="panel">
-        <h2>Statistiken</h2>
+        <h2 data-en="Statistics">Statistiken</h2>
         <div id="deckStats"></div>
       </article>
 
       <article class="panel">
-        <h2>Starthand testen</h2>
+        <h2 data-en="Test opening hand">Starthand testen</h2>
         <div class="row">
-          <button id="hand5" class="btn">5 ziehen</button>
-          <button id="hand6" class="btn">6 ziehen <span class="muted">(Startspieler in Edison)</span></button>
-          <button id="handDraw" class="btn ghost" disabled>1 ziehen</button>
+          <button id="hand5" class="btn" data-en="Draw 5">5 ziehen</button>
+          <button id="hand6" class="btn" data-en="Draw 6 <span class='muted'>(going first in Edison)</span>">6 ziehen <span class="muted">(Startspieler in Edison)</span></button>
+          <button id="handDraw" class="btn ghost" disabled data-en="Draw 1">1 ziehen</button>
         </div>
         <div id="handCards" class="hand"></div>
-        <h3>Starthand-Wahrscheinlichkeit</h3>
-        <label>Karte aus dem Main Deck
+        <h3 data-en="Opening hand odds">Starthand-Wahrscheinlichkeit</h3>
+        <label><span data-en="Card from the Main Deck">Karte aus dem Main Deck</span>
           <select id="oddsCard"></select>
         </label>
         <div id="oddsOut" class="odds"></div>
@@ -147,59 +153,59 @@
       <article class="panel">
         <h2>Import / Export</h2>
         <div class="row wrap">
-          <button id="exportYdk" class="btn">.ydk exportieren</button>
-          <button id="exportText" class="btn ghost">Text exportieren</button>
-          <button id="copyText" class="btn ghost">Text kopieren</button>
+          <button id="exportYdk" class="btn" data-en="Export .ydk">.ydk exportieren</button>
+          <button id="exportText" class="btn ghost" data-en="Export text">Text exportieren</button>
+          <button id="copyText" class="btn ghost" data-en="Copy text">Text kopieren</button>
         </div>
-        <label>Aus Datei importieren (.ydk, .txt, Backup .json)
+        <label><span data-en="Import from file (.ydk, .txt, backup .json)">Aus Datei importieren (.ydk, .txt, Backup .json)</span>
           <input id="importFile" type="file" accept=".ydk,.txt,.json,text/plain,application/json">
         </label>
-        <label>Oder hier einfügen (.ydk oder Textliste)
-          <textarea id="importText" rows="6" placeholder="#main&#10;12345678&#10;…&#10;oder:&#10;Main Deck&#10;3x Kartenname"></textarea>
+        <label><span data-en="Or paste here (.ydk or text list)">Oder hier einfügen (.ydk oder Textliste)</span>
+          <textarea id="importText" rows="6" placeholder="#main&#10;12345678&#10;…&#10;oder:&#10;Main Deck&#10;3x Kartenname" data-en-placeholder="#main&#10;12345678&#10;…&#10;or:&#10;Main Deck&#10;3x card name"></textarea>
         </label>
         <div class="row">
-          <button id="importPaste" class="btn">Eingefügten Text importieren</button>
+          <button id="importPaste" class="btn" data-en="Import pasted text">Eingefügten Text importieren</button>
         </div>
         <hr>
         <div class="row wrap">
-          <button id="backupExport" class="btn ghost">JSON-Backup (alle Decks)</button>
-          <label class="btn ghost file-btn">Backup wiederherstellen
+          <button id="backupExport" class="btn ghost" data-en="JSON backup (all decks)">JSON-Backup (alle Decks)</button>
+          <label class="btn ghost file-btn"><span data-en="Restore backup">Backup wiederherstellen</span>
             <input id="backupImport" type="file" accept=".json,application/json" hidden>
           </label>
         </div>
-        <p class="hint">Deine Decks liegen nur auf diesem Gerät (localStorage). Erstelle ein JSON-Backup, bevor du das Symbol vom Home-Bildschirm löschst: Unter iOS sind die Daten der Home-Bildschirm-App und die von Safari getrennt.</p>
+        <p class="hint" data-en="Your decks are stored only on this device (localStorage). Create a JSON backup before deleting the Home Screen icon: on iOS, the Home Screen app and Safari keep separate data.">Deine Decks liegen nur auf diesem Gerät (localStorage). Erstelle ein JSON-Backup, bevor du das Symbol vom Home-Bildschirm löschst: Unter iOS sind die Daten der Home-Bildschirm-App und die von Safari getrennt.</p>
       </article>
     </div>
   </section>
 
   <!-- ============ PRESETS ============ -->
   <section id="tab-preset" class="tab-panel" hidden>
-    <p class="hint">Preset-Decks als Referenz. Öffne eines zum Ansehen, kopiere es zum Bearbeiten in deine Decks oder exportiere es als .ydk.</p>
+    <p class="hint" data-en="Preset decks for reference. Open one to view it, copy it to your decks to edit it, or export it as .ydk.">Preset-Decks als Referenz. Öffne eines zum Ansehen, kopiere es zum Bearbeiten in deine Decks oder exportiere es als .ydk.</p>
     <div id="presetList" class="preset-list"></div>
   </section>
 
   <!-- ============ SIMULATOR ============ -->
   <section id="tab-simulator" class="tab-panel" hidden>
     <article class="panel sim-placeholder">
-      <h2>Edison-Offline-Simulator</h2>
-      <p><strong>Vollständiger Simulator.</strong>
+      <h2 data-en="Edison Offline Simulator">Edison-Offline-Simulator</h2>
+      <p data-en="<strong>Full simulator.</strong> Single-screen duel field with card images, drag &amp;amp; drop from your hand, context menus, animations and a bot: the real EDOPro core in WebAssembly (2010 Edison rules, Ignition Priority). All 18 presets are playable, plus your saved decks, as a single duel or a Bo3 match with Side Deck. Fully offline once prepared."><strong>Vollständiger Simulator.</strong>
         Duellfeld auf einem Bildschirm mit Kartenbildern, Drag & Drop aus der Hand,
         Kontextmenüs, Animationen und Bot: echter EDOPro-Core in WebAssembly
         (Edison-Regeln 2010, Ignition Priority), alle 18 Presets spielbar,
         dazu deine gespeicherten Decks, Einzelspiel oder Bo3-Match mit Side Deck.
         Nach der Vorbereitung vollständig offline.</p>
-      <p><a class="btn" href="./src/simulator/index.html">Simulator öffnen</a></p>
+      <p><a class="btn" href="./src/simulator/index.html" data-en="Open simulator">Simulator öffnen</a></p>
       <div class="sim-slots">
-        <div class="sim-slot"><h3>Dein Deck</h3><p id="simMyDeck" class="muted">—</p></div>
-        <div class="sim-slot"><h3>Deck des Bots</h3><p id="simBotDeck" class="muted">18 Edison-Presets</p></div>
-        <div class="sim-slot"><h3>Engine</h3><p id="simEngine" class="muted">EDOPro-WASM-Core (offline)</p></div>
+        <div class="sim-slot"><h3 data-en="Your deck">Dein Deck</h3><p id="simMyDeck" class="muted">—</p></div>
+        <div class="sim-slot"><h3 data-en="Bot's deck">Deck des Bots</h3><p id="simBotDeck" class="muted" data-en="18 Edison presets">18 Edison-Presets</p></div>
+        <div class="sim-slot"><h3>Engine</h3><p id="simEngine" class="muted" data-en="EDOPro WASM core (offline)">EDOPro-WASM-Core (offline)</p></div>
       </div>
-      <h3>Angewandte Regeln</h3>
+      <h3 data-en="Rules used">Angewandte Regeln</h3>
       <ul class="tight">
         <li>Master Rule 1 (2008), TCG Ignition Priority</li>
-        <li>Der Startspieler zieht in der Draw Phase des ersten Zuges (Hand 5 → 6)</li>
-        <li>Banlist März 2010, vollständiger Edison-Kartenpool</li>
-        <li>Heuristischer JavaScript-Bot für die Presets (nicht auf Turnierniveau)</li>
+        <li data-en="The starting player draws in the Draw Phase of the first turn (hand 5 → 6)">Der Startspieler zieht in der Draw Phase des ersten Zuges (Hand 5 → 6)</li>
+        <li data-en="March 2010 ban list, full Edison card pool">Banlist März 2010, vollständiger Edison-Kartenpool</li>
+        <li data-en="Heuristic JavaScript bot for the presets (not tournament level)">Heuristischer JavaScript-Bot für die Presets (nicht auf Turnierniveau)</li>
       </ul>
     </article>
   </section>
@@ -207,35 +213,35 @@
   <!-- ============ OFFLINE / CREDITS ============ -->
   <section id="tab-offline" class="tab-panel" hidden>
     <article class="panel">
-      <h2>Offline vorbereiten / prüfen</h2>
-      <p>Lädt App, Daten und Preset-Bilder in den Cache und prüft dann die tatsächliche Anzahl im Cache Storage.
+      <h2 data-en="Prepare / check offline use">Offline vorbereiten / prüfen</h2>
+      <p data-en="Loads the app, data and preset images into the cache, then counts what is actually in Cache Storage. After preparing, add the app to your Home Screen and test it in Airplane Mode.">Lädt App, Daten und Preset-Bilder in den Cache und prüft dann die tatsächliche Anzahl im Cache Storage.
         Füge die App nach der Vorbereitung zum Home-Bildschirm hinzu und teste sie im Flugmodus.</p>
       <div class="row wrap">
-        <button id="offlinePrepare" class="btn">Offline vorbereiten</button>
-        <button id="offlineVerify" class="btn ghost">Cache prüfen</button>
+        <button id="offlinePrepare" class="btn" data-en="Prepare offline">Offline vorbereiten</button>
+        <button id="offlineVerify" class="btn ghost" data-en="Check cache">Cache prüfen</button>
       </div>
       <div id="offlineOut" class="odds" aria-live="polite"></div>
       <ol class="tight">
-        <li>Öffne diese Seite in Safari und tippe auf <strong>Offline vorbereiten</strong>.</li>
-        <li>Teilen → <strong>Zum Home-Bildschirm</strong>.</li>
-        <li>Öffne die App über das Symbol auf dem Home-Bildschirm (unter iOS sind die Daten von Safari und Home-Bildschirm-App getrennt: Lege deine Decks nur dort an).</li>
-        <li>Flugmodus → erneut öffnen: Katalog, Decks und Presets müssen funktionieren.</li>
+        <li data-en="Open this page in Safari and tap <strong>Prepare offline</strong>.">Öffne diese Seite in Safari und tippe auf <strong>Offline vorbereiten</strong>.</li>
+        <li data-en="Share → <strong>Add to Home Screen</strong>.">Teilen → <strong>Zum Home-Bildschirm</strong>.</li>
+        <li data-en="Open the app from the Home Screen icon (on iOS, Safari and the Home Screen app keep separate data: create your decks only there).">Öffne die App über das Symbol auf dem Home-Bildschirm (unter iOS sind die Daten von Safari und Home-Bildschirm-App getrennt: Lege deine Decks nur dort an).</li>
+        <li data-en="Airplane Mode → open again: catalog, decks and presets must work.">Flugmodus → erneut öffnen: Katalog, Decks und Presets müssen funktionieren.</li>
       </ol>
     </article>
 
     <article class="panel">
-      <h2>Credits und Lizenzen</h2>
+      <h2 data-en="Credits and licenses">Credits und Lizenzen</h2>
       <ul class="tight">
-        <li>Umsetzung von <strong>Jipod</strong>, übersetzt von <strong>speedy</strong>.</li>
-        <li><strong>Inoffizielle Fan-App</strong> ohne Verbindung zu Konami. Yu-Gi-Oh! ist eine Marke der jeweiligen Inhaber;
+        <li data-en="Created by <strong>Jipod</strong>, translated by <strong>speedy</strong>.">Umsetzung von <strong>Jipod</strong>, übersetzt von <strong>speedy</strong>.</li>
+        <li data-en="<strong>Unofficial fan app</strong>, not affiliated with Konami. Yu-Gi-Oh! is a trademark of its respective owners; card names, card texts and card images © Konami."><strong>Inoffizielle Fan-App</strong> ohne Verbindung zu Konami. Yu-Gi-Oh! ist eine Marke der jeweiligen Inhaber;
           Kartennamen, Kartentexte und Kartenbilder © Konami.</li>
-        <li>Kartendaten: <strong>YGOPRODeck</strong> (öffentliche API), aufbereitet für den Edison-Kartenpool zur Offline-Nutzung.</li>
-        <li>Duell-Engine des Simulators: <strong>Project Ignis / EDOPro core</strong> über <code>ocgcore-wasm</code>,
+        <li data-en="Card data: <strong>YGOPRODeck</strong> (public API), prepared for the Edison card pool for offline use.">Kartendaten: <strong>YGOPRODeck</strong> (öffentliche API), aufbereitet für den Edison-Kartenpool zur Offline-Nutzung.</li>
+        <li data-en="Simulator duel engine: <strong>Project Ignis / EDOPro core</strong> via <code>ocgcore-wasm</code>, license <strong>AGPL-3.0</strong> (wrapper: MIT). Details: <a href='./src/simulator/credits.html'>simulator credits</a>.">Duell-Engine des Simulators: <strong>Project Ignis / EDOPro core</strong> über <code>ocgcore-wasm</code>,
           Lizenz <strong>AGPL-3.0</strong> (Wrapper: MIT). Einzelheiten: <a href="./src/simulator/credits.html">Credits des Simulators</a>.</li>
-        <li>Quellcode dieser App: <a href="https://github.com/speedyEXOTICA/Edison-Bot">github.com/speedyEXOTICA/Edison-Bot</a>.</li>
-        <li>Edison-Format: Regeln und Banlist vom März 2010 nach der Edison-Community
+        <li><span data-en="Source code of this app:">Quellcode dieser App:</span> <a href="https://github.com/speedyEXOTICA/Edison-Bot">github.com/speedyEXOTICA/Edison-Bot</a>.</li>
+        <li data-en="Edison Format: rules and ban list from March 2010, following the Edison community (edisonformat.com).">Edison-Format: Regeln und Banlist vom März 2010 nach der Edison-Community
           (edisonformat.com).</li>
-        <li>Icon und Grafik dieser App: Originale, für dieses Projekt erstellt.</li>
+        <li data-en="Icon and artwork of this app: originals made for this project.">Icon und Grafik dieser App: Originale, für dieses Projekt erstellt.</li>
       </ul>
     </article>
   </section>
@@ -245,17 +251,16 @@
 <div id="cardModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalName">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-card">
-    <button class="modal-close" data-close aria-label="Details schließen">×</button>
+    <button class="modal-close" data-close aria-label="Details schließen" data-en-aria-label="Close details">×</button>
     <div id="modalBody"></div>
   </div>
 </div>
 
 <div id="toast" class="toast" hidden role="status"></div>
 
+<script src="src/app/sprache.js"></script>
+<script>EdisonSprache.apply(); EdisonSprache.images('src/data/images/');</script>
 <script src="src/app/logic.js"></script>
-<script src="src/data/images/images-1.js"></script>
-<script src="src/data/images/images-2.js"></script>
-<script src="src/data/images/images-3.js"></script>
 <script src="src/app/app.js"></script>
 </body>
 </html>

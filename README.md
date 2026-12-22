@@ -11,8 +11,8 @@ Direkt im Browser spielen, ohne Anmeldung. · Play right in your browser, no acc
 ## Deutsch
 
 Decks bauen und gegen einen Bot spielen, im Edison-Format (Banlist März 2010).
-Läuft im Browser und nach dem ersten Laden auch offline. Die App ist auf Deutsch,
-Karten findest du mit deutschen und englischen Namen.
+Läuft im Browser und nach dem ersten Laden auch offline. Deutsch oder Englisch
+wählst du mit dem Schalter **DE | EN** oben rechts; Karten findest du immer mit beiden Namen.
 
 ### Funktionen
 
@@ -22,12 +22,14 @@ Karten findest du mit deutschen und englischen Namen.
   Bo3-Match mit Side Deck
 - **Regeln von 2010:** 66 Karten wirken wie damals, nicht wie heute; dazu der alte Damage Step
   und das Verbot von Endlosschleifen
-- **Deutsch:** Kartennamen, Kartentexte, Archetypen und Effekt-Abfragen im Duell
+- **Deutsch und Englisch:** Oberfläche, Kartennamen, Kartentexte, Kartenbilder, Abfragen und
+  Protokoll im Duell. Im Simulator steht der Schalter im Startfenster und im Duellmenü (☰);
+  Umschalten beendet das laufende Duell
 
 ### Auf iPhone oder iPad installieren
 
 1. <https://bot.speedy-tools.info> in Safari öffnen
-2. **Offline & Credits → Offline vorbereiten**
+2. Sprache wählen, dann **Offline & Credits → Offline vorbereiten** (speichert die Bilder dieser Sprache)
 3. **Teilen → Zum Home-Bildschirm**
 
 ### Lokal starten
@@ -73,8 +75,9 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 
 ### Bekannte Grenzen
 
-- Kartenbilder gibt es nur für die 212 Karten der fertigen Decks. Name, Kartenart und Text
-  darin sind auf Deutsch eingesetzt; es sind keine offiziellen deutschen Drucke.
+- Kartenbilder gibt es nur für die 212 Karten der fertigen Decks. Auf den deutschen
+  Bildern sind Name, Kartenart und Text eingesetzt; es sind keine offiziellen deutschen Drucke.
+  Die englischen Bilder zeigen immer den heutigen Text, auch bei Karten mit Wirkung von 2010.
 - Der Bot spielt nicht auf Turnierniveau
 - Bei 4 der 66 Karten mit Wirkung von 2010 ist das damalige offizielle Ruling der einzige Beleg
 - Noch nicht auf einem echten iPhone oder iPad geprüft
@@ -96,8 +99,8 @@ Kartentexte und Kartenbilder © Konami.
 ## English
 
 Build decks and play against a bot in the Edison format (March 2010 banlist).
-Runs in the browser, and offline after the first load. The app itself is in German;
-you can search for cards by their German or English names.
+Runs in the browser, and offline after the first load. Switch between German
+and English with **DE | EN** at the top right; you can always search by either card name.
 
 ### Features
 
@@ -107,12 +110,14 @@ you can search for cards by their German or English names.
   best-of-three matches with a Side Deck
 - **2010 rules:** 66 cards work as they did back then, not as they do today; the old Damage Step
   and the ban on infinite loops are included
-- **German throughout:** card names, card texts, archetypes and effect prompts
+- **German and English:** interface, card names, card texts, card images, duel prompts and duel
+  log. In the simulator, the switch is in the start window and the duel menu (☰); changing the
+  language ends the current duel
 
 ### Install on iPhone or iPad
 
 1. Open <https://bot.speedy-tools.info> in Safari
-2. Tap **Offline & Credits → Offline vorbereiten** (prepare for offline use)
+2. Choose your language, then tap **Offline & Credits → Prepare offline** (saves the images for that language)
 3. Tap **Share → Add to Home Screen**
 
 ### Run locally
@@ -158,8 +163,9 @@ version numbers of the offline caches, see
 
 ### Known limitations
 
-- Only the 212 cards in the ready-made decks have images. Their names, card types and texts
-  were replaced with German ones; they are not official German prints.
+- Only the 212 cards in the ready-made decks have images. The German images
+  have their names, card types and texts replaced; they are not official German prints. The
+  English images always show today's text, even for cards with 2010 behaviour.
 - The bot does not play at tournament level
 - For 4 of the 66 cards with 2010 behaviour, the official ruling of the time is the only source
 - Not yet tested on a real iPhone or iPad

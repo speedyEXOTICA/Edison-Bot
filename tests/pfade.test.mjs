@@ -16,5 +16,6 @@ const prepare = check('src/app/app.js', './', quoted).filter((p) => p !== './sw.
 check('src/simulator/sw.js', 'src/simulator/', quoted);
 check('index.html', './', attr);
 check('src/simulator/index.html', 'src/simulator/', attr);
-for (const p of prepare) assert.ok(shell.includes(p), `sw.js kennt ${p} nicht`);
+// Englische Bilder lädt der Browser erst, wenn die Sprache gewählt ist (spart sonst 8 MB)
+for (const p of prepare.filter((x) => !x.includes('/images/en/'))) assert.ok(shell.includes(p), `sw.js kennt ${p} nicht`);
 console.log('pfade: ALL PASS');
