@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v24';
+  var CACHE_NAME = 'edison-deck-v25';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
 
   var state = {
     cards: [], byId: {}, banMap: {}, banMeta: {}, presets: [],
-    dataBase: null, imageBases: ['./src/data/images/' + (S.lang === 'en' ? 'en/' : '')], isSample: false,
+    dataBase: null, isSample: false,
     decks: [], activeId: null,
     catalogShown: PAGE, catalogFiltered: [],
     hand: [], handRest: [], openPresetId: null
@@ -110,6 +110,8 @@
   }
 
   /* ---------- Bilder mit Text-Fallback ---------- */
+  // Das Bild liegt über dem Text; fehlt es (offline), entfernt es sich selbst
+  function image(id) { return S.cardImage(id, './src/data/images/'); }
   function artHtml(card, cls) {
     var status = L.banStatusOf(card.id, state.banMap);
     var badge = status ? '<span class="badge ' + esc(status) + '">' + esc(L.banLabel(status)) + '</span>' : '';
@@ -117,37 +119,18 @@
       ? (card.level != null ? T('Stufe {0}', card.level) + ' · ' : '') +
         (card.atk != null ? 'ATK ' + L.statLabel(card.atk) : '') + (card.def != null ? ' / DEF ' + L.statLabel(card.def) : '')
       : esc(L.label(card.race || card.type));
-    var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(card.id)];
     return '<div class="' + cls + '" data-open-card="' + card.id + '" role="button" tabindex="0" aria-label="' + esc(T('Details: {0}', card.name)) + '">' +
       badge +
-      (embedded
-        ? '<img alt="' + esc(card.name) + '" loading="lazy" data-card-img="' + card.id + '" src="' + embedded + '">'
-        : '<div class="art-fallback"><strong>' + esc(card.name) + '</strong>' +
+      (state.isSample ? '' : '<img alt="' + esc(card.name) + '" loading="lazy" onerror="this.remove()" src="' + image(card.id) + '">') +
+      ('<div class="art-fallback"><strong>' + esc(card.name) + '</strong>' +
           esc(L.label(card.type)) + (card.attribute ? ' · ' + esc(L.label(card.attribute)) : '') + '<br>' + esc(stats) +
-          '<br><span class="muted">' + T('kein Bild eingebettet (nur Presets)') + '</span></div>') +
+          '<br><span class="muted art-missing">' + T('Bild braucht Internet') + '</span></div>') +
       '</div>';
   }
-  function wireImages(root) {
-    root.querySelectorAll('img[data-card-img]').forEach(function (img) {
-      var id = img.getAttribute('data-card-img');
-      var idx = 0;
-      img.addEventListener('error', function () {
-        idx++;
-        if (idx < state.imageBases.length) img.src = state.imageBases[idx] + id + '.webp';
-        else {
-          img.hidden = true;
-          var fb = img.parentElement.querySelector('.art-fallback');
-          if (fb) fb.hidden = false;
-        }
-      });
-    });
-  }
   function thumbHtml(id) {
-    var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(id)];
     var card = state.byId[id];
-    return embedded
-      ? '<img class="zone-thumb" alt="" loading="lazy" src="' + embedded + '">'
-      : '<span class="zone-thumb zone-thumb-text" aria-hidden="true">' + esc(card ? card.name.slice(0, 2).toUpperCase() : '?') + '</span>';
+    return '<span class="zone-thumb zone-thumb-text" aria-hidden="true">' + esc(card ? card.name.slice(0, 2).toUpperCase() : '?') +
+      (card && !state.isSample ? '<img alt="" loading="lazy" onerror="this.remove()" src="' + image(id) + '">' : '') + '</span>';
   }
   function presetCoverHtml(p) {
     var seen = {}, ids = [];
@@ -225,7 +208,6 @@
         '<button class="btn small ghost" data-add="side" data-id="' + card.id + '"' + (extra ? ' disabled title="' + T('Fusion/Synchro: nur Extra') + '"' : '') + '>+Side</button>' +
         '</div></article>';
     }).join('') || '<p class="empty">' + T('Keine Karten mit diesen Filtern.') + '</p>';
-    wireImages(grid);
     $('catalogMore').hidden = filtered.length <= state.catalogShown;
   }
 
@@ -264,7 +246,6 @@
              : '<button class="btn" data-add="main" data-id="' + card.id + '">+ Main</button>' +
                '<button class="btn ghost" data-add="side" data-id="' + card.id + '">+ Side</button>') +
       '</div></div></div>';
-    wireImages($('modalBody'));
     openedFrom = { el: document.activeElement, id: card.id };
     $('cardModal').hidden = false;
     document.querySelector('.modal-close').focus({ preventScroll: true });
@@ -391,9 +372,8 @@
   function renderHand() {
     $('handCards').innerHTML = state.hand.map(function (id) {
       var c = state.byId[id];
-      var embedded = window.EDISON_IMAGES && window.EDISON_IMAGES[String(id)];
       return '<span class="hand-card" role="button" tabindex="0" data-open-card="' + id + '">' +
-        (embedded ? '<img alt="" src="' + embedded + '">' : '') +
+        (c && !state.isSample ? '<img alt="" onerror="this.remove()" src="' + image(id) + '">' : '') +
         '<span>' + esc(c ? c.name : T('Karte {0}', id)) + '</span></span>';
     }).join('') || '<span class="muted">' + T('Noch keine Hand gezogen.') + '</span>';
     $('handDraw').disabled = state.handRest.length === 0;
@@ -529,21 +509,11 @@
       var jobs = shellUrls().map(function (u) { return put(u, 'shell'); })
         .concat(dataUrls().map(function (u) { return put(u, 'data'); }));
       return Promise.all(jobs).then(function () {
-        // Preset-Bilder: Quellen der Reihe nach probieren, die erste antwortende cachen
+        // Preset-Bilder stecken in images-*.js; hier nur zählen
         var ids = presetImageIds();
         return ids.reduce(function (chain, id) {
           return chain.then(function () {
-            if (window.EDISON_IMAGES && window.EDISON_IMAGES[id]) { stats.imgOk++; return; }
-            var bases = state.imageBases.slice();
-            function attempt() {
-              if (!bases.length) { stats.imgFail++; return Promise.resolve(); }
-              var url = bases.shift() + id + '.webp';
-              return fetch(url).then(function (r) {
-                if (!r.ok) throw new Error(r.status);
-                return cache.put(url, r);
-              }).then(function () { stats.imgOk++; }).catch(attempt);
-            }
-            return attempt();
+            stats[window.EDISON_IMAGES && window.EDISON_IMAGES[id] ? 'imgOk' : 'imgFail']++;
           });
         }, Promise.resolve()).then(function () { return stats; });
       });

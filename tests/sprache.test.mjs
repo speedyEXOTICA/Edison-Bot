@@ -1,6 +1,6 @@
 // Schalter Deutsch/Englisch: Jeder Text hat eine Übersetzung, und ein englisches Duell bleibt englisch.
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import '../src/app/sprache.js';
 
@@ -58,6 +58,17 @@ for (const [id, e] of Object.entries(json('catalog/edison-errata.json'))) assert
 for (const p of json('catalog/presets.json')) assert.ok(p.sourceEn, `sourceEn fehlt: ${p.name}`);
 const ids = (dir) => [1, 2, 3].flatMap((i) => [...read(`src/data/images/${dir}images-${i}.js`).matchAll(/EDISON_IMAGES\["(\d+)"\]/g)].map((m) => m[1])).sort();
 assert.deepEqual(ids('en/'), ids(''));
+// Jede übrige Karte hat ein eigenes Bild in beiden Sprachen, und keine Datei ist leer oder beschädigt
+const embedded = new Set(ids(''));
+const single = json('catalog/cards.json').map((c) => String(c.id)).filter((id) => !embedded.has(id)).sort();
+for (const l of ['de', 'en']) {
+  const dir = new URL(`../src/data/images/karten/${l}/`, import.meta.url);
+  assert.deepEqual(readdirSync(dir).map((f) => f.replace('.webp', '')).sort(), single, `Bilder ${l}`);
+  for (const id of single) {
+    const data = readFileSync(new URL(`${id}.webp`, dir));
+    assert.ok(data.length > 3000 && data.toString('latin1', 8, 12) === 'WEBP' && data.readUInt32LE(4) + 8 === data.length, `Bild ${l}/${id}`);
+  }
+}
 
 // 4. Katalog und Engine auf Englisch
 S.lang = 'en';

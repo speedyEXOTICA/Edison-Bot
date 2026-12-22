@@ -99,6 +99,7 @@ button:disabled{opacity:.38;pointer-events:none}
   background:linear-gradient(170deg,#2b3358,#171d38)}
 .card .fallback b{display:block;font-size:.66rem;color:#ffe9a8}
 /* Karten ohne Bild: Farbe nach Kartenart, sonst gehen sie auf dem dunklen Feld unter */
+img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none} /* liegt über dem Text */
 .fallback{border:1.5px solid rgba(255,255,255,.45);border-radius:5px;color:#fff}
 .card .fallback.mon,.hand-card .fallback.mon,.sheet-card .fallback.mon{background:linear-gradient(170deg,#a5612a,#5c3212)}
 .card .fallback.spell,.hand-card .fallback.spell,.sheet-card .fallback.spell{background:linear-gradient(170deg,#14826f,#0a443b)}

@@ -53,8 +53,10 @@ textarea{resize:vertical}
 .card-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
 .card-tile .art{aspect-ratio:59/86;background:linear-gradient(160deg,var(--surface2),#12162a);
   display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
-.card-tile .art img{width:100%;height:100%;object-fit:cover;display:block}
+.card-tile .art,.modal-art{position:relative}
+.card-tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .art-fallback{padding:.8rem;text-align:center;color:var(--muted);font-size:.85rem}
+img + .art-fallback .art-missing{display:none} /* erst zeigen, wenn das Bild wirklich fehlt */
 .art-fallback strong{display:block;color:var(--text);font-size:.95rem;margin-bottom:.4rem}
 .badge{position:absolute;top:.45rem;left:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.02em;
   padding:.18rem .5rem;border-radius:999px;color:#140f02}
@@ -116,7 +118,7 @@ ul.tight{margin:.4rem 0;padding-left:1.2rem} ol.tight{padding-left:1.3rem}
 @media(min-width:620px){.modal-body-grid{grid-template-columns:240px 1fr}}
 .modal-art{aspect-ratio:59/86;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,var(--surface2),#12162a);
   display:flex;align-items:center;justify-content:center;position:relative}
-.modal-art img{width:100%;height:100%;object-fit:cover}
+.modal-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .modal-desc{white-space:pre-wrap;background:var(--surface2);border-radius:10px;padding:.7rem;font-size:.94rem}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;font-size:.93rem;margin:.6rem 0}
 .kv dt{color:var(--muted)} .kv dd{margin:0}
@@ -124,6 +126,8 @@ ul.tight{margin:.4rem 0;padding-left:1.2rem} ol.tight{padding-left:1.3rem}
   background:var(--surface2);color:var(--text);border:1px solid var(--accent);border-radius:12px;
   padding:.65rem 1rem;z-index:60;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 
+.zone-thumb-text{position:relative;overflow:hidden}
+.zone-thumb-text img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .update-bar{position:sticky;top:0;z-index:55;display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.5rem 1rem;background:var(--surface2);border-bottom:1px solid var(--accent)}
 .update-bar[hidden]{display:none}
 .zone-thumb{width:34px;height:50px;object-fit:cover;border-radius:4px;flex:0 0 auto;

@@ -15,7 +15,7 @@
     'Mein Edison-Deck': 'My Edison Deck', 'Neues Deck': 'New Deck',
     'Lokales Speichern fehlgeschlagen: {0}': 'Saving locally failed: {0}',
     'Stufe {0}': 'Level {0}', 'Details: {0}': 'Details: {0}',
-    'kein Bild eingebettet (nur Presets)': 'no image included (presets only)',
+    'Bild braucht Internet': 'image needs internet',
     'Alle': 'All', '{0} Karte': '{0} card', '{0} Karten': '{0} cards', ' ({0} angezeigt)': ' ({0} shown)',
     'Im Deck: {0}/{1}': 'In deck: {0}/{1}', 'Fusion/Synchro: nur Extra': 'Fusion/Synchro: Extra only',
     'Keine Karten mit diesen Filtern.': 'No cards match these filters.',
@@ -153,7 +153,7 @@
     'Aktivieren?': 'Activate?', 'Ja, aktivieren': 'Yes, activate', 'Angriff': 'Attack', 'Verdeckter Angriff': 'Face-down Attack', 'Verteidigung': 'Defense', 'Verdeckte Verteidigung': 'Face-down Defense',
     'Wähle': 'Choose', 'Nenne eine Karte': 'Declare a card', 'Kartenname suchen…': 'Search card name…', 'Keine passende Karte im unterstützten Kartenpool.': 'No matching card in the supported card pool.', 'Deine Decks': 'Your decks', 'Edison-Presets': 'Edison presets',
     '⚔ Edison-Duell': '⚔ Edison Duel',
-    'EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Preset-Bilder eingebettet, andere Karten als Text.': 'EDOPro engine offline · 2010 rules (MR1, Ignition Priority) · heuristic bot, not tournament level · preset images included, other cards as text.',
+    'EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Bilder der Presets auch offline.': 'EDOPro engine offline · 2010 rules (MR1, Ignition Priority) · heuristic bot, not tournament level · preset images also work offline.',
     'Dein Deck': 'Your deck', 'Deck des Bots': "Bot's deck", 'Wer beginnt?': 'Who goes first?', '🎲 Zufall': '🎲 Random', 'Ich': 'Me', 'Format': 'Format', 'Einzelspiel': 'Single duel',
     'Bo3-Match + Side': 'Bo3 match + Side', 'Duell starten': 'Start duel', '🎲 Du beginnst': '🎲 You go first', '🎲 Der Bot beginnt': '🎲 The bot goes first',
     'Deck nicht gefunden.': 'Deck not found.', 'Deck "{0}" ist nicht Edison-legal: {1}': 'Deck "{0}" is not Edison-legal: {1}', 'Von der Engine nicht unterstützte Karten: {0}': 'Cards not supported by the engine: {0}',
@@ -202,6 +202,10 @@
       document.querySelectorAll('[data-lang]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === api.lang));
       });
+    },
+    // Bild einer Karte: Karten der fertigen Decks sind eingebettet, alle übrigen einzelne Dateien
+    cardImage: function (id, base) {
+      return (root.EDISON_IMAGES && root.EDISON_IMAGES[String(id)]) || base + 'karten/' + api.lang + '/' + id + '.webp';
     },
     // Kartenbilder der Sprache laden, solange die Seite noch aufgebaut wird
     images: function (base) {

@@ -57,7 +57,8 @@ try {
 if (!Array.isArray(presets)) presets = Object.values(presets);
 const cardName = (code) => cards[code]?.nameDe ?? cards[code]?.name ?? ('#' + code);
 const cardText = (code) => cards[code]?.descDe ?? cards[code]?.edison?.en ?? cards[code]?.desc ?? '';
-const imgOf = (code) => (window.EDISON_IMAGES || {})[String(code)] || null;
+// Nur Katalogkarten haben ein Bild (german gesetzt); Spielmarken bekommen ein Symbol
+const imgOf = (code) => (cards[code]?.german ? globalThis.EdisonSprache.cardImage(code, '../data/images/') : null);
 
 function savedDecks() {
   try {
@@ -92,11 +93,13 @@ const frameOf = (type) => type & 2 ? ' spell' : type & 4 ? ' trap' : type & 8192
 function cardInner(code, opts = {}) {
   const info = cards[code];
   const img = code ? imgOf(code) : null;
-  if (img) return `<img src="${img}" alt="${esc(cardName(code))}" draggable="false">`;
   if (!code) return '';
+  // Der Text liegt darunter und bleibt sichtbar, wenn das Bild fehlt (offline)
+  const photo = img ? `<img class="photo" src="${img}" alt="${esc(cardName(code))}" draggable="false" onerror="this.remove()">` : '';
+  if (img?.startsWith('data:')) return photo;
   if (info && (info.type & 0x4000)) return `<div class="fallback token" title="${esc(cardName(code))}"><div>
     <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/(-?Spielmarken?| Token)$/, ''))}</b><i>${T('Spielmarke')}</i></div></div>`;
-  return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${statLabel(info.attack)}/${statLabel(info.defense)}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>`;
+  return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${statLabel(info.attack)}/${statLabel(info.defense)}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>${photo}`;
 }
 function statsHtml(c) {
   const info = cards[c.code];
@@ -498,7 +501,7 @@ function openZoom(code) {
   const other = lang === 'en' ? { lang: 'de', name: info?.german?.[0], text: info?.edison?.de ?? info?.german?.[1] }
     : { lang: 'en', name: info?.name, text: info?.descDe && (info.edison?.en ?? info.desc) };
   openModal(`
-    ${img ? `<img class="zoom-img" src="${img}" alt="">` : `<div class="zoom-img" style="display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem">${esc(cardName(code))}</div>`}
+    <div class="zoom-img" style="position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem;aspect-ratio:360/525">${esc(cardName(code))}${img ? `<img src="${img}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div>
     <h2>${esc(cardName(code))}</h2>
     ${other.name && other.name !== cardName(code) ? `<div lang="${other.lang}" style="color:var(--mut)">${esc(other.name)}</div>` : ''}
     ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${statLabel(info.attack)} / DEF ${statLabel(info.defense)}</div>` : ''}
@@ -850,7 +853,7 @@ function maybeHumanModal() {
       const yes = p.actions.find((a) => a.kind === 'yes');
       const no = p.actions.find((a) => a.kind === 'no');
       const img = p.code ? imgOf(p.code) : null;
-      openModal(`${img ? `<img class="zoom-img" style="width:min(46vw,190px)" src="${img}" alt="">` : ''}
+      openModal(`${img ? `<img class="zoom-img" style="width:min(46vw,190px)" src="${img}" alt="" onerror="this.remove()">` : ''}
         <h2>${esc(p.prompt || T('Aktivieren?'))}</h2>
         <div class="row">
           <button class="big-btn primary" id="ynYes">${T(p.kind === 'select_effectyn' ? 'Ja, aktivieren' : 'Ja')}</button>
@@ -866,7 +869,7 @@ function maybeHumanModal() {
       openModal(`<h2>${esc(p.prompt || 'Position')}</h2>
         <div class="pos-choices">${p.actions.map((a) => `
           <button class="pos-choice ${(a.position & 12) ? 'def' : ''}" data-pos="${a.id}">
-            ${img ? `<img src="${img}" alt="" style="${(a.position & 10) ? 'filter:brightness(.45)' : ''}">` : `<div style="width:110px;aspect-ratio:59/86;background:#232c4d;border-radius:8px"></div>`}
+            ${img ? `<img src="${img}" alt="" onerror="this.style.visibility='hidden'" style="${(a.position & 10) ? 'filter:brightness(.45)' : ''}">` : `<div style="width:110px;aspect-ratio:59/86;background:#232c4d;border-radius:8px"></div>`}
             <div>${labels[a.position]}</div></button>`).join('')}</div>`, { must: true });
       $('modalCard').querySelectorAll('[data-pos]').forEach((el) =>
         el.onclick = () => { closeModal(); doRespond({ actionId: +el.dataset.pos }); });
@@ -944,7 +947,7 @@ function openSetup() {
   $('setupCard').style.width = 'min(96vw,640px)';
   $('setupCard').innerHTML = `
     <h2>${T('⚔ Edison-Duell')}</h2>
-    <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Preset-Bilder eingebettet, andere Karten als Text.')}</p>
+    <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Bilder der Presets auch offline.')}</p>
     <div class="setup-grid">
       <div><label>${T('Dein Deck')}</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
       <div><label>${T('Deck des Bots')}</label><select id="setupBot">${presets.map((d, i) =>

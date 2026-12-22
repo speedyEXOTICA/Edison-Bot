@@ -3,12 +3,14 @@
 <style>body{margin:0;background:#555;color:#fff;font:14px sans-serif}canvas,img{vertical-align:top}</style>
 <div id="out">Rechne …</div>
 <script type="module">
-const TYPE = { Warrior: 'Krieger', Dragon: 'Drache', 'Winged Beast': 'Geflügeltes Ungeheuer', Machine: 'Maschine', Spellcaster: 'Hexer', Aqua: 'Aqua', 'Beast-Warrior': 'Ungeheuer-Krieger', Zombie: 'Zombie', Beast: 'Ungeheuer', Plant: 'Pflanze', Fiend: 'Unterweltler', Psychic: 'Psi', Fairy: 'Fee', 'Sea Serpent': 'Seeschlange', Insect: 'Insekt', Thunder: 'Donner', Reptile: 'Reptil', Pyro: 'Pyro', Rock: 'Fels', Fish: 'Fisch', Dinosaur: 'Dinosaurier' };
-const KIND = { 'Effect Monster': ['Effekt'], 'Synchro Monster': ['Synchro', 'Effekt'], 'Tuner Monster': ['Empfänger', 'Effekt'], 'Fusion Monster': ['Fusion', 'Effekt'], 'Flip Effect Monster': ['Flipp', 'Effekt'], 'Gemini Monster': ['Zwilling', 'Effekt'], 'Union Effect Monster': ['Union', 'Effekt'] };
-const KIND_EN = { 'Effect Monster': ['Effect'], 'Synchro Monster': ['Synchro', 'Effect'], 'Tuner Monster': ['Tuner', 'Effect'], 'Fusion Monster': ['Fusion', 'Effect'], 'Flip Effect Monster': ['Flip', 'Effect'], 'Gemini Monster': ['Gemini', 'Effect'], 'Union Effect Monster': ['Union', 'Effect'] };
+const TYPE = { Warrior: 'Krieger', Dragon: 'Drache', 'Winged Beast': 'Geflügeltes Ungeheuer', Machine: 'Maschine', Spellcaster: 'Hexer', Aqua: 'Aqua', 'Beast-Warrior': 'Ungeheuer-Krieger', Zombie: 'Zombie', Beast: 'Ungeheuer', Plant: 'Pflanze', Fiend: 'Unterweltler', Psychic: 'Psi', Fairy: 'Fee', 'Sea Serpent': 'Seeschlange', Insect: 'Insekt', Thunder: 'Donner', Reptile: 'Reptil', Pyro: 'Pyro', Rock: 'Fels', Fish: 'Fisch', Dinosaur: 'Dinosaurier', 'Divine-Beast': 'Göttliches Ungeheuer' };
+const KIND = { 'Effect Monster': ['Effekt'], 'Synchro Monster': ['Synchro', 'Effekt'], 'Tuner Monster': ['Empfänger', 'Effekt'], 'Fusion Monster': ['Fusion', 'Effekt'], 'Flip Effect Monster': ['Flipp', 'Effekt'], 'Gemini Monster': ['Zwilling', 'Effekt'], 'Union Effect Monster': ['Union', 'Effekt'], 'Spirit Monster': ['Spirit', 'Effekt'], 'Toon Monster': ['Toon', 'Effekt'], 'Ritual Effect Monster': ['Ritual', 'Effekt'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Empfänger', 'Normal'] };
+const KIND_EN = { 'Effect Monster': ['Effect'], 'Synchro Monster': ['Synchro', 'Effect'], 'Tuner Monster': ['Tuner', 'Effect'], 'Fusion Monster': ['Fusion', 'Effect'], 'Flip Effect Monster': ['Flip', 'Effect'], 'Gemini Monster': ['Gemini', 'Effect'], 'Union Effect Monster': ['Union', 'Effect'], 'Spirit Monster': ['Spirit', 'Effect'], 'Toon Monster': ['Toon', 'Effect'], 'Ritual Effect Monster': ['Ritual', 'Effect'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Tuner', 'Normal'] };
+// Fusion und Synchro ohne Effekt: laut Engine-Daten fehlt ihnen das Effekt-Merkmal (0x20)
+const kindOf = (c, table) => table[c.type].filter((k) => !/^Effe[kc]t$/.test(k) || !types[c.id] || types[c.id] & 0x20);
 const SERIF = '"Palatino Linotype",Palatino,Georgia,serif';
 const json = (u) => fetch(u).then((r) => r.json());
-const [cards, de, edison] = await Promise.all(['cards.json', 'de.json', 'edison.json'].map(json));
+const [cards, de, edison, types] = await Promise.all(['cards.json', 'de.json', 'edison.json', 'types.json'].map(json));
 const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
 
 // Entfernt nur die Schrift: Pixel, die deutlich dunkler (bzw. heller) als ihre Zeile sind, samt Rand
@@ -61,7 +63,7 @@ function wrap(g, text, width) {
   return lines;
 }
 async function render(id, src, en = false) {
-  const img = await createImageBitmap(await (await fetch(src)).blob());
+  const img = await createImageBitmap(await (await fetch(src)).blob(), { resizeWidth: 360, resizeQuality: 'high' });
   const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const c = byId[id], [name, text] = de[id], monster = !/Spell|Trap/.test(c.type);
@@ -77,7 +79,7 @@ async function render(id, src, en = false) {
   // Kartenart: das Symbol neben der englischen Zeile entfällt, die Art steht als Wort dabei
   if (!monster) {
     wipe(g, sc(150), sc(66), sc(175), sc(21), true, 90);
-    const kind = { Continuous: 'Permanente ', 'Quick-Play': 'Schnell', Field: 'Spielfeld', Equip: 'Ausrüstungs', Counter: 'Konter' }[c.race] ?? '';
+    const kind = { Continuous: 'Permanente ', 'Quick-Play': 'Schnell', Field: 'Spielfeld', Equip: 'Ausrüstungs', Counter: 'Konter', Ritual: 'Ritual' }[c.race] ?? '';
     const base = /Spell/.test(c.type) ? 'Zauberkarte' : 'Fallenkarte';
     const label = `[${kind && !kind.endsWith(' ') ? kind + base.toLowerCase() : kind + base}]`;
     g.fillStyle = '#0b0806'; g.font = `700 ${16 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps'; g.textAlign = 'right';
@@ -91,7 +93,7 @@ async function render(id, src, en = false) {
   g.fillStyle = '#0b0806'; g.fontVariantCaps = 'normal';
   if (monster) {
     g.font = `700 ${11.5 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps';
-    g.fillText(`[${(en ? [c.race, ...KIND_EN[c.type]] : [TYPE[c.race], ...KIND[c.type]]).join('/')}]`, left, top + sc(10)); g.fontVariantCaps = 'normal'; top += sc(13);
+    g.fillText(`[${(en ? [c.race, ...kindOf(c, KIND_EN)] : [TYPE[c.race], ...kindOf(c, KIND)]).join('/')}]`, left, top + sc(10)); g.fontVariantCaps = 'normal'; top += sc(13);
   }
   const body = en ? edison[id].en : edison[id]?.de ?? text;
   let size = 10.5, lines;
@@ -99,10 +101,37 @@ async function render(id, src, en = false) {
   lines.forEach((l, i) => g.fillText(l, left, top + (i + 0.85) * size * 1.12 * s));
   return { cv, size };
 }
+// Alle übrigen Karten: #alle, einzelne Proben: #karten=ID,ID (jeweils deutsch und englisch nebeneinander)
+async function plain(src) {
+  const img = await createImageBitmap(await (await fetch(src)).blob(), { resizeWidth: 360, resizeQuality: 'high' });
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0); return { cv, size: 9 };
+}
+const both = async (id) => ({ de: await render(id, `roh/${id}.jpg`), en: await (edison[id]?.en ? render(id, `roh/${id}.jpg`, true) : plain(`roh/${id}.jpg`)) });
 const load = async (i) => { window.EDISON_IMAGES = {}; await new Promise((ok) => { const e = document.createElement('script'); e.src = `images-${i}.js`; e.onload = ok; document.head.append(e); }); return window.EDISON_IMAGES; };
-const parts = []; for (const i of [1, 2, 3]) parts.push(await load(i));
+const single = location.hash.match(/karten=([\d,]+)/)?.[1].split(','), rest = /alle\b/.test(location.hash);
+const parts = []; if (!single && !rest) for (const i of [1, 2, 3]) parts.push(await load(i));
 const out = document.getElementById('out'), probe = location.hash.match(/probe=([\d,]+)/)?.[1].split(','), english = /en\b/.test(location.hash);
-if (probe) {
+if (single) {
+  out.textContent = ''; for (const id of single) { const b = await both(id); out.append(b.de.cv, b.en.cv); }
+} else if (rest) {
+  let ids = [], n = 0; const bad = [], failed = new Set(); const t0 = Date.now();
+  const work = async () => { for (let id; (id = ids.shift());) {
+    try {
+      const b = await both(id);
+      for (const l of ['de', 'en']) {
+        const blob = await new Promise((ok) => b[l].cv.toBlob(ok, 'image/webp', 0.75));
+        const r = await fetch(`karte/${l}/${id}`, { method: 'POST', body: blob }); if (!r.ok) throw new Error(r.status);
+      }
+    } catch (e) { failed.add(id); bad.push(id + ' ' + e.message); }
+    if (++n % 20 === 0) out.textContent = `${n} fertig, ${ids.length} offen, ${((Date.now() - t0) / n).toFixed(0)} ms je Karte, Fehler: ${bad.slice(0, 9)}`;
+  } };
+  // Laufend nachsehen, ob neue Bilder dazugekommen sind; nach 5 Minuten ohne neue ist Schluss
+  for (let idle = 0; idle < 30;) {
+    ids = (await json('ids.json')).filter((id) => !failed.has(id));
+    if (ids.length) { idle = 0; await Promise.all([work(), work()]); } else { idle++; await new Promise((ok) => setTimeout(ok, 10000)); }
+  }
+  out.textContent = `FERTIG ${n}, Fehler ${bad.length}: ${bad.slice(0, 30)}`;
+} else if (probe) {
   out.textContent = ''; const all = Object.assign({}, ...parts);
   for (const id of probe) { const { cv } = await render(id, all[id], english); out.append(cv); out.dataset.size = cv.width + 'x' + cv.height; }
 } else if (english) {

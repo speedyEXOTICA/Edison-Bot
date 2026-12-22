@@ -75,12 +75,16 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 
 ### Bekannte Grenzen
 
-- Kartenbilder gibt es nur für die 212 Karten der fertigen Decks. Auf den deutschen
-  Bildern sind Name, Kartenart und Text eingesetzt; es sind keine offiziellen deutschen Drucke.
-  Auf den
-  englischen Bildern ist nur bei 19 Karten mit Wirkung von 2010 der damalige Text eingesetzt.
+- **Bilder ohne Internet:** Offline sind die 212 Karten der fertigen Decks dabei und alle, die du
+  schon einmal angesehen hast. Die übrigen erscheinen ohne Netz als Text.
+- **Deutsche Bilder sind Nachbauten:** Grundlage sind die englischen Bilder; Name, Kartenart und
+  Text wurden durch deutsche ersetzt. Es sind keine offiziellen deutschen Drucke.
+- **Englische Bilder sind die heutigen Originale.** Nur bei 47 Karten, deren Text 2010 anders war,
+  steht im Bild der damalige Text.
 - Der Bot spielt nicht auf Turnierniveau
-- Bei 4 der 66 Karten mit Wirkung von 2010 ist das damalige offizielle Ruling der einzige Beleg
+- **66 Karten wirken wie 2010.** Bei 62 stützen mehrere Quellen das. Bei 4 (Arcana Knight Joker,
+  Cyber Esper, Mist Archfiend, Return Zombie) geht alles auf eine offizielle Regelauskunft von
+  damals zurück. Zwei Edison-Sammlungen führen sie, einen unabhängigen zweiten Beleg gibt es nicht.
 - Noch nicht auf einem echten iPhone oder iPad geprüft
 
 ### Credits und Lizenz
@@ -164,11 +168,16 @@ version numbers of the offline caches, see
 
 ### Known limitations
 
-- Only the 212 cards in the ready-made decks have images. The German images
-  have their names, card types and texts replaced; they are not official German prints. The
-  English images are unchanged except for 19 cards with 2010 behaviour, which show that text.
+- **Images without internet:** offline, you have the 212 cards from the ready-made decks plus every
+  card you have already viewed. All others appear as text when there is no connection.
+- **The German images are recreations:** they are based on the English images, with the name, card
+  type and text replaced by German ones. They are not official German prints.
+- **The English images are today's originals.** Only 47 cards whose text was different in 2010 show
+  the text from back then.
 - The bot does not play at tournament level
-- For 4 of the 66 cards with 2010 behaviour, the official ruling of the time is the only source
+- **66 cards work as they did in 2010.** For 62 of them, several sources support this. For 4 (Arcana
+  Knight Joker, Cyber Esper, Mist Archfiend, Return Zombie), everything goes back to one official
+  ruling from that time. Two Edison collections list it, but there is no independent second source.
 - Not yet tested on a real iPhone or iPad
 
 ### Credits and license

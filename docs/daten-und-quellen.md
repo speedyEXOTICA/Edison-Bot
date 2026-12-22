@@ -118,13 +118,14 @@ Fusion/Synchro; Kopien insgesamt Main+Extra+Side ≤ Banlist-Limits (Forbidden 0
 **212 Bilder** (alle verschiedenen Preset-Karten, 0 Fehlschläge),
 eingebettet in `src/data/images/`, Breite 360px.
 
-Nur Preset-Karten (212 verschiedene), nicht der ganze Katalog: Der Rest der
-App zeigt Karten als Text. Grundlage sind die englischen Bilder von YGOPRODeck, auf 360px
+Die übrigen 3.462 Karten des Katalogs liegen einzeln in `src/data/images/karten/de/` und `…/en/`
+(`<Passcode>.webp`, 360px) und werden erst geladen, wenn die Karte zu sehen ist. Offline erscheint
+statt eines noch nie geladenen Bildes der Text. Grundlage sind die englischen Bilder von YGOPRODeck, auf 360px
 verkleinert. `tools/bilder-deutsch.mjs` setzt Name, Kartenart und Text auf Deutsch ein, bei Karten
 mit Edison-Fassung den Text von 2010. Es sind also keine offiziellen deutschen Drucke.
 Unverändert bleiben Artwork, die kleinen Symbole für Eigenschaft und Kartenart, ATK/DEF und die
 Copyright-Zeile. Die englischen Bilder liegen in `src/data/images/en/` und erscheinen, wenn die App
-auf Englisch steht. Es sind die Originale; nur bei den 19 Karten mit Edison-Text ist das Textfeld
+auf Englisch steht. Es sind die Originale; nur bei den 47 Karten mit Edison-Text (19 davon in Presets) ist das Textfeld
 neu gesetzt (`tools/bilder-deutsch.mjs`, Seite mit `#en` öffnen). Das Werkzeug braucht immer die englischen Originale als Ausgangspunkt.
 
 ## Bekannte Einschränkungen

@@ -4,7 +4,7 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v24';
+var CACHE_NAME = 'edison-deck-v25';
 var SHELL = [
   './', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/app.js',
   './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',
@@ -65,6 +65,16 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // kein Cross-Origin-Caching
+
+  // Einzelne Kartenbilder: eigener Speicher ohne Versionsnummer, bleibt bei Updates erhalten
+  if (/\/images\/karten\//.test(url.pathname)) {
+    event.respondWith(caches.open('edison-karten').then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; });
+      });
+    }).catch(function () { return new Response('', { status: 504 }); }));
+    return;
+  }
 
   var isData = /\/(cards|cards-de|edison-errata|begriffe-de|banlist|presets)\.json$/.test(url.pathname);
   if (isData) {

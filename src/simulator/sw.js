@@ -1,5 +1,5 @@
 // Offline-Betrieb des Edison-Simulators: Precache für UI, WASM-Engine, Karten-/Skriptdaten (Chunks) und Preset-Bilder.
-const CACHE = 'edison-sim-v22';
+const CACHE = 'edison-sim-v23';
 const ASSETS = [
   './', '../app/sprache.js', '../app/aktualisieren.js', 'index.html', 'app.js', 'style.css', 'credits.html',
   'engine/edison-engine.js', 'engine/bot.js', 'engine/chain-mode.js',
@@ -26,6 +26,14 @@ self.addEventListener('activate', (e) => {
 const find = async (req) => (await (await caches.open(CACHE)).match(req, { ignoreSearch: true })) || caches.match(req, { ignoreSearch: true });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // Einzelne Kartenbilder: gemeinsamer Speicher mit dem Deck Manager, bleibt bei Updates erhalten
+  if (new URL(e.request.url).pathname.includes('/images/karten/')) {
+    e.respondWith(caches.open('edison-karten').then(async (c) => {
+      const hit = await c.match(e.request); if (hit) return hit;
+      const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r;
+    }).catch(() => new Response('', { status: 504 })));
+    return;
+  }
   e.respondWith(find(e.request).then((hit) => hit || fetch(e.request).then((r) => {
     if (r.ok && new URL(e.request.url).origin === self.location.origin) {
       const copy = r.clone();

@@ -129,5 +129,6 @@ assert.ok(simApp.includes("calc(50% + ${(i - mid) * spacing}px)"),'symmetrischer
 assert.ok(simHtml.includes('id="chainMode"') && simHtml.includes('data-mode="auto"'),'Kettenumschalter');
 const homeApp = readFileSync(new URL('../src/app/app.js',import.meta.url),'utf8');
 assert.ok(homeApp.includes('presetCoverHtml') && homeApp.includes('thumbHtml'),'Cover/Miniaturen Startseite');
-assert.ok(homeApp.includes("EDISON_IMAGES[String(card.id)]"),'Bildschlüssel als String');
+const sprache = readFileSync(new URL('../src/app/sprache.js',import.meta.url),'utf8');
+assert.ok(homeApp.includes('S.cardImage(id') && sprache.includes('EDISON_IMAGES[String(id)]'),'Bildschlüssel als String');
 console.log('chain-bot.test: ALL PASS');
