@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic;
-  var CACHE_NAME = 'edison-deck-v20';
+  var CACHE_NAME = 'edison-deck-v21';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;

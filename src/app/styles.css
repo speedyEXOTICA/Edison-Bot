@@ -23,7 +23,7 @@ code{background:var(--surface2);padding:.05rem .3rem;border-radius:6px;font-size
 .pill.ok{border-color:var(--ok);color:var(--ok)}
 .dev-banner{margin:.8rem 1rem 0;padding:.7rem .9rem;border:1px solid var(--warn);border-radius:var(--radius);
   background:rgba(255,184,77,.1);font-size:.92rem}
-.tabs{display:flex;gap:.4rem;padding:.7rem 1rem 0;overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;padding:.7rem 1rem 0}
 .tabs button{flex:1 0 auto;background:var(--surface);color:var(--muted);border:1px solid var(--line);
   border-radius:999px;padding:.55rem .9rem;font-size:.95rem;cursor:pointer;min-height:44px}
 .tabs button[aria-selected="true"]{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:700}
@@ -42,7 +42,7 @@ input,select,textarea{background:var(--surface);color:var(--text);border:1px sol
 textarea{resize:vertical}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;align-items:end}
 .filters .f-wide{grid-column:span 2}
-@media(max-width:560px){.filters .f-wide{grid-column:span 1}}
+@media(max-width:560px){.filters .f-wide{grid-column:1/-1}}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin-top:.6rem}
 @media(min-width:900px){.card-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 .card-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
@@ -53,6 +53,8 @@ textarea{resize:vertical}
 .art-fallback strong{display:block;color:var(--text);font-size:.95rem;margin-bottom:.4rem}
 .badge{position:absolute;top:.45rem;left:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.02em;
   padding:.18rem .5rem;border-radius:999px;color:#140f02}
+/* auf Kartenbildern unter die Titelzeile, sonst verdeckt das Schild den Namen */
+.badge:has(~ img){top:20%;left:12%}
 .badge.Forbidden{background:var(--danger);color:#2a0505}
 .badge.Limited{background:var(--warn)}
 .badge.Semi-Limited{background:#ffe08a}
