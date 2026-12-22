@@ -1,0 +1,14 @@
+{
+ "format": "DEV-Beispieldaten (nicht die Edison-Banlist)",
+ "date": "sample",
+ "forbidden": [
+  90000027
+ ],
+ "limited": [
+  90000022,
+  90000029
+ ],
+ "semiLimited": [
+  90000031
+ ]
+}

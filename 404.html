@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seite nicht gefunden — Edison</title>
+<script>
+// Bis v14 lag der Simulator unter simulator/public/
+var alt = location.pathname.match(/^(.*?)\/simulator\/public(\/|$)/);
+if (alt && !/\/src$/.test(alt[1])) location.replace(alt[1] + '/src/simulator/index.html');
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#10131f;color:#e8eaf0;text-align:center;padding:3rem 1rem}</style>
+</head><body><h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es nicht (mehr).</p></body></html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de"><meta charset="utf-8"><title>Kartenbilder auf Deutsch</title>
+<style>body{margin:0;background:#555;color:#fff;font:14px sans-serif}canvas,img{vertical-align:top}</style>
+<div id="out">Rechne …</div>
+<script type="module">
+const TYPE = { Warrior: 'Krieger', Dragon: 'Drache', 'Winged Beast': 'Geflügeltes Ungeheuer', Machine: 'Maschine', Spellcaster: 'Hexer', Aqua: 'Aqua', 'Beast-Warrior': 'Ungeheuer-Krieger', Zombie: 'Zombie', Beast: 'Ungeheuer', Plant: 'Pflanze', Fiend: 'Unterweltler', Psychic: 'Psi', Fairy: 'Fee', 'Sea Serpent': 'Seeschlange', Insect: 'Insekt', Thunder: 'Donner', Reptile: 'Reptil', Pyro: 'Pyro', Rock: 'Fels', Fish: 'Fisch', Dinosaur: 'Dinosaurier' };
+const KIND = { 'Effect Monster': ['Effekt'], 'Synchro Monster': ['Synchro', 'Effekt'], 'Tuner Monster': ['Empfänger', 'Effekt'], 'Fusion Monster': ['Fusion', 'Effekt'], 'Flip Effect Monster': ['Flipp', 'Effekt'], 'Gemini Monster': ['Zwilling', 'Effekt'], 'Union Effect Monster': ['Union', 'Effekt'] };
+const SERIF = '"Palatino Linotype",Palatino,Georgia,serif';
+const json = (u) => fetch(u).then((r) => r.json());
+const [cards, de, edison] = await Promise.all(['cards.json', 'de.json', 'edison.json'].map(json));
+const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
+
+// Entfernt nur die Schrift: Pixel, die deutlich dunkler (bzw. heller) als ihre Zeile sind, samt Rand
+// bekommen die mittlere Farbe der schriftfreien Nachbarn. Die Struktur der Karte bleibt erhalten.
+function wipe(g, x, y, w, h, dark, reach = 40) {
+  const d = g.getImageData(x, y, w, h), p = d.data, lum = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) lum[i] = p[i * 4] * 0.3 + p[i * 4 + 1] * 0.59 + p[i * 4 + 2] * 0.11;
+  const ink = new Uint8Array(w * h);
+  for (let r = 0; r < h; r++) {
+    const base = [...lum.subarray(r * w, r * w + w)].sort((a, b) => a - b)[Math.floor(w * (dark ? 0.6 : 0.4))];
+    for (let c = 0; c < w; c++) if (dark ? lum[r * w + c] < base - 26 : lum[r * w + c] > base + 40)
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const rr = r + a, cc = c + b; if (rr >= 0 && rr < h && cc >= 0 && cc < w) ink[rr * w + cc] = 1; }
+  }
+  const src = p.slice();
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    if (!ink[r * w + c]) continue;
+    let n = 0, m = [0, 0, 0];
+    for (let a = -3; a <= 3; a++) for (let b = -reach; b <= reach; b++) {
+      const rr = r + a, cc = c + b; if (rr < 0 || rr >= h || cc < 0 || cc >= w || ink[rr * w + cc]) continue;
+      const k = 1 / (1 + a * a * 4 + Math.abs(b)); n += k; for (let q = 0; q < 3; q++) m[q] += k * src[(rr * w + cc) * 4 + q];
+    }
+    if (n) for (let q = 0; q < 3; q++) p[(r * w + c) * 4 + q] = m[q] / n;
+  }
+  g.putImageData(d, x, y);
+}
+// Das Textfeld ist zu dicht beschrieben: weicher Verlauf aus seinen hellen Hintergrundpixeln
+function clearBox(g, x, y, w, h) {
+  const d = g.getImageData(x, y, w, h), p = d.data, rows = [];
+  for (let r = 0; r < h; r++) {
+    const px = Array.from({ length: w }, (_, c) => [...p.subarray((r * w + c) * 4, (r * w + c) * 4 + 3)]);
+    rows.push(px.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]))[Math.floor(w * 0.85)]);
+  }
+  for (let r = 0; r < h; r++) {
+    const near = rows.slice(Math.max(0, r - 18), r + 19).sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2])).slice(-12);
+    const m = [0, 1, 2].map((k) => near.reduce((t, q) => t + q[k], 0) / near.length);
+    for (let c = 0; c < w; c++) for (let k = 0; k < 3; k++) p[(r * w + c) * 4 + k] = m[k];
+  }
+  g.putImageData(d, x, y);
+}
+function wrap(g, text, width) {
+  const lines = [];
+  for (const part of text.split(/\r?\n/)) {
+    let line = '';
+    for (const word of part.split(' ')) {
+      const t = line ? line + ' ' + word : word;
+      if (line && g.measureText(t).width > width) { lines.push(line); line = word; } else line = t;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+async function render(id, src) {
+  const img = await createImageBitmap(await (await fetch(src)).blob());
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const c = byId[id], [name, text] = de[id], monster = !/Spell|Trap/.test(c.type);
+  const s = img.width / 360, sc = (v) => Math.round(v * s);
+  // Name
+  const dark = monster;
+  wipe(g, sc(25), sc(25), sc(275), sc(32), dark, 120);
+  g.fillStyle = dark ? '#0b0806' : '#fff'; g.textBaseline = 'alphabetic';
+  g.font = `600 ${25 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps';
+  const w = g.measureText(name).width, max = 268 * s;
+  g.save(); g.translate(sc(28), sc(50)); g.scale(Math.min(1, max / w), 1); g.fillText(name, 0, 0); g.restore();
+  // Kartenart: das Symbol neben der englischen Zeile entfällt, die Art steht als Wort dabei
+  if (!monster) {
+    wipe(g, sc(150), sc(66), sc(175), sc(21), true, 90);
+    const kind = { Continuous: 'Permanente ', 'Quick-Play': 'Schnell', Field: 'Spielfeld', Equip: 'Ausrüstungs', Counter: 'Konter' }[c.race] ?? '';
+    const base = /Spell/.test(c.type) ? 'Zauberkarte' : 'Fallenkarte';
+    const label = `[${kind && !kind.endsWith(' ') ? kind + base.toLowerCase() : kind + base}]`;
+    g.fillStyle = '#0b0806'; g.font = `700 ${16 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps'; g.textAlign = 'right';
+    g.fillText(label, sc(322), sc(81)); g.textAlign = 'left';
+  }
+  // Textfeld
+  const bx = sc(25), by = sc(391), bw = sc(309), bh = sc(monster ? 83 : 97);
+  const left = bx + sc(2), width = bw - sc(4); let top = by + sc(1);
+  clearBox(g, bx, by, bw, bh);
+  g.fillStyle = '#0b0806'; g.fontVariantCaps = 'normal';
+  if (monster) {
+    g.font = `700 ${11.5 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps';
+    g.fillText(`[${[TYPE[c.race], ...KIND[c.type]].join('/')}]`, left, top + sc(10)); g.fontVariantCaps = 'normal'; top += sc(13);
+  }
+  const body = edison[id]?.de ?? text;
+  let size = 10.5, lines;
+  for (; size > 4; size -= 0.25) { g.font = `${size * s}px ${SERIF}`; lines = wrap(g, body, width); if (lines.length * size * 1.12 * s <= by + bh - top) break; }
+  lines.forEach((l, i) => g.fillText(l, left, top + (i + 0.85) * size * 1.12 * s));
+  return { cv, size };
+}
+const load = async (i) => { window.EDISON_IMAGES = {}; await new Promise((ok) => { const e = document.createElement('script'); e.src = `images-${i}.js`; e.onload = ok; document.head.append(e); }); return window.EDISON_IMAGES; };
+const parts = []; for (const i of [1, 2, 3]) parts.push(await load(i));
+const out = document.getElementById('out'), probe = location.hash.match(/probe=([\d,]+)/)?.[1].split(',');
+if (probe) {
+  out.textContent = ''; const all = Object.assign({}, ...parts);
+  for (const id of probe) { const { cv } = await render(id, all[id]); out.append(cv); out.dataset.size = cv.width + 'x' + cv.height; }
+} else {
+  const small = [];
+  for (const [i, part] of parts.entries()) {
+    const done = {};
+    for (const [id, src] of Object.entries(part)) { const { cv, size } = await render(id, src); if (size < 6.5) small.push([id, size]); done[id] = cv.toDataURL('image/webp', 0.75); }
+    await fetch(`/save/${i + 1}`, { method: 'POST', body: JSON.stringify(done) });
+  }
+  out.textContent = 'fertig ' + JSON.stringify(small);
+}
+</script>
+</html>

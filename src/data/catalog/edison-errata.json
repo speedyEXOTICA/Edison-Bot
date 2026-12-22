@@ -1,0 +1,666 @@
+{
+ "25862681": {
+  "name": "Ancient Fairy Dragon",
+  "note": "Der hinzugefügte Spielfeldzauber darf denselben Namen haben wie der zerstörte.",
+  "de": "1 Empfänger + 1+ Nicht-Empfänger-Monster\nEinmal pro Spielzug: Du kannst 1 Monster der Stufe 4 oder niedriger als Spezialbeschwörung von deiner Hand beschwören. Du kannst in dem Spielzug, in dem du diesen Effekt aktivierst, keine Battle Phase durchführen. Einmal pro Spielzug: Du kannst so viele Spielfeldzauber auf dem Spielfeld wie möglich zerstören und falls du dies tust, erhältst du 1000 LP, dann kannst du deiner Hand 1 Spielfeldzauber von deinem Deck hinzufügen.",
+  "en": "1 Tuner + 1+ non-Tuner monsters\nOnce per turn: You can Special Summon 1 Level 4 or lower monster from your hand. You cannot conduct your Battle Phase the turn you activate this effect. Once per turn: You can destroy as many cards in the Field Zones as possible (min. 1), and if you do, gain 1000 LP, then you can add 1 Field Spell from your Deck to your hand.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "6150044": {
+  "name": "Arcana Knight Joker",
+  "note": "Kann auch im Damage Step aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)"
+  ]
+ },
+ "67159705": {
+  "name": "Armored Cybern",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition. Der ATK-Verlust endet, sobald die Karte ausgeklinkt wird oder das Spielfeld verlässt.",
+  "de": "Einmal pro Spielzug kannst du: 1 „Cyber Drache“, den du kontrollierst, oder 1 Fusionsmonster, das du kontrollierst und das „Cyber Drache“ als Fusionsmaterial aufführt, wählen; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Einmal pro Spielzug, solange diese Karte ein Monster durch diesen Effekt ausrüstet: Du kannst 1 offenes Monster auf dem Spielfeld wählen; das ausgerüstete Monster verliert genau 1000 ATK (nur solange es mit dieser Karte ausgerüstet ist) und falls es dies tut, zerstöre das gewählte Ziel. Falls das ausgerüstete Monster durch Kampf oder einen Karteneffekt zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "Once per turn, you can either: Target 1 \"Cyber Dragon\" you control, or 1 Fusion Monster you control that lists \"Cyber Dragon\" as Fusion Material; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. Once per turn, while equipped to a monster by this effect: You can target 1 face-up monster on the field; the equipped monster loses exactly 1000 ATK (only while equipped with this card), and if it does, destroy that target. If the equipped monster would be destroyed by battle or card effect, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "29071332": {
+  "name": "Armory Arm",
+  "note": "Der Schaden richtet sich nach der ATK auf dem Spielfeld und fällt auch an, wenn das Monster den Friedhof verlässt.",
+  "de": "1 Empfänger + 1+ Nicht-Empfänger-Monster\nEinmal pro Spielzug kannst du: 1 Monster auf dem Spielfeld wählen; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die Angriffsposition beschwören. Solange das gewählte Ziel durch diesen Effekt ausgerüstet ist, erhält es 1000 ATK. Falls das gewählte Ziel ein Monster durch Kampf zerstört und auf den Friedhof legt: Füge deinem Gegner Schaden in Höhe der ATK zu, die das zerstörte Monster auf dem Spielfeld hatte.",
+  "en": "1 Tuner + 1 or more non-Tuner monsters\nOnce per turn, you can either: Target 1 monster on the field; equip this card to that target, OR: Unequip this card and Special Summon it in Attack Position. While equipped by this effect, that target gains 1000 ATK. If that target destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK the destroyed monster had on the field.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "71645242": {
+  "name": "Black Garden",
+  "note": "Wird auch durch verdeckte Spezialbeschwörungen ausgelöst; die Spielmarke kommt auch, wenn die ATK nicht halbiert werden kann. Beschworen wird sie vom Spieler, der „Schwarzer Garten“ kontrolliert.",
+  "de": "Falls ein oder mehr Monster als Normal- oder Spezialbeschwörung beschworen werden, außer durch den Effekt von „Schwarzer Garten“: Halbiere ihre ATK, dann beschwört der Beherrscher des Monsters 1 „Rose-Spielmarke“ (Pflanze/FINSTERNIS/Stufe 2/ATK 800/DEF 800) als Spezialbeschwörung auf die Spielfeldseite seines Gegners in die Angriffsposition. (Dieser ATK-Verlust hält sogar an, falls diese Karte das Spielfeld verlässt.) Du kannst 1 Monster mit ATK in Höhe der Summe der ATK aller Pflanze-Monster auf dem Spielfeld in deinem Friedhof wählen; zerstöre diese Karte und so viele Pflanze-Monster auf dem Spielfeld wie möglich, dann, falls du sie alle zerstört hast, beschwöre das gewählte Monster als Spezialbeschwörung.",
+  "en": "If a monster(s) is Normal or Special Summoned, except by the effect of \"Black Garden\": Halve its ATK, then, the controller of that monster Special Summons 1 \"Rose Token\" (Plant/DARK/Level 2/ATK 800/DEF 800) to their opponent's field in Attack Position. (This ATK loss remains even if this card leaves the field.) You can target 1 monster in your GY with ATK equal to the total ATK of all Plant monsters on the field; destroy this card and as many Plant monsters on the field as possible, then, if you destroyed all of them, Special Summon that targeted monster.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "87910978": {
+  "name": "Brain Control",
+  "note": "Kann jedes offene Monster übernehmen, auch Synchro-, Fusions- und Ritualmonster.",
+  "de": "Zahle 800 LP und wähle dann 1 offenes Monster, das dein Gegner kontrolliert; übernimm bis zur End Phase die Kontrolle über das gewählte Ziel.",
+  "en": "Pay 800 LP, then target 1 face-up monster your opponent controls; take control of that target until the End Phase.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "50321796": {
+  "name": "Brionac, Dragon of the Ice Barrier",
+  "note": "Kein Limit pro Spielzug; kann auch eigene Karten auf die Hand zurückgeben.",
+  "de": "1 Empfänger + 1+ Nicht-Empfänger-Monster\nDu kannst eine beliebige Anzahl Karten auf den Friedhof abwerfen und dann dieselbe Anzahl Karten auf dem Spielfeld wählen; gib die Karten auf die Hand zurück.",
+  "en": "1 Tuner + 1+ non-Tuner monsters\nYou can discard any number of cards to the GY, then target the same number of cards on the field; return those cards to the hand.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "95727991": {
+  "name": "Catapult Turtle",
+  "note": "Kein Limit pro Spielzug.",
+  "de": "Du kannst 1 Monster als Tribut anbieten; füge deinem Gegner Schaden in Höhe der Hälfte der ATK des als Tribut angebotenen Monsters auf dem Spielfeld zu.",
+  "en": "You can Tribute 1 monster; inflict damage to your opponent equal to half the Tributed monster's ATK on the field.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "82301904": {
+  "name": "Chaos Emperor Dragon - Envoy of the End",
+  "note": "Zählt alle auf den Friedhof gelegten Karten beider Spieler; kein Limit pro Spielzug und keine Sperre für andere Karten.",
+  "de": "Kann nicht als Normalbeschwörung beschworen/gesetzt werden. Muss zuerst als Spezialbeschwörung (von deiner Hand) beschworen werden, indem du 1 LICHT und 1 FINSTERNIS Monster von deinem Friedhof verbannst. Du kannst 1000 LP zahlen; lege alle Karten in den Händen beider Spieler und auf dem Spielfeld auf den Friedhof, dann füge deinem Gegner für jede auf diese Art auf den Friedhof gelegte Karte 300 Schaden zu.",
+  "en": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by banishing 1 LIGHT and 1 DARK monster from your Graveyard. You can pay 1000 LP; send all cards in both players' hands and on the field to the Graveyard, then inflict 300 damage to your opponent for each card sent this way.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "57728570": {
+  "name": "Crush Card Virus",
+  "note": "Wirkt 3 gegnerische Spielzüge lang auch auf gezogene Karten; der Gegner wird nicht vor Schaden geschützt und zerstört nichts aus dem Deck.",
+  "de": "Biete 1 FINSTERNIS Monster mit 1000 oder weniger ATK als Tribut an; sieh dir alle Monster, die dein Gegner kontrolliert, seine Hand und alle Karten an, die er bis zum Ende seines 3. Spielzugs nach der Aktivierung dieser Karte zieht, und zerstöre alle Monster darunter mit 1500 oder mehr ATK.",
+  "en": "Tribute 1 DARK monster with 1000 or less ATK; look at all monsters your opponent controls, their hand, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all monsters among them with 1500 or more ATK.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "10248389": {
+  "name": "Cyber Blader",
+  "note": "Bei 3 gegnerischen Monstern werden auch dauerhafte Effekte auf dem Spielfeld annulliert, aber keine Effekte, die z. B. im Friedhof aktiviert werden (Sangan).",
+  "de": "„Etoile Cyber“ + „Klingenläuferin“\nEine Fusionsbeschwörung dieser Karte kann nur mit dem oben erwähnten Fusionsmaterial durchgeführt werden. Diese Karte erhält die folgenden Effekte, basierend auf der Anzahl der Monster, die dein Gegner kontrolliert.\n●1: Kann nicht durch Kampf zerstört werden.\n●2: Die ATK dieser Karte werden verdoppelt.\n●3: Alle Karteneffekte deines Gegners auf dem Spielfeld werden annulliert.",
+  "en": "\"Etoile Cyber\" + \"Blade Skater\"\nA Fusion Summon of this card can only be conducted with the above Fusion Material Monsters. While your opponent controls only 1 monster, this card cannot be destroyed by battle. While your opponent controls only 2 monsters, double this card's ATK. While your opponent controls only 3 monsters, negate the effects of your opponent's Spell, Trap, and Effect Monster Cards.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "91663373": {
+  "name": "Cyber Esper",
+  "note": "Kann auch im Damage Step aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)"
+  ]
+ },
+ "3370104": {
+  "name": "Cyber Phoenix",
+  "note": "Das Ziehen gilt nur, wenn die Karte schon bei der Angriffserklärung offen lag.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "48092532": {
+  "name": "D.D. Survivor",
+  "note": "Durch Kampf nur, wenn die Karte schon bei der Angriffserklärung offen lag. Wird der Effekt annulliert, aktiviert er sich in dieser End Phase nicht erneut.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "40737112": {
+  "name": "Dark Magician of Chaos",
+  "note": "Der Zauber kommt sofort bei der Beschwörung zurück, nicht erst in der End Phase; kein Limit pro Spielzug.",
+  "de": "Wenn diese Karte als Normal- oder Spezialbeschwörung beschworen wird: Du kannst 1 Zauber in deinem Friedhof wählen; füge ihn deiner Hand hinzu. Ein Monster, das diese Karte durch Kampf zerstört, wird verbannt, anstatt auf den Friedhof gelegt zu werden. Falls diese offene Karte das Spielfeld verlassen würde, verbanne sie stattdessen.",
+  "en": "When this card is Normal or Special Summoned: You can target 1 Spell in your Graveyard; add it to your hand. Banish any monster this card destroys by battle, instead of sending it to the Graveyard. If this face-up card would leave the field, banish it instead.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "32646477": {
+  "name": "Dark Strike Fighter",
+  "note": "Kein Limit pro Spielzug und nicht auf Main Phase 1 beschränkt.",
+  "de": "1 Empfänger- + 1 oder mehr Nicht-Empfänger-Monster\nDu kannst 1 Monster als Tribut anbieten; füge deinem Gegner Schaden in Höhe der Stufe des als Tribut angebotenen Monsters auf dem Spielfeld x 200 zu.",
+  "en": "1 Tuner + 1 or more non-Tuner monsters\nYou can Tribute 1 monster; inflict damage to your opponent equal to the Tributed monster's Level on the field x 200.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "80168720": {
+  "name": "Darkness Approaches",
+  "note": "Ein Monster in Angriffsposition wird verdeckt in Angriffsposition gelegt; es kann nicht angreifen, aber geflippt werden.",
+  "de": "Wirf 2 Karten aus der Hand ab. Wähle 1 offenes Monster und verdecke es, aber ändere nicht die Kampfposition.",
+  "en": "Discard 2 cards from your hand. Select 1 face-up monster and turn it face-down without changing its battle position.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "76263644": {
+  "name": "Destiny End Dragoon",
+  "note": "Die Rückkehr aus dem Friedhof ist nicht auf einmal pro Spielzug begrenzt.",
+  "de": "„Schicksals-HELD - Plasma“ + „Schicksals-HELD - Dogma“\nEine Fusionsbeschwörung dieser Karte kann nur mit dem oben erwähnten Fusionsmaterial durchgeführt werden. Einmal pro Spielzug: Du kannst 1 Monster wählen, das dein Gegner kontrolliert; zerstöre das gewählte Ziel und falls es offen lag, füge deinem Gegner Schaden in Höhe der ATK zu, die es auf dem Spielfeld hatte. Du kannst in dem Spielzug, in dem du diesen Effekt aktivierst, keine Battle Phase durchführen. Während deiner Standby Phase, falls sich diese Karte in deinem Friedhof befindet: Du kannst 1 „Schicksals-HELD“-Karte von deinem Friedhof verbannen; beschwöre diese Karte als Spezialbeschwörung.",
+  "en": "\"Destiny HERO - Plasma\" + \"Destiny HERO - Dogma\"\nA Fusion Summon of this card can only be done with the above Fusion Materials. Once per turn: You can target 1 monster your opponent controls; destroy that target, and if it was face-up, inflict damage to your opponent equal to the ATK it had on the field. You cannot conduct your Battle Phase the turn you activate this effect. During your Standby Phase, if this card is in your GY: You can banish 1 \"Destiny HERO\" card from your GY; Special Summon this card.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "56570271": {
+  "name": "Destiny HERO - Disk Commander",
+  "note": "Pflichteffekt ohne Limit pro Duell; auch im selben Spielzug aus dem Friedhof beschwörbar.",
+  "de": "Falls diese Karte als Spezialbeschwörung vom Friedhof beschworen wird: Ziehe 2 Karten.",
+  "en": "If this card is Special Summoned from the Graveyard: Draw 2 cards.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "89312388": {
+  "name": "Elemental HERO Prisma",
+  "note": "Vorzeigen und Ablegen geschehen bei der Auflösung, nicht als Kosten. Liegt Prisma dann nicht offen, wird nichts abgelegt.",
+  "de": "Einmal pro Spielzug: Du kannst diesen Effekt aktivieren; zeige 1 Fusionsmonster von deinem Extra Deck vor und lege 1 des Fusionsmaterials, dessen Name ausdrücklich auf der Karte aufgeführt ist, von deinem Deck auf den Friedhof; der Name dieser Karte wird bis zur End Phase der gleiche wie der Name des auf den Friedhof gelegten Monsters.",
+  "en": "Once per turn: You can activate this effect; reveal 1 Fusion Monster from your Extra Deck, and send 1 of the Fusion Materials whose name is specifically listed on that card from your Deck to the Graveyard; this card's name becomes the sent monster's until the End Phase.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "50304345": {
+  "name": "Evil HERO Infernal Prodigy",
+  "note": "Zieht auch, wenn die Karte in der End Phase verbannt ist, aber nicht, wenn sie danach in den Friedhof zurückkam.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "17484499": {
+  "name": "Exchange of the Spirit",
+  "note": "Nur dein eigener Friedhof braucht 15 Karten; mehrfach pro Duell aktivierbar.",
+  "de": "Falls du 15 oder mehr Karten in deinem Friedhof hast: Zahle 1000 LP; beide Spieler vertauschen die Karten in ihrem Friedhof mit denen in ihrem Deck, dann mischen beide Spieler ihr Deck.",
+  "en": "If you have 15 or more cards in your Graveyard: Pay 1000 LP; both players swap the cards in their Graveyard with the cards in their Deck, then both players shuffle their Deck.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "34471458": {
+  "name": "Fortune Lady Light",
+  "note": "Löst auch aus, wenn die Karte verdeckt vom Spielfeld entfernt wurde.",
+  "de": "Die ATK und DEF dieser Karte entsprechen ihrer Stufe x 200. Während jeder deiner Standby Phasen, erhöhe die Stufe dieser Karte um 1 (maximal 12). Wenn diese Karte durch einen Karteneffekt vom Spielfeld entfernt wird, kannst du 1 „Schicksalsdame“-Monster als Spezialbeschwörung von deinem Deck beschwören.",
+  "en": "This card's ATK/DEF become its Level x 200. Once per turn, during your Standby Phase: Increase this card's Level by 1 (max. 12). When this card leaves the field by card effect: You can Special Summon 1 \"Fortune Lady\" monster from your Deck.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "16556849": {
+  "name": "Freed the Brave Wanderer",
+  "note": "Das Ziel wird auch zerstört, wenn Freed vorher verdeckt wurde oder das Spielfeld verlassen hat; seine ATK zählt dann als 1700.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "77565204": {
+  "name": "Future Fusion",
+  "note": "Das Fusionsmaterial geht sofort bei der Aktivierung auf den Friedhof.",
+  "de": "Wenn diese Karte aktiviert wird: Zeige 1 Fusionsmonster in deinem Extra Deck und lege das auf ihm aufgeführte Fusionsmaterial von deinem Main Deck auf den Friedhof. Während deiner 2. Standby Phase nach der Aktivierung dieser Karte: Beschwöre 1 Fusionsmonster mit demselben Namen wie das gezeigte Monster als Fusionsbeschwörung von deinem Extra Deck und wähle es als Ziel für diese Karte. Wenn diese Karte das Spielfeld verlässt, zerstöre das gewählte Ziel. Wenn das gewählte Ziel zerstört wird, zerstöre diese Karte.",
+  "en": "When this card is activated: Show 1 Fusion Monster in your Extra Deck and send the Fusion Materials listed on it from your Main Deck to the GY. During your 2nd Standby Phase after this card's activation: Fusion Summon 1 Fusion Monster from your Extra Deck with the same name as the monster you showed, and target it with this card. When this card leaves the field, destroy that target. When that target is destroyed, destroy this card.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "7391448": {
+  "name": "Goyo Guardian",
+  "note": "Jeder Empfänger ist erlaubt, nicht nur ERDE.",
+  "de": "1 Empfänger + 1+ Nicht-Empfänger-Monster\nWenn diese Karte ein Monster eines Gegners durch Kampf zerstört und auf den Friedhof legt: Du kannst das Monster als Spezialbeschwörung auf deine Spielfeldseite in die Verteidigungsposition beschwören.",
+  "en": "1 Tuner + 1 or more non-Tuner monsters\nWhen this card destroys an opponent's monster by battle and sends it to the Graveyard: You can Special Summon that monster to your field in Defense Position.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "23265594": {
+  "name": "Heavy Mech Support Platform",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition.",
+  "de": "Einmal pro Spielzug kannst du: 1 Maschine-Monster wählen, das du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Ein Monster, das mit dieser Karte ausgerüstet ist, erhält 500 ATK/DEF, zusätzlich, falls das ausgerüstete Monster durch Kampf oder einen Karteneffekt zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "Once per turn, you can either: Target 1 Machine monster you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. A monster equipped with this card gains 500 ATK/DEF, also if the equipped monster would be destroyed by battle or card effect, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "61740673": {
+  "name": "Imperial Order",
+  "note": "Die 700 LP fallen nur in deiner eigenen Standby Phase an; du darfst auch ablehnen und die Karte zerstören.",
+  "de": "Annulliere alle Zaubereffekte auf dem Spielfeld. Einmal pro Spielzug, während deiner Standby Phase: Zahle 700 LP oder zerstöre diese Karte.",
+  "en": "Negate all Spell effects on the field. Once per turn, during your Standby Phase, pay 700 LP or destroy this card.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "16227556": {
+  "name": "Inspection",
+  "note": "Kann in derselben Standby Phase mehrfach aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "44364207": {
+  "name": "Jade Knight",
+  "note": "Die Suche gilt nur, wenn die Karte schon bei der Angriffserklärung offen lag.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "42940404": {
+  "name": "Machina Gearframe",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition.",
+  "de": "Wenn diese Karte als Normalbeschwörung beschworen wird: Du kannst deiner Hand 1 „Maschinenwesen“-Monster von deinem Deck hinzufügen, außer „Maschinenwesen Antriebsrahmen“. Einmal pro Spielzug kannst du: 1 Maschine-Monster wählen, das du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Falls das ausgerüstete Monster durch Kampf oder einen Karteneffekt zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "When this card is Normal Summoned: You can add 1 \"Machina\" monster from your Deck to your hand, except \"Machina Gearframe\". Once per turn, you can either: Target 1 Machine monster you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. If the equipped monster would be destroyed by battle or card effect, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "78349103": {
+  "name": "Machina Peacekeeper",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition.",
+  "de": "Wenn diese Karte auf dem Spielfeld zerstört und auf den Friedhof gelegt wird: Du kannst deiner Hand 1 Union-Monster von deinem Deck hinzufügen. Einmal pro Spielzug kannst du: 1 Maschine-Monster wählen, das du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Falls das ausgerüstete Monster durch Kampf oder einen Karteneffekt zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "When this card on the field is destroyed and sent to the GY: You can add 1 Union monster from your Deck to your hand. Once per turn, you can either: Target 1 Machine monster you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. If the equipped monster would be destroyed by battle or card effect, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "21593977": {
+  "name": "Makyura the Destructor",
+  "note": "Gilt für beliebig viele Fallen und unabhängig davon, von wo die Karte auf den Friedhof kommt; kein Limit pro Spielzug.",
+  "de": "Du kannst während des Spielzugs, in dem diese Karte auf den Friedhof gelegt wurde, Fallenkarten von deiner Hand aktivieren.",
+  "en": "During the turn this card was sent to the Graveyard, you can activate Trap Cards from your hand.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "45247637": {
+  "name": "Mark of the Rose",
+  "note": "Kontrollwechsel in End und Standby Phase sind aktivierte Effekte, auf die reagiert werden kann.",
+  "de": "Aktiviere diese Karte, indem du 1 Pflanze-Monster von deinem Friedhof verbannst, und wähle dann 1 offenes Monster, das dein Gegner kontrolliert; rüste es mit dieser Karte aus. Übernimm die Kontrolle über das ausgerüstete Monster. Während deiner End Phase: Dein Gegner übernimmt die Kontrolle über das ausgerüstete Monster. Während deiner Standby Phase: Übernimm die Kontrolle über das ausgerüstete Monster.",
+  "en": "Activate this card by banishing 1 Plant monster from your GY, then target 1 face-up monster your opponent controls; equip this card to it. Take control of the equipped monster. During your End Phase: Your opponent takes control of the equipped monster. During your Standby Phase: Take control of the equipped monster.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "71466592": {
+  "name": "Maryokutai",
+  "note": "Kann auch im Damage Step aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "allgemeine Damage-Step-Regel (Time Wizard Rulings)"
+  ]
+ },
+ "80921533": {
+  "name": "Mausoleum of the Emperor",
+  "note": "Die Beschwörung erfolgt bei der Auflösung des Effekts und kann nicht durch „Feierliches Urteil“ annulliert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "96782886": {
+  "name": "Mind Master",
+  "note": "Kein Limit pro Spielzug; kann sich nicht selbst als Tribut anbieten.",
+  "de": "Du kannst 800 Life Points zahlen und 1 Monster vom Typ Psi außer „Meister der Gedanken“ als Tribut anbieten, um 1 Monster der Stufe 4 oder niedriger vom Typ Psi als Spezialbeschwörung von deinem Deck in die offene Angriffsposition zu beschwören.",
+  "en": "You can pay 800 Life Points and Tribute 1 Psychic-Type monster, except \"Mind Master\", to Special Summon 1 Level 4 or lower Psychic-Type monster from your Deck in face-up Attack Position.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "28601770": {
+  "name": "Mist Archfiend",
+  "note": "Wird auch zerstört (mit 1000 Schaden), wenn die Karte als Reaktion auf den Effekt verdeckt wurde.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)"
+  ]
+ },
+ "69279219": {
+  "name": "My Body as a Shield",
+  "note": "Kann nicht im Damage Step aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "47355498": {
+  "name": "Necrovalley",
+  "note": "Annulliert nur Effekte, die Karten im Friedhof als Ziel wählen. Effekte ohne Ziel (z. B. Baumfrosch) funktionieren. Ausnahmen, die trotzdem annulliert werden: Gewebekrug, Austausch des Geistes, Großes Brennen.",
+  "de": "Alle „Grabwächter“-Monster erhalten 500 ATK und DEF. Karten im Friedhof können nicht verbannt werden. Annulliere alle Karteneffekte, die eine oder mehrere Karten im Friedhof als Ziel wählen.",
+  "en": "All \"Gravekeeper's\" monsters gain 500 ATK and DEF. Cards in the Graveyard cannot be banished. Negate any card effect that targets a card(s) in the Graveyard.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "16226786": {
+  "name": "Night Assailant",
+  "note": "Ausgeschlossen ist nur diese Karte selbst; ein zweiter „Nächtlicher Angreifer“ darf gewählt werden.",
+  "de": "FLIPP: Wähle 1 Monster, das dein Gegner kontrolliert; zerstöre jenes gewählte Ziel.\nFalls diese Karte von der Hand auf den Friedhof gelegt wird: Wähle 1 Flippmonster in deinem Friedhof, außer dieser Karte; füge jenes gewählte Ziel deiner Hand hinzu.",
+  "en": "FLIP: Target 1 monster your opponent controls; destroy that target.\nWhen this card is sent from the hand to the Graveyard: Target 1 Flip Effect Monster in your Graveyard, except this card; return that target to the hand.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "23558733": {
+  "name": "Phoenixian Cluster Amaryllis",
+  "note": "Nicht auf einmal pro Spielzug begrenzt: nach einer Annullierung in derselben Phase erneut aktivierbar.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "56840658": {
+  "name": "Poison Draw Frog",
+  "note": "Kein Ziehen, wenn die Karte verdeckt angegriffen und durch diesen Kampf zerstört wurde.",
+  "de": "Wenn diese offene Karte auf dem Spielfeld auf den Friedhof gelegt wird (außer sie wurde angegriffen und als Ergebnis eines Kampfes zerstört, solange sie verdeckt war), kannst du 1 Karte von deinem Deck ziehen.",
+  "en": "When this face-up card is sent from the field to the GY (unless it was attacked while face-down and destroyed by battle): You can draw 1 card.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "20932152": {
+  "name": "Quickdraw Synchron",
+  "note": "Aktivierter Effekt: Das Ablegen gehört zur Auflösung und ist keine Kosten. Die Beschwörung kann nicht durch „Feierliches Urteil“ annulliert werden.",
+  "de": "Während deiner Main Phase: Du kannst 1 anderes Monster von deiner Hand auf den Friedhof legen und diese Karte als Spezialbeschwörung von deiner Hand beschwören. Du kannst diese Karte anstelle von 1 beliebigen „Synchron“-Empfänger für eine Synchrobeschwörung verwenden. Kann nicht als Synchromaterial verwendet werden, außer für die Synchrobeschwörung eines Monsters, das einen „Synchron“-Empfänger als Material erwähnt.",
+  "en": "During your Main Phase: You can send 1 other monster from your hand to the GY, and Special Summon this card from your hand. For a Synchro Summon, you can substitute this card for any 1 \"Synchron\" Tuner. Cannot be used as a Synchro Material, except for the Synchro Summon of a monster that lists a \"Synchron\" Tuner as material.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "96316857": {
+  "name": "Recycle",
+  "note": "Kann in derselben Standby Phase mehrfach aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "88264978": {
+  "name": "Red-Eyes Darkness Metal Dragon",
+  "note": "Beliebig oft pro Spielzug beschwörbar; der Effekt gilt einmal pro Spielzug je Karte.",
+  "de": "Du kannst diese Karte als Spezialbeschwörung (von deiner Hand) beschwören, indem du 1 offenes Drache-Monster verbannst, das du kontrollierst. Einmal pro Spielzug, während deiner Main Phase: Du kannst 1 Drache-Monster als Spezialbeschwörung von deiner Hand oder deinem Friedhof beschwören, außer „Rotäugiger finsterer Metalldrache“.",
+  "en": "You can Special Summon this card (from your hand) by banishing 1 face-up Dragon monster you control. Once per turn, during your Main Phase: You can Special Summon 1 Dragon monster from your hand or GY, except \"Red-Eyes Darkness Metal Dragon\".",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "79491903": {
+  "name": "Reptilianne Naga",
+  "note": "Der ATK-Effekt aktiviert sich auch, wenn die Karte im Damage Step das Spielfeld verlassen hat.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "14878871": {
+  "name": "Rescue Cat",
+  "note": "Die Effekte der beschworenen Monster werden nicht annulliert; kein Limit pro Spielzug.",
+  "de": "Du kannst diese Karte auf den Friedhof legen; beschwöre 2 Ungeheuer-Monster der Stufe 3 oder niedriger als Spezialbeschwörung von deinem Deck, aber sie werden während der End Phase zerstört.",
+  "en": "You can send this card to the GY; Special Summon 2 Level 3 or lower Beast monsters from your Deck, but they are destroyed during the End Phase.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "3072077": {
+  "name": "Return Zombie",
+  "note": "Kann in derselben Standby Phase mehrfach aktiviert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)"
+  ]
+ },
+ "83555666": {
+  "name": "Ring of Destruction",
+  "note": "In jedem Spielzug und auf jedes offene Monster anwendbar; beide Spieler erhalten den Schaden gleichzeitig.",
+  "de": "Wähle 1 offenes Monster auf dem Spielfeld; zerstöre es und falls du dies tust, füge beiden Spielern Schaden in Höhe seiner ATK zu.",
+  "en": "Target 1 face-up monster on the field; destroy it, and if you do, inflict damage to both players equal to its ATK.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "21502796": {
+  "name": "Ryko, Lightsworn Hunter",
+  "note": "Die Karte wird bei der Aktivierung als Ziel gewählt; erst danach werden 3 Karten auf den Friedhof gelegt.",
+  "de": "FLIPP: Führe diese Effekte nacheinander aus.\n●Du kannst 1 Karte auf dem Spielfeld wählen; zerstöre das gewählte Ziel.\n●Lege die obersten 3 Karten deines Decks auf den Friedhof.",
+  "en": "FLIP: Apply these effects in sequence.\n● You can target 1 card on the field; destroy that target.\n● Send the top 3 cards of your Deck to the GY.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "26202165": {
+  "name": "Sangan",
+  "note": "Die gesuchte Karte darf im selben Spielzug benutzt werden; kein Limit pro Spielzug.",
+  "de": "Falls diese Karte vom Spielfeld auf den Friedhof gelegt wird: Füge deiner Hand 1 Monster mit 1500 oder weniger ATK von deinem Deck hinzu.",
+  "en": "If this card is sent from the field to the GY: Add 1 monster with 1500 or less ATK from your Deck to your hand.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "8131171": {
+  "name": "Sinister Serpent",
+  "note": "Kehrt in jeder deiner Standby Phasen zurück; es wird danach keine Kopie verbannt.",
+  "de": "Während deiner Standby Phase, falls sich diese Karte in deinem Friedhof befindet: Du kannst diese Karte deiner Hand hinzufügen.",
+  "en": "During your Standby Phase, if this card is in your Graveyard: You can add this card to your hand.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Konami: Errata Cards"
+  ]
+ },
+ "68005187": {
+  "name": "Soul Exchange",
+  "note": "Der Tribut des gewählten Monsters ist freiwillig.",
+  "de": "Wähle 1 Monster, das dein Gegner kontrolliert; falls du in diesem Spielzug ein Monster als Tribut anbietest, kannst du das gewählte Ziel als Tribut anbieten, als ob du es kontrollieren würdest. Du kannst in dem Spielzug, in dem du diese Karte aktivierst, keine Battle Phase durchführen.",
+  "en": "Target 1 monster your opponent controls; this turn, if you Tribute a monster, you can Tribute that target, as if you controlled it. You cannot conduct your Battle Phase the turn you activate this card.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "41006930": {
+  "name": "Strike Ninja",
+  "note": "Das Limit gilt je Karte: Mehrere „Schlag-Ninja“ dürfen ihren Effekt im selben Spielzug nutzen.",
+  "de": "Einmal pro Spielzug (Schnelleffekt): Du kannst 2 FINSTERNIS Monster von deinem Friedhof verbannen; verbanne diese offene Karte bis zur End Phase.",
+  "en": "Once per turn (Quick Effect): You can banish 2 DARK monsters from your GY; banish this face-up card until the End Phase.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "9126351": {
+  "name": "Swap Frog",
+  "note": "Jeder „Austauschfrosch“ darf den Rückgabe-Effekt nutzen; es bleibt aber bei 1 zusätzlichen Normalbeschwörung pro Spielzug.",
+  "de": "Du kannst diese Karte als Spezialbeschwörung (von deiner Hand) beschwören, indem du 1 anderes WASSER Monster abwirfst. Wenn diese Karte beschworen wird: Du kannst 1 WASSER Aqua-Monster der Stufe 2 oder niedriger von deinem Deck oder offen von deiner Spielfeldseite auf den Friedhof legen. Einmal pro Spielzug: Du kannst 1 Monster, das du kontrollierst, auf die Hand zurückgeben; du kannst in diesem Spielzug während deiner Main Phase zusätzlich zu deiner Normalbeschwörung / deinem Normalen Setzen 1 „Frosch“-Monster als Normalbeschwörung beschwören, außer „Austauschfrosch“. (Du erhältst höchstens 1 zusätzliche Normalbeschwörung pro Spielzug.)",
+  "en": "You can Special Summon this card (from your hand) by discarding 1 other WATER monster. When this card is Summoned: You can send 1 Level 2 or lower WATER Aqua monster from your Deck or face-up field to the GY. Once per turn: You can return 1 monster you control to the hand; you can Normal Summon 1 \"Frog\" monster during your Main Phase this turn, except \"Swap Frog\", in addition to your Normal Summon/Set. (You gain at most 1 additional Normal Summon per turn.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "87148330": {
+  "name": "Tethys, Goddess of Light",
+  "note": "Kann auch im Damage Step aktiviert werden.",
+  "de": "Wenn du ein oder mehr Fee-Monster ziehst: Du kannst 1 der Monster vorzeigen; ziehe 1 Karte. Diese Karte muss offen auf dem Spielfeld liegen, um diesen Effekt zu aktivieren und aufzulösen.",
+  "en": "When you draw a Fairy monster(s): You can reveal 1 of those monsters; draw 1 card. This card must be face-up on the field to activate and to resolve this effect.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "Format Library, Edison Rulings"
+  ]
+ },
+ "564541": {
+  "name": "Totem Dragon",
+  "note": "Nicht auf einmal pro Spielzug begrenzt: nach einer Annullierung in derselben Phase erneut aktivierbar.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "12538374": {
+  "name": "Treeborn Frog",
+  "note": "Nicht auf einmal pro Spielzug begrenzt.",
+  "de": "Während deiner Standby Phase, falls sich diese Karte in deinem Friedhof befindet und du keinen „Baumfrosch“ kontrollierst: Du kannst diese Karte als Spezialbeschwörung beschwören. Du darfst keine Zauber-/Fallenkarten kontrollieren, um diesen Effekt zu aktivieren und aufzulösen.",
+  "en": "During your Standby Phase, if this card is in your Graveyard and you do not control \"Treeborn Frog\": You can Special Summon this card. You must control no Spell/Trap Cards to activate and to resolve this effect.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "80604092": {
+  "name": "Ultimate Offering",
+  "note": "Die Beschwörung erfolgt bei der Auflösung des Effekts und kann nicht durch „Feierliches Urteil“ annulliert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "mikaRulings, eigenständig formuliert"
+  ]
+ },
+ "15894048": {
+  "name": "Ultimate Tyranno",
+  "note": "Muss als erstes Monster angreifen und alle gegnerischen Monster angreifen; danach dürfen auch andere Monster angreifen.",
+  "de": "Falls diese Karte zu Beginn deiner Battle Phase offen in Angriffsposition liegt, muss sie zuerst angreifen und alle Monster, die dein Gegner kontrolliert, je einmal angreifen.",
+  "en": "If this card is in face-up Attack Position when your Battle Phase begins, it must attack before your other monsters, and must attack each monster your opponent controls once.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "94634433": {
+  "name": "Urgent Tuning",
+  "note": "Die Beschwörung erfolgt bei der Auflösung des Effekts und kann nicht durch „Feierliches Urteil“ annulliert werden.",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "96300057": {
+  "name": "W-Wing Catapult",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition. Schützt nur vor Zerstörung durch Kampf.",
+  "de": "Einmal pro Spielzug kannst du: 1 „V-Tigerflieger“ wählen, den du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Falls das ausgerüstete Monster durch Kampf zerstört würde, zerstöre stattdessen diese Karte. Das ausgerüstete Monster erhält 400 ATK/DEF. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "Once per turn, you can either: Target 1 \"V-Tiger Jet\" you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. A monster equipped with this card gains 400 ATK/DEF, also if the equipped monster would be destroyed by battle, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "78010363": {
+  "name": "Witch of the Black Forest",
+  "note": "Die gesuchte Karte darf im selben Spielzug benutzt werden; kein Limit pro Spielzug.",
+  "de": "Falls diese Karte vom Spielfeld auf den Friedhof gelegt wird: Füge deiner Hand 1 Monster mit 1500 oder weniger DEF von deinem Deck hinzu.",
+  "en": "If this card is sent from the field to the Graveyard: Add 1 monster with 1500 or less DEF from your Deck to your hand.",
+  "src": [
+   "Pre-Errata-Skript (Project Ignis)",
+   "gedruckter TCG-Text (yugioh-card-errata)"
+  ]
+ },
+ "65622692": {
+  "name": "Y-Dragon Head",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition. Schützt nur vor Zerstörung durch Kampf.",
+  "de": "Einmal pro Spielzug kannst du: 1 „X-Kopfkanone“ wählen, die du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Ein Monster, das mit dieser Karte ausgerüstet ist, erhält 400 ATK/DEF, zusätzlich, falls das ausgerüstete Monster durch Kampf zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "Once per turn, you can either: Target 1 \"X-Head Cannon\" you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. A monster equipped with this card gains 400 ATK/DEF, also if the equipped monster would be destroyed by battle, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ },
+ "64500000": {
+  "name": "Z-Metal Tank",
+  "note": "An ein Monster darf nur 1 Union-Monster angelegt sein. Ausgeklinkt kommt die Karte immer in Angriffsposition. Schützt nur vor Zerstörung durch Kampf.",
+  "de": "Einmal pro Spielzug kannst du: 1 „X-Kopfkanone“ oder 1 „Y-Drachenkopf“ wählen, die oder den du kontrollierst; rüste das gewählte Ziel mit dieser Karte aus, ODER: Diese Karte ausklinken und als Spezialbeschwörung in die offene Angriffsposition beschwören. Ein Monster, das mit dieser Karte ausgerüstet ist, erhält 600 ATK/DEF, zusätzlich, falls das ausgerüstete Monster durch Kampf zerstört würde, zerstöre stattdessen diese Karte. (Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein.)",
+  "en": "Once per turn, you can either: Target 1 \"X-Head Cannon\" or \"Y-Dragon Head\" you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. A monster equipped with this card gains 600 ATK/DEF, also if the equipped monster would be destroyed by battle, destroy this card instead. (A monster can only be equipped with 1 Union Monster at a time.)",
+  "src": [
+   "historisches Ruling oder Kartentext um 2010 (edisonformat.com)",
+   "gedruckter TCG-Text (yugioh-card-errata)",
+   "Pre-Errata-Skript (Project Ignis)"
+  ]
+ }
+}

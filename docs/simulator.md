@@ -1,0 +1,94 @@
+# Simulator
+
+Edison-Duell im Browser mit der echten EDOPro-Engine als WebAssembly (`ocgcore-wasm` 0.1.7,
+Sync-Build).
+
+| Pfad | Aufgabe |
+|---|---|
+| `src/simulator/index.html`, `app.js`, `style.css` | Spielfeld und Bedienung |
+| `src/simulator/sw.js` | Offline-Speicher des Simulators |
+| `src/simulator/engine/edison-engine.js` | Anbindung an den Core, Edison-Regeln, Deckprüfung |
+| `src/simulator/engine/bot.js` | Bot, auch sein Siden |
+| `src/simulator/engine/chain-mode.js` | Kettenmodus ON / AUTO / OFF |
+| `src/simulator/vendor/ocgcore-wasm/` | EDOPro-Core, unverändert |
+| `src/data/engine/` | Karten, Skripte, Bot-Decks, Limits |
+
+## Regeln
+
+- Master Rule 1 mit Ignition Priority; der Startspieler zieht; nur ein offener Spielfeldzauber
+- 8000 Lebenspunkte, Starthand 5, Extra Deck nur Fusion und Synchro
+- Banlist März 2010 (43 / 70 / 19)
+- 0 ATK gegen 0 ATK zerstört beide Monster; LP-Kosten dürfen nicht auf 0 bringen
+- Pflichteffekte einer Phase lösen nach einer Annullierung erneut aus
+- Auf das Abwerfen am Zugende kann niemand reagieren
+- **Damage Step von 2010:** Zauber und Fallen, die ATK/DEF ändern, gehen nur bis vor die
+  Schadensberechnung. Während der Berechnung gibt es höchstens eine Kette von Hand; Honest und
+  Kalut sind dort noch erlaubt. Auslöser durch Kampfschaden, Effekte nach der Berechnung und
+  Auslöser durch Zerstörung bilden getrennte Ketten.
+- **Endlosschleifen:** Kehrt im selben Zug exakt derselbe Spielstand wieder, ist dieselbe
+  freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
+- `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
+
+**Bo3:** Vor Spiel 2 und 3 kann gesidet werden, der Bot sidet immer von seinem Ausgangsdeck aus.
+Der Verlierer bestimmt, wer beginnt; der Bot beginnt dann selbst. Nach einem Unentschieden
+entscheidet der Zufall. Das ist eine Festlegung dieses Projekts, keine belegte Turnierregel.
+
+## Engine verwenden
+
+```js
+import * as ocg from './vendor/ocgcore-wasm/index.js';
+import { createEdisonDuel } from './engine/edison-engine.js';
+
+const duel = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed });
+// duel.pending             wartende Entscheidung: { player, kind, actions, multi? }
+// duel.respond({ actionId }) | ({ selection: [Indizes] }) | ({ cancel: true })
+// duel.botStep()           der Bot beantwortet duel.pending
+// duel.state(viewer)       Spielstand, verdeckte gegnerische Karten maskiert
+// duel.logFor(viewer)      Protokoll aus Sicht eines Spielers, verdeckte Karten ungenannt
+// duel.log (vollständig), duel.ended, duel.winner, duel.destroy()
+```
+
+`cards` ist eine Zuordnung Passcode → Kartendaten, `scripts` Dateiname → Lua-Text. Alles muss
+vorab geladen sein, weil der Sync-Core sofort eine Antwort braucht.
+
+## Tests
+
+| Datei | Prüft |
+|---|---|
+| `tests/edison-rules.test.mjs` | Kartenwirkung und Regeln von 2010, mit Gegenprobe |
+| `tests/begriffe-de.test.mjs` | Deutsche Fassung aller Effekt-Abfragen und Archetypen |
+| `tests/match.test.mjs` | Siden des Bots für alle 324 Deck-Paarungen, Deckprüfung |
+| `tests/chain-bot.test.mjs` | Kettenmodus und Bot-Entscheidungen |
+| `tests/damage-step.test.mjs` | Erlaubte Karten je Zeitfenster und Reihenfolge der Ketten im Damage Step |
+| `tests/schleifen.test.mjs` | Verbot von Endlosschleifen |
+| `tests/auswahl.test.mjs` | Ansagen, Zonen, Reihenfolge, Zählmarken, Doppeltribut; Zufallsduelle mit dem ganzen Kartenpool |
+| `tests/protokoll.test.mjs` | Protokoll und Auswahl nennen keine verdeckten Gegnerkarten |
+| `tests/headless-presets.mjs` | ganze Duelle Bot gegen Bot: `node tests/headless-presets.mjs 3000 42` |
+
+## Daten neu erzeugen
+
+`tools/build-data.py` (Karten und Skripte), `tools/build-edison.py` (Wirkung von 2010) und
+`tools/build-cards-de.py` (deutsche Texte). Die nötigen Quellen und der Aufruf stehen jeweils
+am Anfang der Datei.
+
+## Technische Hinweise
+
+- Vor den Decks müssen `constant.lua` und `utility.lua` geladen sein, sonst bleiben Karten ohne Effekt.
+- Der Core mischt die Decks zu Beginn nicht, das übernimmt `edison-engine.js`.
+- `OcgQueryFlags.TYPE` stört den Parser von `ocgcore-wasm` 0.1.7. Der Kartentyp kommt aus den Kartendaten.
+- Die Antwort auf `SELECT_PLACE` erwartet den absoluten Spieler, `field_mask` ist relativ.
+- Nach der WIN-Nachricht muss der Client selbst aufhören zu antworten.
+
+## Grenzen
+
+- Beginn des Damage Step und „vor der Schadensberechnung“ sind für Schnelleffekte ein gemeinsames
+  Fenster, mit beliebig vielen Ketten. Ein verdecktes Angriffsziel ist dann schon aufgedeckt.
+- Eine Schleife, bei der sich etwas ändert (z. B. Lebenspunkte), gilt nicht als Endlosschleife.
+- Bei Schleifen aus Pflichteffekten zerstörte man 2010 die auslösende Karte. Der Simulator kann sie
+  nicht sicher bestimmen und wertet das Duell als unentschieden.
+- Beim Nennen von Typ, Eigenschaft oder Zonen und beim Sortieren nimmt der Bot die erste
+  erlaubte Möglichkeit.
+- Der Bot plant nicht voraus und spielt nicht auf Turnierniveau.
+- Noch nicht auf einem echten iPhone oder iPad geprüft.
+
+Lizenzen: [`NOTICE.md`](../src/simulator/NOTICE.md).

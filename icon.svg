@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Originales Icon, für dieses Projekt erstellt: stilisierte Karte + Stern,
+       keine Konami-Assets. -->
+  <rect width="512" height="512" rx="96" fill="#10131f"/>
+  <rect x="118" y="72" width="276" height="368" rx="26" fill="#1f2438" stroke="#f2b33d" stroke-width="14"
+        transform="rotate(-7 256 256)"/>
+  <rect x="158" y="112" width="196" height="196" rx="18" fill="#171b2c" stroke="#3ec6b8" stroke-width="8"
+        transform="rotate(-7 256 256)"/>
+  <path d="M256 148 L282 222 L360 224 L298 272 L320 348 L256 302 L192 348 L214 272 L152 224 L230 222 Z"
+        fill="#f2b33d" transform="rotate(-7 256 256)"/>
+  <rect x="168" y="348" width="176" height="20" rx="10" fill="#9aa3c0" transform="rotate(-7 256 256)"/>
+  <rect x="196" y="384" width="120" height="20" rx="10" fill="#9aa3c0" transform="rotate(-7 256 256)"/>
+</svg>

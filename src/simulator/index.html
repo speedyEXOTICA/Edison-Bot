@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Edison — Simulator</title>
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- Gegnerleiste -->
+  <div id="oppBar" class="player-bar top">
+    <div class="avatar opp-avatar" id="oppAvatar">🤖</div>
+    <div class="pinfo">
+      <div class="pname" id="oppName">Bot</div>
+      <div class="lpbar"><div class="lpfill" id="oppLpFill"></div><span class="lpnum" id="oppLp">8000</span></div>
+    </div>
+    <div id="oppHand" class="opp-hand"></div>
+    <div class="top-controls">
+      <button class="icon-btn" id="btnSpeed" title="Animationstempo">▶▶</button>
+      <button class="icon-btn" id="btnPause" title="Pause">⏸</button>
+      <button class="icon-btn" id="btnSkip" title="Animation überspringen">⏭</button>
+      <button class="icon-btn" id="btnLog" title="Protokoll">📜</button>
+      <button class="icon-btn" id="btnMenu" title="Duellmenü">☰</button>
+    </div>
+  </div>
+
+  <!-- Kettenmodus im Stil von Master Duel -->
+  <div id="chainMode" role="group" aria-label="Kettenmodus">
+    <span class="cm-label">KETTE</span>
+    <button data-mode="on" title="Reaktionsfenster bei jeder Aktion">ON</button>
+    <button data-mode="auto" title="Nur wichtige Fenster">AUTO</button>
+    <button data-mode="off" title="Kein Reaktionsfenster">OFF</button>
+  </div>
+
+  <!-- Zug-/Phasenanzeige -->
+  <div id="phasePill"><span id="turnLabel">Zug 1</span><span id="phaseLabel">Draw Phase</span></div>
+  <div id="chainPill" hidden></div>
+
+  <!-- Spielfeld -->
+  <div id="fieldWrap">
+    <div id="field"></div>
+  </div>
+
+  <!-- Hinweisbanner -->
+  <div id="promptBar" hidden><span id="promptText"></span><span id="promptBtns"></span></div>
+
+  <!-- Auswahlleiste -->
+  <div id="selectBar" hidden>
+    <span id="selectText"></span>
+    <button id="selectConfirm" class="big-btn primary">Bestätigen</button>
+    <button id="selectCancel" class="big-btn">Abbrechen</button>
+  </div>
+
+  <!-- Spielerleiste + Hand -->
+  <div id="myBar" class="player-bar bottom">
+    <div class="avatar my-avatar">🧑</div>
+    <div class="pinfo">
+      <div class="pname" id="myName">Du</div>
+      <div class="lpbar"><div class="lpfill" id="myLpFill"></div><span class="lpnum" id="myLp">8000</span></div>
+      <div class="match-score" id="matchScore"></div>
+    </div>
+    <div id="myHand"></div>
+    <button id="phaseBtn" class="phase-btn" hidden></button>
+  </div>
+
+  <!-- Overlay-Ebenen -->
+  <div id="fxLayer"></div>
+  <div id="banner" hidden><div id="bannerText"></div></div>
+  <div id="ctxMenu" hidden></div>
+  <div id="modal" hidden><div id="modalCard"></div></div>
+  <div id="sheet" hidden><div id="sheetCard"></div></div>
+  <div id="drawer" hidden>
+    <div class="drawer-head"><b>Duellprotokoll</b><button class="icon-btn" id="drawerClose">✕</button></div>
+    <div id="logBox"></div>
+  </div>
+  <div id="setup" hidden><div id="setupCard"></div></div>
+  <div id="loading"><div class="spin"></div><div id="loadingText">EDOPro-Engine wird geladen…</div></div>
+</div>
+
+<script src="../data/images/images-1.js"></script>
+<script src="../data/images/images-2.js"></script>
+<script src="../data/images/images-3.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

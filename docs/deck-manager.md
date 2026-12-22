@@ -1,0 +1,47 @@
+# Deck Manager
+
+Statische App ohne Build und ohne Abhängigkeiten.
+
+| Datei | Aufgabe |
+|---|---|
+| `index.html` | Seite, muss im Hauptordner liegen |
+| `src/app/app.js` | Oberfläche |
+| `src/app/logic.js` | reine Logik ohne Browser, deshalb direkt testbar |
+| `src/app/styles.css` | Gestaltung |
+| `sw.js` | Offline-Speicher, muss im Hauptordner liegen |
+
+## Daten
+
+Die App lädt `src/data/catalog/`. Fehlt dort `cards.json`, nutzt sie 40 erfundene Karten aus
+`src/data/sample/` und zeigt dazu ein gelbes Banner.
+
+| Datei | Format |
+|---|---|
+| `cards.json` | Array mit `id,name,type,frameType,attribute,race,level,atk,def,desc,archetype` |
+| `cards-de.json` | `{passcode: [Name, Text]}`; fehlt sie, erscheinen die Karten auf Englisch |
+| `begriffe-de.json` | `{archetypen, effekte}`, je Englisch → Deutsch; der Deck Manager nutzt die Archetypen |
+| `edison-errata.json` | Hinweise und Texte zur Wirkung von 2010 |
+| `banlist.json` | Forbidden, Limited, Semi-Limited |
+| `presets.json` | `name,source,main[],extra[],side[]` als Passcodes |
+
+Die Bilder der Preset-Karten stecken als WebP (Base64) in `src/data/images/images-1.js` bis
+`images-3.js`. Karten ohne Bild erscheinen als Text.
+
+## Funktionen
+
+- **Katalog:** Suche nach Name, Text und Archetyp (deutsch und englisch), Filter, Sortierung,
+  Detailansicht mit Edison-Hinweis
+- **Decks:** mehrere Decks; Prüfung auf Main 40–60, Extra und Side bis 15, Kopien über
+  Main, Extra und Side zusammen; Statistiken, Starthand-Test, Wahrscheinlichkeiten
+- **Import und Export:** `.ydk`, Text (mit englischen Namen) und JSON-Backup aller Decks
+- **Presets:** 18 Decks ansehen, kopieren, exportieren
+
+Decks liegen im `localStorage` des Browsers. Sie sind an die Webadresse gebunden: Bei einem
+anderen GitHub-Konto vorher ein Backup exportieren.
+
+## Neue Fassung veröffentlichen
+
+1. Versionsnummer `edison-deck-v…` in `sw.js` **und** `src/app/app.js` erhöhen.
+2. Versionsnummer `edison-sim-v…` in `src/simulator/sw.js` erhöhen.
+3. Neue Dateien in die Listen dieser drei Dateien eintragen.
+4. `npm test` ausführen. `tests/pfade.test.mjs` meldet Dateien, die in den Listen stehen, aber fehlen.
