@@ -77,7 +77,8 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 
 - Kartenbilder gibt es nur für die 212 Karten der fertigen Decks. Auf den deutschen
   Bildern sind Name, Kartenart und Text eingesetzt; es sind keine offiziellen deutschen Drucke.
-  Die englischen Bilder zeigen immer den heutigen Text, auch bei Karten mit Wirkung von 2010.
+  Auf den
+  englischen Bildern ist nur bei 19 Karten mit Wirkung von 2010 der damalige Text eingesetzt.
 - Der Bot spielt nicht auf Turnierniveau
 - Bei 4 der 66 Karten mit Wirkung von 2010 ist das damalige offizielle Ruling der einzige Beleg
 - Noch nicht auf einem echten iPhone oder iPad geprüft
@@ -165,7 +166,7 @@ version numbers of the offline caches, see
 
 - Only the 212 cards in the ready-made decks have images. The German images
   have their names, card types and texts replaced; they are not official German prints. The
-  English images always show today's text, even for cards with 2010 behaviour.
+  English images are unchanged except for 19 cards with 2010 behaviour, which show that text.
 - The bot does not play at tournament level
 - For 4 of the 66 cards with 2010 behaviour, the official ruling of the time is the only source
 - Not yet tested on a real iPhone or iPad

@@ -224,7 +224,7 @@
   function validateDeck(deck, byId, banMap) {
     var errors = [];
     var main = deck.main || [], extra = deck.extra || [], side = deck.side || [];
-    if (main.length < LIMITS.mainMin) errors.push(T('Main Deck: {0} Karten, mindestens {1} nötig (es fehlen {2}).', main.length, LIMITS.mainMin, LIMITS.mainMin - main.length));
+    if (main.length < LIMITS.mainMin) errors.push(T(main.length === 1 ? 'Main Deck: {0} Karte, mindestens {1} nötig (es fehlen {2}).' : 'Main Deck: {0} Karten, mindestens {1} nötig (es fehlen {2}).', main.length, LIMITS.mainMin, LIMITS.mainMin - main.length));
     if (main.length > LIMITS.mainMax) errors.push(T('Main Deck: {0} Karten, maximal {1} ({2} zu viel).', main.length, LIMITS.mainMax, main.length - LIMITS.mainMax));
     if (extra.length > LIMITS.extraMax) errors.push(T('Extra Deck: {0} Karten, maximal {1}.', extra.length, LIMITS.extraMax));
     if (side.length > LIMITS.sideMax) errors.push(T('Side Deck: {0} Karten, maximal {1}.', side.length, LIMITS.sideMax));

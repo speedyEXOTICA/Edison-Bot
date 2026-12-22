@@ -4,9 +4,9 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v23';
+var CACHE_NAME = 'edison-deck-v24';
 var SHELL = [
-  './', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/logic.js', './src/app/app.js',
+  './', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/app.js',
   './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',
   './src/simulator/index.html', './src/simulator/app.js', './src/simulator/style.css', './src/simulator/credits.html',
   './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/chain-mode.js',
@@ -18,6 +18,7 @@ var SHELL = [
   './src/data/engine/cards.json', './src/data/engine/scripts-1.json', './src/data/engine/scripts-2.json', './src/data/engine/scripts-3.json', './src/data/engine/scripts-edison.json', './src/data/engine/manifest.json',
   './src/data/engine/decks.json', './src/data/engine/banlist-2010-03.json'
 ];
+var EN_IMAGES = ['./src/data/images/en/images-1.js', './src/data/images/en/images-2.js', './src/data/images/en/images-3.js'];
 /* Kartendaten; die Beispieldaten greifen nur, wenn der Katalog fehlt. */
 var DATA = [
   './src/data/catalog/cards.json', './src/data/catalog/cards-de.json', './src/data/catalog/edison-errata.json', './src/data/catalog/begriffe-de.json',
@@ -27,8 +28,10 @@ var DATA = [
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) {
-      return Promise.all(SHELL.concat(DATA).map(function (url) {
+    // Wer die englischen Bilder schon gespeichert hat, bekommt sie auch für die neue Fassung
+    Promise.all([caches.open(CACHE_NAME), caches.match(EN_IMAGES[0])]).then(function (r) {
+      var cache = r[0];
+      return Promise.all(SHELL.concat(DATA, r[1] ? EN_IMAGES : []).map(function (url) {
         // am Browsercache vorbei, sonst landen beim Update alte Dateien im neuen Cache
         return fetch(url, { cache: 'reload' }).then(function (res) {
           if (res.ok) return cache.put(url, res);

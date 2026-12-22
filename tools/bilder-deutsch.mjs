@@ -2,6 +2,8 @@
 //   node tools/bilder-deutsch.mjs <Ordner mit images-1..3.js der englischen Originale>
 // Danach die ausgegebene Adresse im Browser öffnen; die Seite rechnet die Bilder um und
 // der Server schreibt sie nach src/data/images/. Mit #probe=ID,ID nur anzeigen.
+// Mit #en stattdessen die englischen Bilder nach src/data/images/en/ schreiben: Originale, nur Karten mit
+// Edison-Fassung bekommen den Text von 2010. Proben davon: #en&probe=ID,ID
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -17,7 +19,7 @@ const files = {
   ...Object.fromEntries([1, 2, 3].map((i) => [`/images-${i}.js`, [join(originals, `images-${i}.js`), 'text/javascript']])),
 };
 createServer(async (req, res) => {
-  const out = req.method === 'POST' && req.url.match(/^\/save\/([123])$/);
+  const out = req.method === 'POST' && req.url.match(/^\/save\/([123]|en)$/);
   if (out) {
     const parts = []; for await (const p of req) parts.push(p);
     const images = JSON.parse(Buffer.concat(parts).toString());
@@ -25,6 +27,20 @@ createServer(async (req, res) => {
       if (!/^\d+$/.test(id) || !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src)) throw new Error('unerwartete Bilddaten: ' + id);
       return `window.EDISON_IMAGES["${id}"]="${src}";`;
     });
+    if (out[1] === 'en') {
+      const left = new Set(lines);
+      for (const i of [1, 2, 3]) {
+        const file = await readFile(join(originals, `images-${i}.js`), 'utf8');
+        const next = file.split('\n').map((old) => {
+          const line = lines.find((l) => old.startsWith(l.slice(0, l.indexOf('=') + 1)));
+          if (line) left.delete(line);
+          return line ?? old;
+        }).join('\n');
+        await writeFile(join(root, `src/data/images/en/images-${i}.js`), next);
+      }
+      if (left.size) throw new Error('nicht gefunden: ' + left.size);
+      console.log(`en: ${lines.length} Bilder ersetzt`); res.end('ok'); return;
+    }
     await writeFile(join(root, `src/data/images/images-${out[1]}.js`), 'window.EDISON_IMAGES=window.EDISON_IMAGES||{};\n' + lines.join('\n') + '\n');
     console.log(`images-${out[1]}.js: ${lines.length} Bilder`); res.end('ok'); return;
   }

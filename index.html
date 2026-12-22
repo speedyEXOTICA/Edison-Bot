@@ -24,6 +24,10 @@
 <link rel="stylesheet" href="src/app/styles.css">
 </head>
 <body>
+<div id="updateBar" class="update-bar" role="status" hidden>
+  <span data-en="A new version is ready.">Eine neue Fassung ist da.</span>
+  <button type="button" id="updateReload" class="btn" data-en="Reload">Neu laden</button>
+</div>
 <header class="topbar">
   <div class="brand">
     <img src="icon.svg" alt="" width="34" height="34">
@@ -260,6 +264,7 @@
 
 <script src="src/app/sprache.js"></script>
 <script>EdisonSprache.apply(); EdisonSprache.images('src/data/images/');</script>
+<script src="src/app/aktualisieren.js"></script>
 <script src="src/app/logic.js"></script>
 <script src="src/app/app.js"></script>
 </body>

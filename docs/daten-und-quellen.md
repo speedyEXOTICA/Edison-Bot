@@ -123,8 +123,9 @@ App zeigt Karten als Text. Grundlage sind die englischen Bilder von YGOPRODeck, 
 verkleinert. `tools/bilder-deutsch.mjs` setzt Name, Kartenart und Text auf Deutsch ein, bei Karten
 mit Edison-Fassung den Text von 2010. Es sind also keine offiziellen deutschen Drucke.
 Unverändert bleiben Artwork, die kleinen Symbole für Eigenschaft und Kartenart, ATK/DEF und die
-Copyright-Zeile. Die englischen Originale liegen in `src/data/images/en/` und erscheinen, wenn die App
-auf Englisch steht; sie zeigen immer den heutigen Text. Das Werkzeug braucht immer die englischen Originale als Ausgangspunkt.
+Copyright-Zeile. Die englischen Bilder liegen in `src/data/images/en/` und erscheinen, wenn die App
+auf Englisch steht. Es sind die Originale; nur bei den 19 Karten mit Edison-Text ist das Textfeld
+neu gesetzt (`tools/bilder-deutsch.mjs`, Seite mit `#en` öffnen). Das Werkzeug braucht immer die englischen Originale als Ausgangspunkt.
 
 ## Bekannte Einschränkungen
 

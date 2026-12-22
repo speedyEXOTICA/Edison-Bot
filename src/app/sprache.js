@@ -72,6 +72,7 @@
     'Datei konnte nicht gelesen werden: {0}': 'Could not read the file: {0}',
 
     /* ---------- Deckregeln ---------- */
+    'Main Deck: {0} Karte, mindestens {1} nötig (es fehlen {2}).': 'Main Deck: {0} card, at least {1} required ({2} missing).',
     'Main Deck: {0} Karten, mindestens {1} nötig (es fehlen {2}).': 'Main Deck: {0} cards, at least {1} required ({2} missing).',
     'Main Deck: {0} Karten, maximal {1} ({2} zu viel).': 'Main Deck: {0} cards, maximum {1} ({2} too many).',
     'Extra Deck: {0} Karten, maximal {1}.': 'Extra Deck: {0} cards, maximum {1}.',

@@ -42,7 +42,7 @@ test('Legalität: klare Fehler bei zu kleinem Main, Kopien, Verboten, falschem E
 
   let v = L.validateDeck({ main: [monster.id], extra: [], side: [] }, byId, ban.map);
   assert.equal(v.legal, false);
-  assert.ok(v.errors.some(e => /Main Deck: 1 Karten/.test(e)));
+  assert.ok(v.errors.some(e => /Main Deck: 1 Karte, /.test(e)));
 
   const deck = { main: Array(40).fill(monster.id), extra: [], side: [] };
   v = L.validateDeck(deck, byId, ban.map);

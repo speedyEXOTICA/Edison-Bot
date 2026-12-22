@@ -934,6 +934,7 @@ function resolveDeck(value) {
   return { name: src.name, main: [...src.main], extra: [...src.extra], side: [...(src.side || [])] };
 }
 function openSetup() {
+  if (globalThis.EdisonUpdate.ready) { location.reload(); return; }
   // Vorwahl: letzte Auswahl, dann das aktive Deck aus dem Deck Manager, dann das erste spielbare
   // eigene. Nicht spielbare (z. B. ein leeres neues Deck) würden den Start blockieren.
   const saved = savedDecks(), active = saved.findIndex((d) => d.id && d.id === localStorage.getItem('edison-active-deck-v1'));
@@ -1196,6 +1197,7 @@ function confirmEnd(question, yes, action) {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { dismissModal(); dismissSheet(); closeCtx(); $('drawer').hidden = true; }
 });
+globalThis.EdisonUpdate.watch(); // ein laufendes Duell bleibt; openSetup holt die neue Fassung
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.register('../../sw.js').catch(() => {});

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v23';
+  var CACHE_NAME = 'edison-deck-v24';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
@@ -488,7 +488,7 @@
     var images = S.lang === 'en'
       ? ['./src/data/images/en/images-1.js', './src/data/images/en/images-2.js', './src/data/images/en/images-3.js']
       : ['./src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js'];
-    return images.concat(['./', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/logic.js', './src/app/app.js',
+    return images.concat(['./', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/app.js',
       './manifest.webmanifest', './icon.svg',
       './src/simulator/index.html', './src/simulator/app.js', './src/simulator/style.css',
       './src/simulator/credits.html', './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/chain-mode.js',
@@ -751,6 +751,8 @@
     populateFilterOptions();
     renderAll();
   });
+  $('updateReload').addEventListener('click', function () { location.reload(); });
+  window.EdisonUpdate.watch(function () { $('updateBar').hidden = false; });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     // Bis v14 lag der Simulator unter simulator/public/: dessen alten Offline-Speicher abmelden
     navigator.serviceWorker.getRegistrations().then(function (regs) {
