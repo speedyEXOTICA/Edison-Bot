@@ -45,6 +45,10 @@ Sync-Build).
   freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
 - `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
 
+**Spielfeld ansehen:** Bei jeder Ketten-Frage (👁) und in jedem Fenster, das auf eine Antwort wartet,
+lässt sich die Frage wegklappen. Karten und Stapel sind dann nur zum Lesen da; „Kette beantworten“ oder
+„Zurück zur Frage“ holt sie mit der bisherigen Auswahl zurück.
+
 **Bo3:** Vor Spiel 2 und 3 kann gesidet werden, der Bot sidet immer von seinem Ausgangsdeck aus.
 Der Verlierer bestimmt, wer beginnt; der Bot beginnt dann selbst. Nach einem Unentschieden
 entscheidet der Zufall. Das ist eine Festlegung dieses Projekts, keine belegte Turnierregel.

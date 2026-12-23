@@ -274,6 +274,14 @@ function renderPrompt(st) {
     return;
   }
   bar.className = p.kind === 'select_chain' ? 'chain' : '';
+  if (peek) { // Frage ist weggeklappt: nur der Rückweg bleibt stehen
+    bar.hidden = false; bar.classList.add('peek'); txt.textContent = '';
+    const b = document.createElement('button');
+    b.className = 'big-btn primary'; b.textContent = T(p.kind === 'select_chain' ? '↩ Kette beantworten' : '↩ Zurück zur Frage');
+    b.onclick = endPeek;
+    btns.appendChild(b);
+    return;
+  }
   const [phaseAct, ...morePhases] = p.actions.filter((a) => PHASE_ACTIONS[a.kind]);
   if (phaseAct) {
     phaseBtn.hidden = false;
@@ -328,13 +336,18 @@ function renderPrompt(st) {
       b.onclick = () => doRespond({ actionId: pass.id });
       btns.appendChild(b);
     }
+    const look = document.createElement('button');
+    look.className = 'icon-btn'; look.textContent = '👁';
+    look.title = T('Spielfeld ansehen'); look.setAttribute('aria-label', look.title);
+    look.onclick = startPeek;
+    btns.appendChild(look);
   }
 }
 function actionableMap() {
   // Schlüssel p{c}-l{loc}-s{seq} -> legale Aktionen für diese Karte/Zone
   const map = new Map();
   const p = duel?.pending;
-  if (!p || p.player !== human || undecided(p)) return map;
+  if (!p || p.player !== human || peek || undecided(p)) return map; // beim Ansehen wird nichts ausgelöst
   const add = (key, a) => { if (!map.has(key)) map.set(key, []); map.get(key).push(a); };
   for (const a of p.actions) {
     if (a.code != null && a.location != null) add(`p${a.controller ?? human}-l${a.location}-s${a.sequence}`, a);
@@ -344,7 +357,7 @@ function actionableMap() {
 }
 function selectableOptions() {
   const p = duel?.pending;
-  if (!p || p.player !== human || !p.multi) return [];
+  if (!p || p.player !== human || peek || !p.multi) return [];
   return p.multi.options;
 }
 function markActionable(st) {
@@ -377,7 +390,7 @@ function onCardTap(controller, location, sequence, code, el) {
   if (busy || !duel || duel.ended) return;
   const p = duel.pending;
   if (p && p.player === human && p.multi) {
-    const opt = p.multi.options.find((o) =>
+    const opt = selectableOptions().find((o) =>
       o.controller === controller && o.location === location && o.sequence === sequence);
     if (opt) { toggleSelection(opt.index); return; }
   }
@@ -393,7 +406,7 @@ function onZoneTap(controller, location, sequence, el) {
     const acts = actionableMap().get(`p${controller}-l${location}-s${sequence}`) || [];
     const place = acts.find((a) => a.kind === 'place');
     if (place) { doRespond({ actionId: place.id }); return; }
-    if (location === LOC.EXTRA && controller === human) {
+    if (location === LOC.EXTRA && controller === human && !peek) {
       const summons = p.actions.filter((a) => a.location === LOC.EXTRA);
       if (summons.length) { openExtraSheet(summons); return; }
     }
@@ -515,6 +528,7 @@ function openModal(html, { must = false } = {}) {
   $('modal').dataset.must = must ? '1' : '';
   $('modalCard').className = 'modal-card';
   $('modalCard').innerHTML = html;
+  if (must) addPeekButton($('modalCard'));
   $('modal').hidden = false;
 }
 function closeModal() { $('modal').hidden = true; }
@@ -541,7 +555,41 @@ function openSheet(html, { must = false } = {}) {
   $('sheetCard').className = 'modal-card';
   $('sheetCard').style.width = 'min(96vw,720px)';
   $('sheetCard').innerHTML = html;
+  if (must) addPeekButton($('sheetCard'));
   $('sheet').hidden = false;
+}
+/* Spielfeld ansehen: Die offene Frage wird beiseitegelegt und kommt unverändert zurück. Dazwischen
+   dürfen vergrößerte Karten und Stapel dieselben Fenster benutzen. */
+let peek = null; // beiseitegelegte Fenster: [{ box, content }]; leer bei der Kettenfrage in der Leiste
+function addPeekButton(card) {
+  if (!duel || duel.ended) return; // Ergebnis und Side Deck sind keine Fragen im Duell
+  const row = document.createElement('div');
+  row.className = 'row peek-row';
+  row.innerHTML = `<button class="big-btn">${T('👁 Spielfeld ansehen')}</button>`;
+  row.firstChild.onclick = startPeek;
+  card.appendChild(row);
+}
+function startPeek() {
+  if (busy || peek) return;
+  peek = ['modal', 'sheet'].filter((box) => !$(box).hidden && $(box).dataset.must).map((box) => {
+    const content = document.createDocumentFragment();
+    content.append(...$(box + 'Card').childNodes);
+    $(box).hidden = true;
+    return { box, content };
+  });
+  render();
+}
+function endPeek() {
+  const boxes = peek || [];
+  peek = null;
+  closeCtx(); closeModal(); closeSheet();
+  for (const { box, content } of boxes) {
+    $(box + 'Card').replaceChildren(content);
+    $(box).dataset.must = '1';
+    $(box).hidden = false;
+  }
+  render();
+  refreshSheetSelection();
 }
 function closeSheet() { $('sheet').hidden = true; }
 function dismissSheet() { if (!$('sheet').dataset.must) closeSheet(); }
@@ -822,7 +870,7 @@ async function playEvents(events) {
 async function doRespond(choice) {
   if (busy || !duel || duel.ended) return;
   const run = runId;
-  busy = true; closeCtx();
+  busy = true; peek = null; closeCtx();
   captureRects();
   selection = new Set();
   try {
@@ -1059,7 +1107,7 @@ async function resumeDuel(saved) {
 }
 async function startGame(first, { saved = null, demo = false } = {}) {
   const run = ++runId;
-  saving = false;
+  saving = false; peek = null;
   closeModal(); closeSheet();
   if (duel) { try { duel.destroy(); } catch { /* bereits geschlossen */ } }
   duel = null; // sonst nimmt das beendete Duell noch Eingaben an, bis das neue geladen ist
@@ -1226,7 +1274,7 @@ document.querySelectorAll('#chainMode button').forEach((b) => {
     if (p?.kind === 'select_chain' && p.player === human) recheckChainPrompt({ mode: chainMode, pending: p, state: state(), human, seen: chainSeen });
     if (humanAutoPass()) {
       const run = runId;
-      busy = true;
+      busy = true; peek = null;
       try { await runBot(); } catch (e) { console.error(e); }
       if (run !== runId) return;
       busy = false; render(); maybeHumanModal(); checkGameOver();

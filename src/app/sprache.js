@@ -157,6 +157,7 @@
     '✓ Auswählen': '✓ Select', '✗ Abwählen': '✗ Deselect', '🔍 Vergrößern': '🔍 Enlarge', 'Schließen ✕': 'Close ✕',
     '(du)': '(you)', '(Gegner)': '(opponent)', 'Keine Karten.': 'No cards.', 'Verbannt': 'Banished', 'Extra Deck — antippen zum Beschwören, gedrückt halten zum Vergrößern': 'Extra Deck — tap to Summon, press and hold to enlarge',
     'Dein Zug': 'Your turn', 'Zug des Gegners': "Opponent's turn", 'Kopf': 'Heads', 'Zahl': 'Tails', 'Fehler: {0}': 'Error: {0}',
+    '👁 Spielfeld ansehen': '👁 View field', 'Spielfeld ansehen': 'View field', '↩ Zurück zur Frage': '↩ Back to the question', '↩ Kette beantworten': '↩ Answer the chain',
     'Aktivieren?': 'Activate?', 'Ja, aktivieren': 'Yes, activate', 'Angriff': 'Attack', 'Verdeckter Angriff': 'Face-down Attack', 'Verteidigung': 'Defense', 'Verdeckte Verteidigung': 'Face-down Defense',
     'Wähle': 'Choose', 'Nenne eine Karte': 'Declare a card', 'Kartenname suchen…': 'Search card name…', 'Keine passende Karte im unterstützten Kartenpool.': 'No matching card in the supported card pool.', 'Deine Decks': 'Your decks', 'Edison-Presets': 'Edison presets',
     '⚔ Edison-Duell': '⚔ Edison Duel', 'Fehler melden': 'Report a bug', 'Duell fortgesetzt': 'Duel resumed', '▶ Duell fortsetzen': '▶ Resume duel',
