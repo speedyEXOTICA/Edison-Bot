@@ -10,7 +10,7 @@ Sync-Build).
 | `src/simulator/engine/edison-engine.js` | Anbindung an den Core, Edison-Regeln, Deckprüfung |
 | `src/simulator/engine/bot.js` | Bot, auch sein Siden |
 | `src/simulator/engine/chain-mode.js` | Kettenmodus ON / AUTO / OFF |
-| `src/simulator/vendor/ocgcore-wasm/` | EDOPro-Core, unverändert |
+| `src/simulator/vendor/ocgcore-wasm/` | EDOPro-Core, ergänzt durch `tools/patch-core.mjs` |
 | `src/data/engine/` | Karten, Skripte, Bot-Decks, Limits |
 
 ## Regeln
@@ -26,9 +26,9 @@ Sync-Build).
   Kalut sind dort noch erlaubt. Auslöser durch Kampfschaden, Effekte nach der Berechnung und
   Auslöser durch Zerstörung bilden getrennte Ketten.
 - **SEGOC und Early Trigger:** erst Pflicht-Auslöser, dann freiwillige, jeweils der Spieler am Zug
-  zuerst; unter den Auslösern eines Spielers kommt der frühere zuerst. Bekannte Grenze: Der Core
-  vergleicht den Zeitpunkt nicht über beide Spieler oder über Pflicht und freiwillig hinweg. Wird
-  der Sangan des Gegners für Caius als Tribut angeboten, ist deshalb Caius Glied 1 statt Sangan.
+  zuerst; wurde ein Auslöser früher ausgelöst, kommt er zuerst, egal wem er gehört. Der Core kann das nur
+  innerhalb eines Spielers, `tools/patch-core.mjs` ergänzt den Rest. Pflicht-Auslöser kommen auch dann
+  vor freiwilligen, wenn der freiwillige früher war; dafür fehlt ein Beleg.
 - **Endlosschleifen:** Kehrt im selben Zug exakt derselbe Spielstand wieder, ist dieselbe
   freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
 - `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
@@ -99,6 +99,6 @@ am Anfang der Datei.
 - Beim Nennen von Typ, Eigenschaft oder Zonen und beim Sortieren nimmt der Bot die erste
   erlaubte Möglichkeit.
 - Der Bot plant nicht voraus und spielt nicht auf Turnierniveau.
-- Noch nicht auf einem echten iPhone oder iPad geprüft.
+- Auf einem echten iPhone geprüft, auf einem iPad noch nicht.
 
 Lizenzen: [`NOTICE.md`](../src/simulator/NOTICE.md).

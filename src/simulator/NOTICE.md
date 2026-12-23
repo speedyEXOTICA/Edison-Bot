@@ -9,7 +9,9 @@ Yu-Gi-Oh!, Kartennamen und Kartentexte sind © Konami Holdings Corporation.
   https://github.com/edo9300/ygopro-core — **AGPL-3.0-or-later**
   (Text in `LICENSE-AGPL-3.0.txt`). Hier als WebAssembly-Kompilat enthalten
   (base64 in `vendor/ocgcore-wasm/ocgcore.sync-*.js`, Core v11.0);
-  der Corresponding Source ist das oben genannte Upstream-Repository.
+  der Corresponding Source ist das oben genannte Upstream-Repository zusammen mit
+  `tools/patch-core.mjs`. **Geändert am 2026-12-23:** Dieses Skript ergänzt das Kompilat um Early
+  Trigger über beide Spieler hinweg (Quelltext der Änderung im Kopf des Skripts, AGPL-3.0-or-later).
 - **ocgcore-wasm 0.1.7** (JS-Wrapper + Emscripten-Build) — n1xx1,
   https://github.com/n1xx1/ocgcore-wasm, npm `ocgcore-wasm` — Wrapper **MIT**
   (`vendor/ocgcore-wasm/LICENSE.md`). Nur der *Sync*-Build ist enthalten

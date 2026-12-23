@@ -92,7 +92,7 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 - **66 Karten wirken wie 2010.** Bei 63 stützen mehrere Quellen das. Bei 3 (Arcana Knight Joker,
   Cyber Esper, Mist Archfiend) gibt es je eine offizielle Regelauskunft von 2009, im Original
   nachgelesen, aber keinen unabhängigen zweiten Beleg.
-- Noch nicht auf einem echten iPhone oder iPad geprüft
+- Auf einem echten iPhone geprüft, auf einem iPad noch nicht
 
 ### Credits und Lizenz
 
@@ -192,7 +192,7 @@ version numbers of the offline caches, see
 - **66 cards work as they did in 2010.** For 63 of them, several sources support this. For 3 (Arcana
   Knight Joker, Cyber Esper, Mist Archfiend), there is one official ruling each from 2009, checked in
   the original, but no independent second source.
-- Not yet tested on a real iPhone or iPad
+- Tested on a real iPhone, but not yet on an iPad
 
 ### Credits and license
 

@@ -112,12 +112,17 @@ test('SEGOC: erst Pflicht-Auslöser (Spieler am Zug, Gegner), dann freiwillige',
   assert.deepEqual(await board(['Sangan', FIELD, 1], ['Sangan', FIELD, 0]), ['1 Sangan S1', '2 Sangan S2']);
   assert.deepEqual((await board([PETEN, FIELD, 1], [PETEN, FIELD, 0])).slice(0, 2), [`1 ${PETEN} S1`, `2 ${PETEN} S2`]);
 });
+test('SEGOC: gleichzeitig ausgelöst zählt der Spieler am Zug, auch wenn das der Gegner ist', async () => {
+  const pick = (p, d) => (d.turn === 2 ? use('Dark Hole')(p) : null);
+  const { d } = await play([['Sangan', FIELD, 0], ['Sangan', FIELD, 1], ['Dark Hole', HAND, 1]], { pick });
+  assert.deepEqual(chainOf(d).slice(1), ['1 Sangan S2', '2 Sangan S1']);
+});
 test('Early Trigger: eigener Sangan als Tribut für Caius ist Glied 1', async () => {
   const own = await play([['Sangan', FIELD, 0], [CAIUS, HAND, 0]], { last: 1, pick: use(CAIUS) });
   assert.deepEqual(chainOf(own.d), ['1 Sangan S1', `2 ${CAIUS} S1`]);
 });
-// Der Core vergleicht den Zeitpunkt nur unter den Auslösern desselben Spielers (processor.cpp, PointEvent)
-test('Early Trigger über beide Spieler hinweg', { todo: 'Grenze des Cores' }, async () => {
+// Ergänzung des Cores durch tools/patch-core.mjs
+test('Early Trigger über beide Spieler hinweg: Sangan des Gegners als Tribut ist Glied 1', async () => {
   const theirs = await play([['Sangan', FIELD, 1], [CAIUS, HAND, 0], ['Soul Exchange', HAND, 0]], { last: 1, pick: use('Soul Exchange', CAIUS) });
   assert.deepEqual(chainOf(theirs.d).slice(1), ['1 Sangan S2', `2 ${CAIUS} S1`]);
 });
