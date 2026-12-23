@@ -255,6 +255,11 @@ function tweenLp(player, target) {
 
 /* ---------------- Hinweise, markierte Aktionen ---------------- */
 const PHASE_ACTIONS = { to_bp: 'Battle Phase ▶', to_m2: 'Main Phase 2 ▶', to_ep: T('Zug beenden ⏭') };
+// Die Engine meldet nach fast jeder Aktion ein Kettenfenster, meist ohne passende Karte.
+// Solange das Duell noch läuft, ist offen, ob der Kettenmodus von selbst passt:
+// Die Frage erscheint erst, wenn wirklich auf den Spieler gewartet wird.
+const undecided = (p) => busy && (p.kind === 'select_chain' ||
+  (chainMode === 'off' && (p.kind === 'select_effectyn' || p.kind === 'select_yesno')));
 function renderPrompt(st) {
   const bar = $('promptBar'), txt = $('promptText'), btns = $('promptBtns');
   const phaseBtn = $('phaseBtn');
@@ -263,7 +268,7 @@ function renderPrompt(st) {
   if (duel.ended) { bar.hidden = true; return; }
   const p = duel.pending;
   if (!p) { bar.hidden = true; return; }
-  if (p.player !== human) {
+  if (p.player !== human || undecided(p)) {
     bar.hidden = false; bar.className = '';
     txt.textContent = T(st.turnPlayer === human ? '🤖 Der Gegner überlegt…' : '🤖 Der Gegner ist am Zug…');
     return;
@@ -329,7 +334,7 @@ function actionableMap() {
   // Schlüssel p{c}-l{loc}-s{seq} -> legale Aktionen für diese Karte/Zone
   const map = new Map();
   const p = duel?.pending;
-  if (!p || p.player !== human) return map;
+  if (!p || p.player !== human || undecided(p)) return map;
   const add = (key, a) => { if (!map.has(key)) map.set(key, []); map.get(key).push(a); };
   for (const a of p.actions) {
     if (a.code != null && a.location != null) add(`p${a.controller ?? human}-l${a.location}-s${a.sequence}`, a);
@@ -1068,8 +1073,8 @@ async function startGame(first, { saved = null, demo = false } = {}) {
   saving = !demo; saveDuel(saved?.surrendered);
   if (saved?.surrendered) { duel.winner = bot; duel.ended = true; duel.log.push(T('Du hast aufgegeben.')); }
   duel.drainEvents();
-  render();
   busy = true;
+  render();
   await banner(saved ? T('Duell fortgesetzt') : match.bo3 ? T('Spiel {0}', match.game) : T('Duell!'), 800);
   if (run !== runId) return;
   await runBot();
