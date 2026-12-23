@@ -316,7 +316,7 @@ function renderPrompt(st) {
   const hints = {
     select_idlecmd: T('Tippe auf eine Karte oder ziehe sie, um sie zu spielen'),
     select_battlecmd: T('Tippe auf ein Monster, um anzugreifen'),
-    select_chain: T('⚡ Möchtest du in einer Kette antworten? Tippe auf eine markierte Karte'),
+    select_chain: T('⚡ In Kette antworten? Tippe auf eine markierte Karte'),
     select_place: T('Tippe auf die markierte Zone'),
     select_disfield: p.collect?.left > 1 ? T('Tippe auf {0} Zonen, die gesperrt werden sollen', p.collect.left) : T('Tippe auf die Zone, die gesperrt werden soll'),
   };
@@ -337,8 +337,7 @@ function renderPrompt(st) {
       btns.appendChild(b);
     }
     const look = document.createElement('button');
-    look.className = 'icon-btn'; look.textContent = '👁';
-    look.title = T('Spielfeld ansehen'); look.setAttribute('aria-label', look.title);
+    look.className = 'big-btn look'; look.textContent = T('Spielfeld ansehen'); // sehr schmale Handys: Auge statt Text (style.css)
     look.onclick = startPeek;
     btns.appendChild(look);
   }

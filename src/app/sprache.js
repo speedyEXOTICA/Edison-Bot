@@ -149,7 +149,7 @@
     'Zug beenden ⏭': 'End turn ⏭', '🤖 Der Gegner ist am Zug…': '🤖 Opponent is playing…', '🤖 Der Gegner überlegt…': '🤖 Opponent is thinking…',
     'Auswählen': 'Select', ', Summe {0}/{1}': ', total {0}/{1}', 'Materialien auswählen': 'Select materials', '{0} ({1} gewählt)': '{0} ({1} selected)', 'Bestätigen': 'Confirm',
     'Tippe auf eine Karte oder ziehe sie, um sie zu spielen': 'Tap or drag a card to play it', 'Tippe auf ein Monster, um anzugreifen': 'Tap a monster to attack',
-    '⚡ Möchtest du in einer Kette antworten? Tippe auf eine markierte Karte': '⚡ Respond with a chain? Tap a highlighted card', 'Tippe auf die markierte Zone': 'Tap the highlighted zone',
+    '⚡ In Kette antworten? Tippe auf eine markierte Karte': '⚡ Respond with a chain? Tap a highlighted card', 'Tippe auf die markierte Zone': 'Tap the highlighted zone',
     'Tippe auf {0} Zonen, die gesperrt werden sollen': 'Tap {0} zones to block', 'Tippe auf die Zone, die gesperrt werden soll': 'Tap the zone to block', 'Du bist dran': 'Your move',
     'Dein Deck: {0} Karten': 'Your Deck: {0} cards', 'Gegnerisches Deck: {0} Karten': "Opponent's Deck: {0} cards",
     '⬆ Normalbeschwörung': '⬆ Normal Summon', '⬇ Monster setzen': '⬇ Set monster', '✨ Spezialbeschwörung': '✨ Special Summon', '⬇ Setzen': '⬇ Set',
