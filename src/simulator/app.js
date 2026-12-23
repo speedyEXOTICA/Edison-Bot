@@ -94,7 +94,7 @@ let match = { bo3: false, wins: [0, 0], game: 1, decks: [null, null] }; // wins 
 let runId = 0; // Laufnummer: Abläufe eines verlassenen Duells erkennen daran, dass sie aufhören müssen
 let selection = new Set(), busy = false, paused = false, skipFx = false;
 let speed = 1; const SPEEDS = [0.6, 1, 1.8]; let speedIdx = 1;
-let dispLp = [8000, 8000], lastRects = new Map(), gameOverShown = false;
+let dispLp = [8000, 8000], lastRects = new Map(), lastCodes = new Map(), gameOverShown = false;
 let chainMode = localStorage.getItem('edison-chain-mode') || 'auto';
 if (!['on', 'auto', 'off'].includes(chainMode)) chainMode = 'auto';
 const chainSeen = new Set();
@@ -549,8 +549,23 @@ $('sheet').addEventListener('pointerdown', (e) => { if (e.target === $('sheet'))
 const CARD_BACK = 'background:repeating-linear-gradient(45deg,#5a2d82 0 7px,#3c1d5e 7px 14px)';
 function sheetCardHtml(code, extraCls = '', data = '') {
   if (!code) return `<div class="sheet-card facedown ${extraCls}" style="${CARD_BACK}" ${data}></div>`;
-  return `<div class="sheet-card ${extraCls}" ${data}>${cardInner(code)}</div>`;
+  return `<div class="sheet-card ${extraCls}" data-code="${code}" ${data}>${cardInner(code)}</div>`;
 }
+/* Langes Drücken auf eine offene Karte im Fenster vergrößert sie; das Fenster bleibt dahinter offen */
+let holdTimer = 0, held = false;
+const endHold = () => clearTimeout(holdTimer);
+$('sheet').addEventListener('pointerdown', (e) => {
+  endHold(); held = false;
+  const card = e.target.closest('.sheet-card[data-code]');
+  if (!card || e.button) return;
+  const { clientX: x, clientY: y } = e;
+  $('sheet').onpointermove = (ev) => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) endHold(); };
+  holdTimer = setTimeout(() => { held = true; closeCtx(); openZoom(+card.dataset.code); }, 450);
+});
+['pointerup', 'pointercancel'].forEach((type) => addEventListener(type, endHold));
+// Das Loslassen nach langem Drücken ist kein Antippen, sonst würde die Karte beschworen
+$('sheet').addEventListener('click', (e) => { if (held) { held = false; e.stopPropagation(); } }, true);
+$('sheet').addEventListener('contextmenu', (e) => { if (e.target.closest('.sheet-card')) e.preventDefault(); });
 function openPileSheet(controller, which) {
   const st = state();
   const pl = st.players[controller];
@@ -579,7 +594,7 @@ function openPileSheet(controller, which) {
 function openExtraSheet(summons) {
   const st = state();
   const extra = st.players[human].extra;
-  openSheet(`<h2>${T('Extra Deck — zum Beschwören antippen')}</h2>
+  openSheet(`<h2>${T('Extra Deck — antippen zum Beschwören, gedrückt halten zum Vergrößern')}</h2>
     <div class="sheet-grid">${extra.map((c, i) => {
       const act = summons.find((a) => a.sequence === i);
       return sheetCardHtml(c.code, act ? 'selectable' : '', `data-extra="${i}" style="${act ? '' : 'opacity:.45'}"`);
@@ -590,7 +605,6 @@ function openExtraSheet(summons) {
     el.onclick = () => {
       const act = summons.find((a) => a.sequence === +el.dataset.extra);
       if (act) { closeSheet(); doRespond({ actionId: act.id }); }
-      else { const c = extra[+el.dataset.extra]; if (c?.code) { closeSheet(); openZoom(c.code); } }
     };
   });
 }
@@ -636,9 +650,11 @@ function refreshSheetSelection() {
 
 /* ---------------- Animationen ---------------- */
 function captureRects() {
-  lastRects = new Map();
-  document.querySelectorAll('[data-key]').forEach((el) =>
-    lastRects.set(el.dataset.key, el.getBoundingClientRect()));
+  lastRects = new Map(); lastCodes = new Map();
+  document.querySelectorAll('[data-key]').forEach((el) => {
+    lastRects.set(el.dataset.key, el.getBoundingClientRect());
+    if (el.dataset.code) lastCodes.set(el.dataset.key, +el.dataset.code);
+  });
   lastRects.set('myLp', $('myLp').getBoundingClientRect());
   lastRects.set('oppLp', $('oppLp').getBoundingClientRect());
   lastRects.set('oppHand', $('oppHand').getBoundingClientRect());
@@ -771,8 +787,9 @@ async function playEvents(events) {
         const from = rectOf(zoneKey(e.card.controller, e.card.location, e.card.sequence));
         const to = e.target ? rectOf(zoneKey(e.target.controller, e.target.location, e.target.sequence))
           : rectOf(e.card.controller === human ? 'oppLp' : 'myLp');
-        const code = document.querySelector(`[data-key="${zoneKey(e.card.controller, e.card.location, e.card.sequence)}"]`)?.dataset.code;
-        await flyCard(code ? +code : null, from, to, { ms: 460 });
+        // Stand vor dem Schritt: der Angreifer kann das Feld inzwischen schon verlassen haben
+        const code = lastCodes.get(zoneKey(e.card.controller, e.card.location, e.card.sequence));
+        await flyCard(code, from, to, { ms: 460 });
         if (e.target) {
           const tEl = document.querySelector(`[data-key="${zoneKey(e.target.controller, e.target.location, e.target.sequence)}"] .card`);
           tEl?.classList.add('shake');

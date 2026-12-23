@@ -155,7 +155,7 @@
     '⬆ Normalbeschwörung': '⬆ Normal Summon', '⬇ Monster setzen': '⬇ Set monster', '✨ Spezialbeschwörung': '✨ Special Summon', '⬇ Setzen': '⬇ Set',
     '⚡ Effekt aktivieren': '⚡ Activate effect', '⚡ In Kette aktivieren': '⚡ Chain effect', '⚔ Angreifen': '⚔ Attack', '🔄 Position ändern': '🔄 Change position',
     '✓ Auswählen': '✓ Select', '✗ Abwählen': '✗ Deselect', '🔍 Vergrößern': '🔍 Enlarge', 'Schließen ✕': 'Close ✕',
-    '(du)': '(you)', '(Gegner)': '(opponent)', 'Keine Karten.': 'No cards.', 'Verbannt': 'Banished', 'Extra Deck — zum Beschwören antippen': 'Extra Deck — tap to Summon',
+    '(du)': '(you)', '(Gegner)': '(opponent)', 'Keine Karten.': 'No cards.', 'Verbannt': 'Banished', 'Extra Deck — antippen zum Beschwören, gedrückt halten zum Vergrößern': 'Extra Deck — tap to Summon, press and hold to enlarge',
     'Dein Zug': 'Your turn', 'Zug des Gegners': "Opponent's turn", 'Kopf': 'Heads', 'Zahl': 'Tails', 'Fehler: {0}': 'Error: {0}',
     'Aktivieren?': 'Activate?', 'Ja, aktivieren': 'Yes, activate', 'Angriff': 'Attack', 'Verdeckter Angriff': 'Face-down Attack', 'Verteidigung': 'Defense', 'Verdeckte Verteidigung': 'Face-down Defense',
     'Wähle': 'Choose', 'Nenne eine Karte': 'Declare a card', 'Kartenname suchen…': 'Search card name…', 'Keine passende Karte im unterstützten Kartenpool.': 'No matching card in the supported card pool.', 'Deine Decks': 'Your decks', 'Edison-Presets': 'Edison presets',
