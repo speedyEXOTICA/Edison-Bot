@@ -74,16 +74,15 @@ for (const l of ['de', 'en']) {
 S.lang = 'en';
 const L = createRequire(import.meta.url)('../src/app/logic.js');
 // Deutsche Kartentexte: keine Wiki-Zeichen, Anführungszeichen paarweise, keine schon einmal gefundenen Tippfehler
-for (const [id, [name, text]] of Object.entries(json('catalog/cards-de.json'))) {
+const texte = json('catalog/cards-de.json');
+for (const [id, [name, text]] of Object.entries(texte)) {
   assert.ok(!/''|"/.test(name + text) && text.split('„').length === text.split('“').length, `Zeichen in ${id} ${name}`);
   assert.ok(!/\b(the|enfernt|enstanden|Entfere|Enterne|Außerden|Permante|Angriffziel)\b/.test(text), `Tippfehler in ${id} ${name}`);
+  assert.ok(!/\d„|[a-zäöü]„|[a-zäöüA-Z]\.[A-ZÄÖÜ][a-zäöü]|\b(des|deines) (Gegner|Spielzug|Deck)\b/.test(text), `Grammatik oder Leerzeichen in ${id} ${name}`);
 }
-// Jede Korrektur aus tools/korrekturen-de.json steht auch in den Daten
+// Kein Fehler aus tools/korrekturen-de.json steht noch in den Daten
 for (const [id, pairs] of Object.entries(JSON.parse(readFileSync(new URL('../tools/korrekturen-de.json', import.meta.url)))))
-  for (const [wrong, right] of pairs) {
-    const text = json('catalog/cards-de.json')[id][1];
-    assert.ok(text.includes(right) && !text.includes(wrong), `Korrektur fehlt: ${id} ${wrong}`);
-  }
+  for (const [wrong] of pairs) assert.ok(!texte[id].some((part) => part.includes(wrong)), `Korrektur fehlt: ${id} ${wrong}`);
 // Beide Service Worker müssen denselben Bildspeicher nennen
 const speicher = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').match(/KARTEN = '([^']+)'/)[1];
 assert.equal(speicher('../sw.js'), speicher('../src/simulator/sw.js'));

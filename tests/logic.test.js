@@ -88,6 +88,18 @@ test('.ydk-Roundtrip', () => {
   assert.deepEqual([crlf.main, crlf.extra, crlf.side], [[123], [456], [789]]);
 });
 
+test('Aufgedruckte Kartennummern werden beim Import zur Nummer des Katalogs', () => {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data', f), 'utf8'));
+  const engine = read('engine/cards.json'), catalog = L.cardsById(read('catalog/cards.json'));
+  for (const id of Object.keys(catalog)) {
+    const printed = engine[id].alias;
+    if (printed && !catalog[printed] && engine[printed]?.name === engine[id].name) assert.equal(L.catalogId(printed), Number(id), engine[id].name);
+  }
+  assert.deepEqual(L.parseYdk('#main\n46986414\n').main, [46986420]); // Dark Magician
+  assert.deepEqual(L.parseBackup([{ name: 'x', main: [46986414] }])[0].main, [46986420]);
+  assert.equal(L.catalogId(123), 123);
+});
+
 test('Text-Roundtrip + unbekannte Namen werden gemeldet', () => {
   const deck = Object.assign({}, presets[1], { name: 'Texttest' });
   const parsed = L.parseTextDeck(L.toTextDeck(deck, byId), cards);

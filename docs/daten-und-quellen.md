@@ -9,7 +9,7 @@ Presets und Bilder (`build_presets.py`, `validate.py` u. a.) gehören nicht zu d
 | Datei | Inhalt |
 |---|---|
 | `cards.json` | Katalog Edison-legaler Karten: **3.674** Karten. Felder: `id` (Passcode), `name`, `type`, `frameType`, `attribute`, `race`, `level`, `atk`, `def`, `desc`, `archetype` (null, wo nicht zutreffend, z. B. Zauber/Fallen). ~1,3 MB. |
-| `cards-de.json` | Deutsche Namen und Texte: `{passcode: [Name, Text]}`, 3.766 Karten (Katalog + Simulator). Erzeugt mit `tools/build-cards-de.py` aus der YGOPRODeck API v7 (`cardinfo.php?language=de`, Abruf 2026-12-21); Tippfehler der Quelle berichtigt `tools/korrekturen-de.json`. ~1 MB. |
+| `cards-de.json` | Deutsche Namen und Texte: `{passcode: [Name, Text]}`, 3.766 Karten (Katalog + Simulator). Erzeugt mit `tools/build-cards-de.py` aus der YGOPRODeck API v7 (`cardinfo.php?language=de`, Abruf 2026-12-21); Tippfehler der Quelle berichtigt `tools/korrekturen-de.json`. Der Text steht auch im deutschen Kartenbild: nach einer Korrektur das Bild erneuern, siehe Anfang von `tools/bilder-deutsch.mjs`. ~1 MB. |
 | `begriffe-de.json` | Eigene Übersetzung: `archetypen` (140) und `effekte` (973 kurze Abfragen des Simulators), je `{Englisch: Deutsch}`. `tests/begriffe-de.test.mjs` meldet fehlende Einträge. |
 | `edison-errata.json` | Von Hand gepflegt: Karten mit anderer Wirkung im Edison-Format, `{passcode: {name, note, de?, en?, simToday?, src}}`. `note` = Unterschied zu heute, `simToday` = der Simulator spielt noch die heutige Fassung (derzeit keine), `src` = Quelle. |
 | `banlist.json` | Liste März 2010: **43 Forbidden / 70 Limited / 19 Semi-Limited**, `{id, name}`. |
@@ -131,7 +131,8 @@ neu gesetzt (`tools/bilder-deutsch.mjs`, Seite mit `#en` öffnen). Das Werkzeug 
 ## Bekannte Einschränkungen
 
 - **Edison-Fassungen nur, wo ein Unterschied belegt ist.** `cards.json` und
-  `cards-de.json` enthalten die Texte von YGOPRODeck. Für 66 Karten, die 2010
+  `cards-de.json` enthalten die Texte von YGOPRODeck, die deutschen mit
+  berichtigten Tippfehlern (`tools/korrekturen-de.json`). Für 66 Karten, die 2010
   anders wirkten, legt `edison-errata.json` eigene Texte und/oder einen Hinweis
   darüber. Es sind eigene Formulierungen der damaligen Wirkung, nicht der
   gedruckte Wortlaut. Ohne Eintrag gilt der heutige Text: Das heißt „kein

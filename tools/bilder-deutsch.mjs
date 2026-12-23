@@ -1,11 +1,14 @@
 // Setzt deutschen Namen, Kartenart und Text in die eingebetteten Kartenbilder.
 //   node tools/bilder-deutsch.mjs <Ordner mit images-1..3.js der englischen Originale>
 //   node tools/bilder-deutsch.mjs <Ordner der Originale> <Ordner mit ID.jpg der übrigen Karten>, dann #alle
+// Nach einer Textkorrektur nur einzelne deutsche Bilder erneuern (Originale: src/data/images/en):
+//   node tools/bilder-deutsch.mjs src/data/images/en, dann #nochmal=ID,ID; danach KARTEN in beiden sw.js erhöhen
 // Danach die ausgegebene Adresse im Browser öffnen; die Seite rechnet die Bilder um und
 // der Server schreibt sie nach src/data/images/. Mit #probe=ID,ID nur anzeigen.
 // Mit #en stattdessen die englischen Bilder nach src/data/images/en/ schreiben: Originale, nur Karten mit
 // Edison-Fassung bekommen den Text von 2010. Proben davon: #en&probe=ID,ID
 import { createServer } from 'node:http';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
@@ -48,16 +51,25 @@ createServer(async (req, res) => {
     await writeFile(join(root, `src/data/images/images-${out[1]}.js`), 'window.EDISON_IMAGES=window.EDISON_IMAGES||{};\n' + lines.join('\n') + '\n');
     console.log(`images-${out[1]}.js: ${lines.length} Bilder`); res.end('ok'); return;
   }
-  if (raw) {
+  {
     const put = req.method === 'POST' && req.url.match(/^\/karte\/(de|en)\/(\d+)$/), jpg = req.url.match(/^\/roh\/(\d+)\.jpg$/);
     if (put) {
       const parts = []; for await (const p of req) parts.push(p);
       const data = Buffer.concat(parts);
       if (data.toString('latin1', 8, 12) !== 'WEBP') { res.statusCode = 400; res.end(); return; }
+      if (put[1] === 'de') for (const i of [1, 2, 3]) { // Karte der fertigen Decks: eingebettetes Bild ersetzen
+        const file = join(root, `src/data/images/images-${i}.js`), old = readFileSync(file, 'utf8'), start = `window.EDISON_IMAGES["${put[2]}"]=`;
+        if (!old.includes(start)) continue;
+        writeFileSync(file, old.split('\n').map((l) => (l.startsWith(start) ? `${start}"data:image/webp;base64,${data.toString('base64')}";` : l)).join('\n'));
+        res.end('ok'); return;
+      }
       await writeFile(target(put[1], put[2]), data); res.end('ok'); return;
     }
-    if (jpg) { res.setHeader('Content-Type', 'image/jpeg'); res.end(await readFile(join(raw, jpg[1] + '.jpg')).catch(() => '')); return; }
-    if (req.url === '/ids.json') { // nur was noch fehlt, damit ein Abbruch nichts kostet
+    if (jpg) { // ohne eigenen Ordner reicht das englische Bild aus dem Projekt
+      const data = (raw && await readFile(join(raw, jpg[1] + '.jpg')).catch(() => null)) || await readFile(target('en', jpg[1])).catch(() => '');
+      res.setHeader('Content-Type', data.toString('latin1', 8, 12) === 'WEBP' ? 'image/webp' : 'image/jpeg'); res.end(data); return;
+    }
+    if (raw && req.url === '/ids.json') { // nur was noch fehlt, damit ein Abbruch nichts kostet
       const ids = [];
       for (const f of await readdir(raw)) { const id = f.match(/^(\d+)\.jpg$/)?.[1]; if (id && !((await exists(target('de', id))) && (await exists(target('en', id))))) ids.push(id); }
       res.end(JSON.stringify(ids)); return;

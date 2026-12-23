@@ -79,7 +79,7 @@
     'Side Deck: {0} Karten, maximal {1}.': 'Side Deck: {0} cards, maximum {1}.',
     'Extra Deck: "{0}" ist kein Fusions-/Synchromonster und gehört ins Main oder Side Deck.': 'Extra Deck: "{0}" is not a Fusion/Synchro Monster and belongs in the Main or Side Deck.',
     '"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra Deck, nicht ins Main/Side Deck.': '"{0}" is a Fusion/Synchro Monster and belongs in the Extra Deck, not the Main/Side Deck.',
-    '{0}: {1} Kopien insgesamt (Main+Extra+Side), maximal {2}': '{0}: {1} copies in total (Main+Extra+Side), maximum {2}',
+    '{0}: {1} Kopien insgesamt (Main+Extra+Side), maximal {2}': '{0}: {1} copies in total (Main+Extra+Side), maximum {2}', '{0}: {1} Kopie insgesamt (Main+Extra+Side), maximal {2}': '{0}: {1} copy in total (Main+Extra+Side), maximum {2}',
     'Karte {0}: nicht im geladenen Edison-Katalog vorhanden.': 'Card {0}: not in the loaded Edison catalog.',
     'Unbekannte Karte.': 'Unknown card.',
     '"{0}" ist kein Fusions-/Synchromonster und darf nicht ins Extra Deck.': '"{0}" is not a Fusion/Synchro Monster and cannot go in the Extra Deck.',

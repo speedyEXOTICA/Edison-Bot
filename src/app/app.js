@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v26';
+  var CACHE_NAME = 'edison-deck-v27';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
@@ -48,6 +48,10 @@
       var d = L.emptyDeck(T('Mein Edison-Deck')); d.id = uid();
       state.decks = [d]; state.activeId = d.id; saveDecks();
     }
+    // Früher importierte Decks: Nummern anderer Bildfassungen auf die des Katalogs umstellen
+    state.decks.forEach(function (d) {
+      ['main', 'extra', 'side'].forEach(function (z) { if (Array.isArray(d[z])) d[z] = d[z].map(L.catalogId); });
+    });
     if (!state.decks.some(function (d) { return d.id === state.activeId; })) state.activeId = state.decks[0].id;
   }
   function addDeck(deck, makeActive) {

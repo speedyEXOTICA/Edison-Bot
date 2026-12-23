@@ -57,8 +57,8 @@ try {
 if (!Array.isArray(presets)) presets = Object.values(presets);
 const cardName = (code) => cards[code]?.nameDe ?? cards[code]?.name ?? ('#' + code);
 const cardText = (code) => cards[code]?.descDe ?? cards[code]?.edison?.en ?? cards[code]?.desc ?? '';
-// Nur Katalogkarten haben ein Bild (german gesetzt); Spielmarken bekommen ein Symbol
-const imgOf = (code) => (cards[code]?.german ? globalThis.EdisonSprache.cardImage(code, '../data/images/') : null);
+// Spielmarken haben kein Bild, sie bekommen ein Symbol
+const imgOf = (code) => (cards[code]?.german && !(cards[code].type & 0x4000) ? globalThis.EdisonSprache.cardImage(code, '../data/images/') : null);
 
 function savedDecks() {
   try {
@@ -441,10 +441,11 @@ function attachHandPointer(el, index, code) {
       if (dragging && clone) { clone.style.left = ev.clientX + 'px'; clone.style.top = ev.clientY + 'px'; }
     };
     const up = (ev) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       el.style.opacity = '';
       document.querySelectorAll('.zone.drop-ok').forEach((z) => z.classList.remove('drop-ok'));
       if (clone) clone.remove();
+      if (ev.type === 'pointercancel') return; // vom System abgebrochen (z. B. Wischgeste, Anruf): nichts ausspielen
       if (!dragging) { // tap
         el.classList.add('lifted');
         setTimeout(() => el.classList.remove('lifted'), 900);
@@ -465,7 +466,7 @@ function attachHandPointer(el, index, code) {
         setTimeout(() => anchor.remove(), 50);
       } else render();
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
 }
 function highlightDropZones(acts) {

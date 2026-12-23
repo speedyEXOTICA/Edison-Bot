@@ -157,8 +157,17 @@
       };
     });
   }
+  // Diese Karten führt der Katalog unter der Nummer einer anderen Bildfassung; .ydk-Dateien
+  // aus anderen Programmen nennen die aufgedruckte: {aufgedruckt: Katalog}
+  var CATALOG_ID = {
+    4376658: 4376659, 18144506: 18144507, 18807108: 18807109, 19230407: 19230408, 23995346: 23995348, 27911549: 27911550,
+    31764353: 31764354, 35686187: 35686188, 39751093: 39751094, 45231177: 45231178, 46986414: 46986420, 56043446: 56043447,
+    64335804: 64335805, 68540058: 68540059, 73134081: 73134082, 74677422: 74677427, 80193355: 80193356, 80604091: 80604092,
+    81480460: 81480461, 83011277: 83011278, 83764718: 83764719, 84080938: 84080939, 84257639: 84257640, 90740329: 90740330
+  };
+  function catalogId(id) { return CATALOG_ID[id] || Number(id); }
   function toIdArray(a) {
-    return (Array.isArray(a) ? a : []).map(Number).filter(function (n) { return isFinite(n) && n > 0; });
+    return (Array.isArray(a) ? a : []).map(catalogId).filter(function (n) { return isFinite(n) && n > 0; });
   }
 
   /* ---------- Kartenarten ---------- */
@@ -245,7 +254,7 @@
       var label = c ? '"' + c.name + '"' : T('Karte {0}', id);
       if (counts[id] > limit) {
         var status = banStatusOf(id, banMap);
-        errors.push(T('{0}: {1} Kopien insgesamt (Main+Extra+Side), maximal {2}', label, counts[id], limit) +
+        errors.push(T(counts[id] === 1 ? '{0}: {1} Kopie insgesamt (Main+Extra+Side), maximal {2}' : '{0}: {1} Kopien insgesamt (Main+Extra+Side), maximal {2}', label, counts[id], limit) +
           (status ? ' (' + banLabel(status) + ')' : '') + '.');
       }
       if (!c && byId) errors.push(T('Karte {0}: nicht im geladenen Edison-Katalog vorhanden.', id));
@@ -414,7 +423,7 @@
       if (low === '!side' || low === '#side') { zone = 'side'; sawSection = true; return; }
       if (line[0] === '#' || line[0] === '!') return; // Kommentare
       var n = parseInt(line, 10);
-      if (isFinite(n) && n > 0 && /^\d+$/.test(line)) deck[zone].push(n);
+      if (isFinite(n) && n > 0 && /^\d+$/.test(line)) deck[zone].push(catalogId(n));
     });
     if (!sawSection && deck.main.length === 0) throw new Error(T('.ydk-Datei nicht erkannt: weder Abschnitte #main/#extra/!side noch Passcodes gefunden.'));
     return deck;
@@ -467,7 +476,7 @@
       if (/^(extra( deck)?)$/.test(low)) { zone = 'extra'; return; }
       if (/^(side( deck)?)$/.test(low)) { zone = 'side'; return; }
       if (low === '!side') { zone = 'side'; return; }
-      if (/^\d+$/.test(line)) { deck[zone].push(Number(line)); return; } // reiner Passcode
+      if (/^\d+$/.test(line)) { deck[zone].push(catalogId(line)); return; } // reiner Passcode
       var count = 1, name = line, m;
       if ((m = line.match(/^(\d+)\s*[x×]?\s+(.+)$/))) { count = Number(m[1]); name = m[2].trim(); }
       else if ((m = line.match(/^(.+?)\s*[x×]\s*(\d+)$/))) { name = m[1].trim(); count = Number(m[2]); }
@@ -507,7 +516,7 @@
     hypergeometricAtLeast: hypergeometricAtLeast, openingOdds: openingOdds,
     shuffle: shuffle, drawHand: drawHand,
     filterCards: filterCards, statLabel: statLabel, sortCards: sortCards,
-    toYdk: toYdk, parseYdk: parseYdk,
+    catalogId: catalogId, toYdk: toYdk, parseYdk: parseYdk,
     toTextDeck: toTextDeck, parseTextDeck: parseTextDeck,
     makeBackup: makeBackup, parseBackup: parseBackup
   };

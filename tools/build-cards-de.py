@@ -35,8 +35,8 @@ def main():
            for i in sorted(wanted) if i in german}
     for i, pairs in load(os.path.join(REPO, "tools", "korrekturen-de.json")).items():
         for wrong, right in pairs:
-            if i in out and wrong in out[i][1]:
-                out[i][1] = out[i][1].replace(wrong, right)
+            if i in out and any(wrong in part for part in out[i]):  # Name oder Text
+                out[i] = [part.replace(wrong, right) for part in out[i]]
             else:  # Quelle hat den Text geändert: Eintrag prüfen und ggf. löschen
                 print(f"Korrektur passt nicht mehr: {i} {wrong!r}")
     own = load(os.path.join(REPO, "tools", "eigene-uebersetzungen-de.json"))
