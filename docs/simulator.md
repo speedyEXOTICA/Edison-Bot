@@ -45,7 +45,7 @@ Sync-Build).
   freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
 - `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
 
-**Spielfeld ansehen:** Bei jeder Ketten-Frage (👁) und in jedem Fenster, das auf eine Antwort wartet,
+**Spielfeld ansehen:** Bei jeder Ketten-Frage und in jedem Fenster, das auf eine Antwort wartet,
 lässt sich die Frage wegklappen. Karten und Stapel sind dann nur zum Lesen da; „Kette beantworten“ oder
 „Zurück zur Frage“ holt sie mit der bisherigen Auswahl zurück.
 
