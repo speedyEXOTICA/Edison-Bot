@@ -28,7 +28,13 @@ Sync-Build).
 - **SEGOC und Early Trigger:** erst Pflicht-Auslöser, dann freiwillige, jeweils der Spieler am Zug
   zuerst; wurde ein Auslöser früher ausgelöst, kommt er zuerst, egal wem er gehört. Der Core kann das nur
   innerhalb eines Spielers, `tools/patch-core.mjs` ergänzt den Rest. Pflicht-Auslöser kommen auch dann
-  vor freiwilligen, wenn der freiwillige früher war; dafür fehlt ein Beleg.
+  vor freiwilligen, wenn der freiwillige früher war: „früher zuerst“ gilt nur innerhalb der Gruppe
+  ([Forum, Juni 2012](https://web.archive.org/web/20211017033702/http://duelistgroundz.com/index.php?/topic/145114-segoc-in-japan/),
+  [edisonformat.com, Regel 7](https://www.edisonformat.com/edison-rule-differences.html)). Ein
+  offizielles Beispiel von Konami wurde nicht gefunden. Dass „früher zuerst“ auch über beide Spieler
+  hinweg gilt, folgt [edisonformat.net](https://edisonformat.net/rules/compendium/SEGOC-And-Early-Trigger)
+  und [edisonrulings.org](https://edisonrulings.org/) (Sangan des Gegners als Tribut für Caius: Sangan
+  ist Glied 1, Caius Glied 2); die beiden anderen Quellen ordnen so nur die Effekte desselben Spielers.
 - **Endlosschleifen:** Kehrt im selben Zug exakt derselbe Spielstand wieder, ist dieselbe
   freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
 - `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
