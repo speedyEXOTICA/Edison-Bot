@@ -17,14 +17,14 @@ wählst du mit dem Schalter **DE | EN** oben rechts; Karten findest du immer mit
 ### Funktionen
 
 - **Deck Manager:** 3.674 Karten, Suche und Filter, Prüfung auf Edison-Legalität,
-  Statistiken, Starthand-Test, Import und Export
+  Statistiken, Starthand-Test, Import und Export, Decks per Link oder QR-Code teilen
 - **Simulator:** Duelle mit der EDOPro-Engine, 18 fertige Decks, Einzelspiel oder
-  Bo3-Match mit Side Deck
+  Bo3-Match mit Side Deck; ein unterbrochenes Duell lässt sich später fortsetzen
 - **Regeln von 2010:** 66 Karten wirken wie damals, nicht wie heute; dazu der alte Damage Step
   und das Verbot von Endlosschleifen
 - **Deutsch und Englisch:** Oberfläche, Kartennamen, Kartentexte, Kartenbilder, Abfragen und
   Protokoll im Duell. Im Simulator steht der Schalter im Startfenster und im Duellmenü (☰);
-  Umschalten beendet das laufende Duell
+  das laufende Duell geht danach weiter
 
 ### Auf iPhone oder iPad installieren
 
@@ -90,6 +90,8 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 ### Credits und Lizenz
 
 - Umsetzung von **Jipod**, übersetzt von **speedy**
+- Code dieses Projekts: AGPL-3.0-or-later, siehe [`LICENSE`](LICENSE). Kartennamen, Kartentexte und
+  Kartenbilder gehören nicht dazu, sie sind © Konami
 - Simulator, Engine und Kartenskripte (Project Ignis / EDOPro): AGPL-3.0, siehe
   [`NOTICE.md`](src/simulator/NOTICE.md) und [Lizenztext](src/simulator/LICENSE-AGPL-3.0.txt)
 - `ocgcore-wasm`: MIT
@@ -110,14 +112,14 @@ and English with **DE | EN** at the top right; you can always search by either c
 ### Features
 
 - **Deck manager:** 3,674 cards, search and filters, Edison legality check,
-  statistics, opening hand test, import and export
+  statistics, opening hand test, import and export, deck sharing by link or QR code
 - **Simulator:** duels powered by the EDOPro engine, 18 ready-made decks, single games or
-  best-of-three matches with a Side Deck
+  best-of-three matches with a Side Deck; interrupted duels can be resumed later
 - **2010 rules:** 66 cards work as they did back then, not as they do today; the old Damage Step
   and the ban on infinite loops are included
 - **German and English:** interface, card names, card texts, card images, duel prompts and duel
   log. In the simulator, the switch is in the start window and the duel menu (☰); changing the
-  language ends the current duel
+  language keeps the current duel going
 
 ### Install on iPhone or iPad
 
@@ -183,6 +185,8 @@ version numbers of the offline caches, see
 ### Credits and license
 
 - Created by **Jipod**, translated by **speedy**
+- Code of this project: AGPL-3.0-or-later, see [`LICENSE`](LICENSE). This does not cover card names,
+  card texts and card images, which are © Konami
 - Simulator, engine and card scripts (Project Ignis / EDOPro): AGPL-3.0, see
   [`NOTICE.md`](src/simulator/NOTICE.md) and the
   [license text](src/simulator/LICENSE-AGPL-3.0.txt)

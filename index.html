@@ -161,10 +161,13 @@
           <button id="exportText" class="btn ghost" data-en="Export text">Text exportieren</button>
           <button id="copyText" class="btn ghost" data-en="Copy text">Text kopieren</button>
         </div>
+        <div class="row wrap" style="margin:.6rem 0">
+          <button id="shareDeck" class="btn" data-en="Share deck by link">Deck per Link teilen</button>
+        </div>
         <label><span data-en="Import from file (.ydk, .txt, backup .json)">Aus Datei importieren (.ydk, .txt, Backup .json)</span>
           <input id="importFile" type="file" accept=".ydk,.txt,.json,text/plain,application/json">
         </label>
-        <label><span data-en="Or paste here (.ydk or text list)">Oder hier einfügen (.ydk oder Textliste)</span>
+        <label><span data-en="Or paste here (.ydk, text list or deck link)">Oder hier einfügen (.ydk, Textliste oder Deck-Link)</span>
           <textarea id="importText" rows="6" placeholder="#main&#10;12345678&#10;…&#10;oder:&#10;Main Deck&#10;3x Kartenname" data-en-placeholder="#main&#10;12345678&#10;…&#10;or:&#10;Main Deck&#10;3x card name"></textarea>
         </label>
         <div class="row">
@@ -235,6 +238,12 @@
     </article>
 
     <article class="panel">
+      <h2 data-en="Found a bug?">Fehler gefunden?</h2>
+      <p data-en="The button opens a form on GitHub with the version and browser already filled in. You see everything before you send it. You need a GitHub account, and reports are public.">Der Knopf öffnet ein Formular auf GitHub, in dem Version und Browser schon eingetragen sind. Du siehst alles, bevor du es abschickst. Du brauchst ein GitHub-Konto, und Meldungen sind öffentlich.</p>
+      <p><a id="reportBug" class="btn ghost" href="https://github.com/speedyEXOTICA/Edison-Bot/issues/new?template=fehler.yml" data-en="Report a bug">Fehler melden</a></p>
+    </article>
+
+    <article class="panel">
       <h2 data-en="Credits and licenses">Credits und Lizenzen</h2>
       <ul class="tight">
         <li data-en="Created by <strong>Jipod</strong>, translated by <strong>speedy</strong>.">Umsetzung von <strong>Jipod</strong>, übersetzt von <strong>speedy</strong>.</li>
@@ -267,6 +276,7 @@
 <script>EdisonSprache.apply(); EdisonSprache.images('src/data/images/');</script>
 <script src="src/app/aktualisieren.js"></script>
 <script src="src/app/logic.js"></script>
+<script src="src/app/qr.js"></script>
 <script src="src/app/app.js"></script>
 </body>
 </html>

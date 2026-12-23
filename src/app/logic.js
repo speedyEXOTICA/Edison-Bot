@@ -487,6 +487,50 @@
     return { deck: deck, unknown: unknown };
   }
 
+  /* ---------- Deck-Link ----------
+     #deck=1.<Main>.<Extra>.<Side>.<Name>: je Karte 4 Bytes (30 Bit Nummer, 2 Bit Anzahl) als
+     Base64 für Adressen. Der Teil hinter # bleibt im Browser und geht an keinen Server. */
+  var LINK = /#deck=1\.([\w-]*)\.([\w-]*)\.([\w-]*)\.([^\s#]*)/;
+  function toDeckHash(deck) {
+    function zone(ids) {
+      var groups = [], bytes = '';
+      (ids || []).forEach(function (id) {
+        var g = groups.find(function (x) { return x.id === Number(id) && x.n < 4; });
+        if (g) g.n++; else groups.push({ id: Number(id), n: 1 });
+      });
+      groups.forEach(function (g) {
+        bytes += String.fromCharCode((g.n - 1) << 6 | g.id >>> 24, g.id >>> 16 & 255, g.id >>> 8 & 255, g.id & 255);
+      });
+      return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    // Zeichen, die Nachrichten-Apps am Ende eines Links abschneiden, werden mit umschrieben
+    var name = encodeURIComponent(Array.from(String(deck.name || '')).slice(0, 60).filter(function (c) {
+      return !/^[\uD800-\uDFFF]$/.test(c); // halbe Emojis kann encodeURIComponent nicht umschreiben
+    }).join('')).replace(/[.!'()*~]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); });
+    return '#deck=1.' + [zone(deck.main), zone(deck.extra), zone(deck.side), name].join('.');
+  }
+  // Deck aus einem Link oder null; liest auch einen Link mitten in einer Nachricht
+  function parseDeckLink(text) {
+    var m = LINK.exec(String(text || ''));
+    if (!m) return null;
+    try {
+      var zones = m.slice(1, 4).map(function (part) {
+        var bytes = atob(part.replace(/-/g, '+').replace(/_/g, '/')), ids = [];
+        if (bytes.length % 4) throw new Error('Länge');
+        for (var i = 0; i < bytes.length; i += 4) {
+          var id = (bytes.charCodeAt(i) & 63) * 16777216 + (bytes.charCodeAt(i + 1) << 16 | bytes.charCodeAt(i + 2) << 8 | bytes.charCodeAt(i + 3));
+          for (var n = bytes.charCodeAt(i) >> 6; n >= 0; n--) if (id) ids.push(catalogId(id));
+        }
+        if (ids.length > 200) throw new Error('zu groß');
+        return ids;
+      });
+      if (!zones[0].length && !zones[1].length && !zones[2].length) return null;
+      var deck = emptyDeck(decodeURIComponent(m[4]).trim().slice(0, 120) || T('Geteiltes Deck'));
+      deck.main = zones[0]; deck.extra = zones[1]; deck.side = zones[2];
+      return deck;
+    } catch (e) { return null; }
+  }
+
   /* ---------- JSON-Backup ---------- */
   function makeBackup(decks) {
     return { app: 'edison-deck-manager', version: 1, exportedAt: new Date().toISOString(), decks: decks || [] };
@@ -509,6 +553,7 @@
     normalizeCards: normalizeCards, cardsById: cardsById,
     normalizeBanlist: normalizeBanlist, banStatusOf: banStatusOf, banLabel: banLabel, label: label, copyLimitOf: copyLimitOf,
     normalizePresets: normalizePresets,
+    toDeckHash: toDeckHash, parseDeckLink: parseDeckLink,
     isExtraDeckCard: isExtraDeckCard, isMonster: isMonster, cardKind: cardKind,
     emptyDeck: emptyDeck, cloneDeck: cloneDeck, countCopies: countCopies, grouped: grouped,
     validateDeck: validateDeck, canAdd: canAdd, deckStats: deckStats,

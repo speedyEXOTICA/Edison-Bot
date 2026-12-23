@@ -23,4 +23,16 @@
       });
     }
   };
+
+  // „Fehler melden“: öffnet das Formular auf GitHub, Version und Browser sind schon eingetragen.
+  // Gesendet wird erst, wenn die Person es dort selbst abschickt.
+  var FORM = 'https://github.com/speedyEXOTICA/Edison-Bot/issues/new?template=fehler.yml';
+  root.EdisonUpdate.reportLink = function (a) {
+    a.href = FORM; a.target = '_blank'; a.rel = 'noopener';
+    var stores = 'caches' in root ? caches.keys().catch(function () { return []; }) : Promise.resolve([]);
+    stores.then(function (names) {
+      var version = names.filter(function (n) { return /^edison-(deck|sim)-v/.test(n); }).join(', ');
+      a.href = FORM + '&version=' + encodeURIComponent(version || 'online') + '&geraet=' + encodeURIComponent(navigator.userAgent);
+    });
+  };
 })(window);

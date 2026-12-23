@@ -173,6 +173,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     lp: [startingLP, startingLP], turn: 0, turnPlayer: 0, phase: 0,
     winner: null, winReason: null, pending: null, ended: false, events: [],
     coreVersion: lib.getVersion(), flags,
+    seed: s, choices: [], // Startwert und alle Antworten: damit lässt sich das Duell genau nachspielen
     _hint: null, _actionSeq: 0, _chain: 0, _endDiscard: false,
   };
 
@@ -588,6 +589,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       else if (a.kind === 'sort') perViewer = a.secret.map((secret) => (secret ? tr('Als Nächstes: {0}', tr('verdeckte Karte')) : label));
       else if (a.secret) perViewer = a.secret.map((secret) => (secret ? tr(a.kind === 'select' ? 'Auswählen: {0}' : 'Abwählen: {0}', secretLabel(a)) : label));
     }
+    duel.choices.push(choice.cancel ? { cancel: true } : choice.selection ? { selection: choice.selection } : { actionId: choice.actionId });
     const line = (text) => `S${p.player + 1} ▸ ${text}`;
     pushLog(line(label), perViewer?.map(line));
     if (part !== undefined) {
@@ -661,6 +663,21 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       if (selection) choice = { selection };
     }
     return duel.respond(choice);
+  };
+
+  // Kurzer Prüfwert des Spielstands, unabhängig von der Sprache
+  duel.fingerprint = () => {
+    const p = duel.pending;
+    const text = [duel.turn, duel.turnPlayer, ...duel.lp, log.length, duel.ended, p && [p.actions.length, p.multi?.options.length, boardKey(p)]].join('|');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    return h >>> 0;
+  };
+  // Gespeichertes Duell nachspielen (gleiche Decks, gleicher seed). Führt es nicht zum selben Stand,
+  // etwa weil sich Karten oder Regeln geändert haben, ist es nicht fortsetzbar.
+  duel.replay = (choices, fingerprint) => {
+    for (const choice of choices) duel.respond(choice);
+    if (duel.fingerprint() !== fingerprint) throw new Error('Spielstand weicht ab');
   };
 
   duel.destroy = () => lib.destroyDuel(handle);

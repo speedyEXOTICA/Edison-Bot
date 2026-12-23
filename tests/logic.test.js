@@ -213,3 +213,29 @@ test('Edison-Fassungen von 2010 überlagern die heutigen Texte', () => {
   assert.doesNotMatch(brionac.desc + brionac.descEn, /nur einmal pro Spielzug|once per turn/);
   assert.equal(all.filter((c) => c.edisonNote).length, Object.keys(errata).length);
 });
+
+test('Deck-Link: hin und zurück, auch mitten in einer Nachricht', () => {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/catalog', f), 'utf8'));
+  const sorted = (d) => ['main', 'extra', 'side'].map((z) => d[z].slice().sort());
+  for (const p of read('presets.json')) {
+    const deck = { name: 'Test (ü) 🐸 1.0!', main: p.main, extra: p.extra, side: p.side };
+    const hash = L.toDeckHash(deck);
+    assert.ok(hash.length < 700 && /^#deck=1\.[\w.%-]+$/.test(hash), hash);
+    const back = L.parseDeckLink('Schau mal: https://bot.example/' + hash + ' :)');
+    assert.equal(back.name, deck.name);
+    assert.deepEqual(sorted(back), sorted(deck));
+  }
+  const five = L.parseDeckLink(L.toDeckHash({ name: '', main: Array(5).fill(123456), extra: [], side: [] }));
+  assert.equal(five.main.length, 5);
+  assert.ok(five.name);
+  assert.ok(L.toDeckHash({ name: '\ud83d', main: [1] }));
+  for (const bad of ['', '#deck=', '#deck=1....', '#deck=1.abc...x', '#deck=1.AAAAAQ...%E0', '#main\n123']) assert.equal(L.parseDeckLink(bad), null, bad);
+});
+
+test('QR-Code: geprüfter Stand (mit dem QR-Leser von macOS gelesen)', () => {
+  require('../src/app/qr.js');
+  const hash = (text) => require('node:crypto').createHash('sha1').update(EdisonQR.matrix(text).map((r) => r.map(Number).join('')).join()).digest('hex');
+  assert.equal(EdisonQR.matrix('a').length, 21);
+  assert.equal(hash('https://bot.example/#deck=' + 'AbC9-_xZ'.repeat(40)), '4fb68656f68e3965ba671549a8cabf790b6c1258');
+  assert.throws(() => EdisonQR.matrix('a'.repeat(3000)), /zu lang/);
+});

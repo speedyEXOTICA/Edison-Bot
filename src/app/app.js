@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v29';
+  var CACHE_NAME = 'edison-deck-v30';
   var KARTEN = 'edison-karten-3'; // Bildspeicher, gleich wie in sw.js
   var PRESET_TOKENS = [15341822, 15341823, 44330099]; // Spielmarken, die Karten der fertigen Decks erzeugen
   var LS_DECKS = 'edison-decks-v1';
@@ -266,6 +266,56 @@
     openedFrom = null;
   }
 
+  function openDialog(html, focusId) { // eigener Inhalt im Fenster der Kartendetails
+    $('modalBody').innerHTML = html;
+    openedFrom = { el: document.activeElement, id: 0 };
+    $('cardModal').hidden = false;
+    $(focusId).focus({ preventScroll: true });
+  }
+
+  /* ---------- Deck per Link teilen ---------- */
+  function openShare() {
+    var deck = activeDeck();
+    if (!deck || !(deck.main.length + deck.extra.length + deck.side.length)) { toast(T('Das Deck ist leer.')); return; }
+    var link = new URL('./', location.href).href + L.toDeckHash(deck);
+    openDialog('<h2 id="modalName">' + T('Deck teilen') + '</h2><p>' + esc(deck.name) + '</p>' +
+      '<div class="qr" role="img" aria-label="' + T('QR-Code mit dem Deck-Link') + '">' + window.EdisonQR.svg(link) + '</div>' +
+      '<p class="hint">' + T('Mit der Kamera scannen oder den Link schicken. Das Deck steckt im Link selbst und wird nirgends hochgeladen.') + '</p>' +
+      '<input id="shareLink" readonly aria-label="' + T('Deck-Link') + '" value="' + esc(link) + '">' +
+      '<div class="row wrap" style="margin-top:.8rem"><button class="btn" id="shareCopy">' + T('Link kopieren') + '</button>' +
+      (navigator.share ? '<button class="btn ghost" id="shareSend">' + T('Teilen …') + '</button>' : '') + '</div>', 'shareCopy');
+    $('shareCopy').onclick = function () {
+      function byHand() { $('shareLink').select(); toast(T('Kopieren fehlgeschlagen: Der Link ist markiert, kopiere ihn von Hand.')); }
+      if (!navigator.clipboard) { byHand(); return; }
+      navigator.clipboard.writeText(link).then(function () { toast(T('Link kopiert.')); }, byHand);
+    };
+    if ($('shareSend')) $('shareSend').onclick = function () {
+      navigator.share({ title: deck.name, url: link }).catch(function () { /* abgebrochen */ });
+    };
+  }
+  // Geteiltes Deck erst zeigen, dann auf Wunsch übernehmen
+  function openShared() {
+    if (location.hash.indexOf('#deck=') !== 0) return;
+    var deck = L.parseDeckLink(location.hash);
+    history.replaceState(null, '', location.pathname + location.search); // sonst erscheint es bei jedem Neuladen wieder
+    if (!deck) { toast(T('Der Deck-Link ist unvollständig oder beschädigt.')); return; }
+    var v = L.validateDeck(deck, state.byId, state.banMap);
+    function list(title, ids) {
+      return ids.length ? '<h3>' + title + ' (' + ids.length + ')</h3><ul class="shared-list">' + L.grouped(ids, state.byId).map(function (g) {
+        return '<li>' + g.count + '× ' + esc(g.card ? g.card.name : T('Karte {0}', g.id)) + '</li>';
+      }).join('') + '</ul>' : '';
+    }
+    openDialog('<h2 id="modalName">' + T('Geteiltes Deck') + '</h2><p><strong>' + esc(deck.name) + '</strong></p>' +
+      '<p class="hint">' + (v.legal ? '✅ ' + T('Edison-legal.') : '⚠️ ' + problems(v)) + '</p>' +
+      '<div class="row wrap"><button class="btn" id="sharedAdd">' + T('In meine Decks kopieren') + '</button>' +
+      '<button class="btn ghost" data-close>' + T('Nicht übernehmen') + '</button></div>' +
+      list('Main', deck.main) + list('Extra', deck.extra) + list('Side', deck.side), 'sharedAdd');
+    $('sharedAdd').onclick = function () {
+      closeCard(); addDeck(deck, true); switchTab('decks');
+      toast(T('"{0}" ist jetzt in deinen Decks.', deck.name));
+    };
+  }
+
   /* ---------- Decks ---------- */
   function renderDeckSelect() {
     $('deckSelect').innerHTML = state.decks.map(function (d) {
@@ -414,8 +464,9 @@
         toast(T(decks.length === 1 ? 'Backup wiederhergestellt: {0} Deck hinzugefügt.' : 'Backup wiederhergestellt: {0} Decks hinzugefügt.', decks.length));
         return;
       }
-      var deck, unknown = [];
-      if (/#main|#extra|!side/i.test(trimmed) || /^\d{5,}$/m.test(trimmed)) {
+      var deck = L.parseDeckLink(trimmed), unknown = [];
+      if (deck) { /* Deck-Link */ }
+      else if (/#main|#extra|!side/i.test(trimmed) || /^\d{5,}$/m.test(trimmed)) {
         deck = L.parseYdk(trimmed);
         if (sourceName) deck.name = sourceName.replace(/\.(ydk|txt)$/i, '');
       } else {
@@ -474,7 +525,7 @@
     var images = S.lang === 'en'
       ? ['./src/data/images/en/images-1.js', './src/data/images/en/images-2.js', './src/data/images/en/images-3.js']
       : ['./src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js'];
-    return images.concat(['./', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/app.js',
+    return images.concat(['./', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/qr.js', './src/app/app.js',
       './manifest.webmanifest', './icon.svg',
       './src/simulator/index.html', './src/simulator/app.js', './src/simulator/style.css',
       './src/simulator/credits.html', './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/chain-mode.js',
@@ -696,6 +747,7 @@
           function () { $('importText').value = text; toast(T('Kopieren fehlgeschlagen: Der Text steht jetzt im Importfeld.')); });
       } else { $('importText').value = text; toast(T('Der Text steht jetzt im Importfeld (kopiere ihn von dort).')); }
     });
+    $('shareDeck').addEventListener('click', openShare);
     $('importPaste').addEventListener('click', function () {
       importDeckText($('importText').value, null);
     });
@@ -716,6 +768,7 @@
       readFile($('backupImport'), function (text) { importDeckText(text, null); });
     });
 
+    window.EdisonUpdate.reportLink($('reportBug'));
     $('offlinePrepare').addEventListener('click', prepareOffline);
     $('offlineVerify').addEventListener('click', verifyOffline);
   }
@@ -732,6 +785,8 @@
   loadData().then(function () {
     populateFilterOptions();
     renderAll();
+    openShared();
+    window.addEventListener('hashchange', openShared); // Link angetippt, während die App offen ist
   });
   $('updateReload').addEventListener('click', function () { location.reload(); });
   window.EdisonUpdate.watch(function () { $('updateBar').hidden = false; });

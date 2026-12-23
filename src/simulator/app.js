@@ -68,6 +68,25 @@ function savedDecks() {
   } catch { return []; }
 }
 
+/* ---------------- Laufendes Duell merken ---------------- */
+// Gespeichert werden Startwert, Decks und alle Antworten; beim Fortsetzen spielt die Engine sie nach.
+const LS_DUEL = 'edison-duel-v1';
+let saving = false; // das Duell hinter dem Startfenster wird nicht gespeichert
+function saveDuel(surrendered = false) {
+  if (!saving || !duel) return;
+  try {
+    localStorage.setItem(LS_DUEL, JSON.stringify({ v: 1, seed: duel.seed.map(String), human, my: myDeckDef, bot: botDeckDef, match,
+      first: setupChoice.first, choices: duel.choices, check: duel.fingerprint(), turn: duel.turn, surrendered }));
+  } catch { /* Speicher voll oder gesperrt: dann ohne Fortsetzen */ }
+}
+function savedDuel() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_DUEL));
+    return s?.v === 1 && s.seed.length === 4 && s.my.main.length && s.bot.main.length && s.match.decks.length === 2 && Array.isArray(s.choices) ? s : null;
+  } catch { return null; }
+}
+function forgetDuel() { saving = false; try { localStorage.removeItem(LS_DUEL); } catch { /* egal */ } }
+
 /* ---------------- App-Status ---------------- */
 let duel = null, human = 0, bot = 1;
 let myDeckDef = null, botDeckDef = null;      // {name, main, extra, side}
@@ -786,6 +805,7 @@ async function doRespond(choice) {
   selection = new Set();
   try {
     duel.respond(choice);
+    saveDuel();
     render();
     await playEvents(duel.drainEvents());
     if (run !== runId) return;
@@ -829,6 +849,7 @@ async function runBot() {
     captureRects();
     if (autoPass) duel.respond(autoPass);
     else duel.botStep();
+    saveDuel();
     render();
     await playEvents(duel.drainEvents());
     if (run !== runId) return;
@@ -942,14 +963,16 @@ function openSetup() {
   if (globalThis.EdisonUpdate.ready) { location.reload(); return; }
   // Vorwahl: letzte Auswahl, dann das aktive Deck aus dem Deck Manager, dann das erste spielbare
   // eigene. Nicht spielbare (z. B. ein leeres neues Deck) würden den Start blockieren.
-  const saved = savedDecks(), active = saved.findIndex((d) => d.id && d.id === localStorage.getItem('edison-active-deck-v1'));
-  const mySel = [setupChoice.my, 'saved:' + active, ...saved.map((_, i) => 'saved:' + i)]
+  const saved = savedDuel(), decks = savedDecks(), active = decks.findIndex((d) => d.id && d.id === localStorage.getItem('edison-active-deck-v1'));
+  const mySel = [setupChoice.my, 'saved:' + active, ...decks.map((_, i) => 'saved:' + i)]
     .find((v) => v && !validatePlayable(resolveDeck(v))) ?? 'preset:1';
   $('setupCard').className = 'modal-card';
   $('setupCard').style.width = 'min(96vw,640px)';
   $('setupCard').innerHTML = `
     <h2>${T('⚔ Edison-Duell')}</h2>
     <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Bilder der Presets auch offline.')}</p>
+    ${saved ? `<div class="row" style="margin-top:0"><button class="big-btn primary" id="setupResume">${T('▶ Duell fortsetzen')}</button></div>
+    <p style="color:var(--mut);margin:.3rem 0 .9rem">${esc(T('{0} gegen {1} · Zug {2}. Ein neues Duell ersetzt es.', saved.my.name, saved.bot.name, saved.turn))}</p>` : ''}
     <div class="setup-grid">
       <div><label>${T('Dein Deck')}</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
       <div><label>${T('Deck des Bots')}</label><select id="setupBot">${presets.map((d, i) =>
@@ -967,7 +990,7 @@ function openSetup() {
     </div>
     <div id="setupErr" style="color:#ff8a8a;font-weight:700;margin-top:.6rem"></div>
     <div class="row">
-      <button class="big-btn primary" id="setupStart" style="font-size:1.15rem;padding:.8rem 2rem">${T('Duell starten')}</button>
+      <button class="big-btn ${saved ? '' : 'primary'}" id="setupStart" style="font-size:1.15rem;padding:.8rem 2rem">${T('Duell starten')}</button>
       <a href="../../index.html"><button class="big-btn">Deck Manager</button></a>
       <a href="credits.html"><button class="big-btn">Credits</button></a>
     </div>`;
@@ -983,6 +1006,7 @@ function openSetup() {
     try { sessionStorage.setItem('edison-setup', JSON.stringify(choice)); } catch { /* egal */ }
     globalThis.EdisonSprache.set(v);
   });
+  if (saved) $('setupResume').onclick = () => { $('setup').hidden = true; resumeDuel(saved); };
   $('setupStart').onclick = async () => {
     myDeckDef = resolveDeck($('setupMy').value);
     botDeckDef = resolveDeck($('setupBot').value);
@@ -1006,8 +1030,14 @@ function validatePlayable(deck) {
   if (missing.length) return T('Von der Engine nicht unterstützte Karten: {0}', missing.slice(0, 3).join(', '));
   return null;
 }
-async function startGame(first) {
+async function resumeDuel(saved) {
+  ({ my: myDeckDef, bot: botDeckDef, match } = saved);
+  setupChoice = { ...setupChoice, first: saved.first, bo3: match.bo3 };
+  await startGame(saved.human === 0 ? 'me' : 'bot', { saved });
+}
+async function startGame(first, { saved = null, demo = false } = {}) {
   const run = ++runId;
+  saving = false;
   closeModal(); closeSheet();
   if (duel) { try { duel.destroy(); } catch { /* bereits geschlossen */ } }
   duel = null; // sonst nimmt das beendete Duell noch Eingaben an, bis das neue geladen ist
@@ -1018,13 +1048,25 @@ async function startGame(first) {
   $('btnPause').textContent = '⏸';
   const deckA = human === 0 ? myDeckDef : botDeckDef;
   const deckB = human === 0 ? botDeckDef : myDeckDef;
-  const fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB });
+  const fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed: saved?.seed.map(BigInt) });
   if (run !== runId) { fresh.destroy(); return; }
+  if (saved) {
+    try { fresh.replay(saved.choices, saved.check); } catch (e) {
+      console.warn('Duell nicht fortsetzbar:', e.message);
+      fresh.destroy(); forgetDuel();
+      openSetup();
+      $('setupErr').textContent = T('Das gespeicherte Duell passt nicht mehr zu dieser Fassung der App und lässt sich nicht fortsetzen.');
+      return;
+    }
+    dispLp = [...fresh.lp];
+  }
   duel = fresh;
+  saving = !demo; saveDuel(saved?.surrendered);
+  if (saved?.surrendered) { duel.winner = bot; duel.ended = true; duel.log.push(T('Du hast aufgegeben.')); }
   duel.drainEvents();
   render();
   busy = true;
-  await banner(match.bo3 ? T('Spiel {0}', match.game) : T('Duell!'), 800);
+  await banner(saved ? T('Duell fortgesetzt') : match.bo3 ? T('Spiel {0}', match.game) : T('Duell!'), 800);
   if (run !== runId) return;
   await runBot();
   if (run !== runId) return;
@@ -1040,6 +1082,8 @@ function checkGameOver() {
   // Der Core meldet ein Unentschieden als Sieger 2; dann bekommt niemand einen Punkt
   if (match.bo3 && duel.winner === human) match.wins[0]++;
   if (match.bo3 && duel.winner === bot) match.wins[1]++;
+  // Zwischen zwei Spielen eines Matches bleibt das beendete Spiel gespeichert: dort geht es zum Side Deck weiter
+  if (!match.bo3 || match.wins.includes(2)) forgetDuel();
   render();
   showResult();
 }
@@ -1189,13 +1233,21 @@ $('btnMenu').onclick = () => {
       <button class="big-btn" id="mLang" lang="${otherLang}">🌐 ${otherLang === 'en' ? 'English' : 'Deutsch'}</button>
       <a href="../../index.html"><button class="big-btn" style="width:100%">Deck Manager</button></a>
       <a href="credits.html"><button class="big-btn" style="width:100%">${T('Credits und Lizenzen')}</button></a>
+      <a id="mReport"><button class="big-btn" style="width:100%">${T('Fehler melden')}</button></a>
       <button class="big-btn primary" id="mClose">${T('Zurück zum Duell')}</button>
     </div>`);
   $('mClose').onclick = closeModal;
-  $('mLang').onclick = () => confirmEnd(T('Sprache wechseln?'), T('Ja, wechseln'), () => globalThis.EdisonSprache.set(otherLang));
-  $('mSetup').onclick = () => confirmEnd(T('Neues Duell beginnen?'), T('Ja, neues Duell'), () => { runId++; openSetup(); });
+  globalThis.EdisonUpdate.reportLink($('mReport'));
+  $('mLang').onclick = () => { // lädt die Seite neu, danach geht das gespeicherte Duell weiter
+    const change = () => globalThis.EdisonSprache.set(otherLang);
+    if (!savedDuel()) { confirmEnd(T('Sprache wechseln?'), T('Ja, wechseln'), change); return; }
+    try { sessionStorage.setItem('edison-resume', '1'); } catch { /* dann über das Startfenster */ }
+    change();
+  };
+  $('mSetup').onclick = () => confirmEnd(T('Neues Duell beginnen?'), T('Ja, neues Duell'), () => { runId++; forgetDuel(); openSetup(); });
   $('mSurrender').onclick = () => confirmEnd(T('Wirklich aufgeben?'), T('Ja, aufgeben'), () => {
     if (duel && !duel.ended) {
+      saveDuel(true); // vor dem Beenden: der Prüfwert gilt für den nachgespielten Stand
       duel.winner = bot; duel.ended = true;
       duel.log.push(T('Du hast aufgegeben.'));
       render(); checkGameOver();
@@ -1223,5 +1275,7 @@ if ('serviceWorker' in navigator) {
 myDeckDef = { ...presets[1] };
 botDeckDef = { ...presets[0] };
 $('loading').classList.add('done');
-await startGame('me');
-openSetup();
+let resume = null;
+try { resume = sessionStorage.getItem('edison-resume') && savedDuel(); sessionStorage.removeItem('edison-resume'); } catch { /* egal */ }
+if (resume) await resumeDuel(resume);
+else { await startGame('me', { demo: true }); openSetup(); }

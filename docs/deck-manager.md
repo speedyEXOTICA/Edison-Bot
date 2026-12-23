@@ -7,6 +7,7 @@ Statische App ohne Build und ohne Abhängigkeiten.
 | `index.html` | Seite, muss im Hauptordner liegen |
 | `src/app/app.js` | Oberfläche |
 | `src/app/logic.js` | reine Logik ohne Browser, deshalb direkt testbar |
+| `src/app/qr.js` | QR-Code für Deck-Links |
 | `src/app/styles.css` | Gestaltung |
 | `sw.js` | Offline-Speicher, muss im Hauptordner liegen |
 
@@ -43,6 +44,9 @@ im Wörterbuch; `tests/sprache.test.mjs` meldet fehlende.
 - **Decks:** mehrere Decks; Prüfung auf Main 40–60, Extra und Side bis 15 (Fusion/Synchro auch im Side Deck), Kopien über
   Main, Extra und Side zusammen; Statistiken, Starthand-Test, Wahrscheinlichkeiten
 - **Import und Export:** `.ydk`, Text (mit englischen Namen) und JSON-Backup aller Decks
+- **Deck-Link:** `#deck=1.<Main>.<Extra>.<Side>.<Name>`, siehe `toDeckHash` in `logic.js`; das Deck steckt im Link,
+  der Teil hinter `#` geht an keinen Server. Wer den Link öffnet, sieht das Deck und entscheidet dann
+- **Fehler melden:** öffnet `.github/ISSUE_TEMPLATE/fehler.yml` mit Version und Browser
 - **Presets:** 18 Decks ansehen, kopieren, exportieren
 
 Decks liegen im `localStorage` des Browsers. Sie sind an die Webadresse gebunden: Bei einem

@@ -29,7 +29,7 @@ Yu-Gi-Oh!, Kartennamen und Kartentexte sind © Konami Holdings Corporation.
 
 ## Code dieses Prototyps
 
-`src/simulator/`, `src/data/engine/`, `tests/`, `tools/` — veröffentlicht unter **AGPL-3.0-or-later**
+`src/app/`, `src/simulator/`, `src/data/engine/`, `tests/`, `tools/` — veröffentlicht unter **AGPL-3.0-or-later**
 (wie der Core, an den er gebunden ist). Wird die fertige App veröffentlicht
 (GitHub Pages usw.), verlangt die AGPL, den zugehörigen Quellcode des
 gesamten kombinierten Werks anzubieten: Das App-Repository und diese

@@ -9,6 +9,11 @@
   var KEY = 'edison-sprache';
   var EN = {
     /* ---------- Deck Manager ---------- */
+    'Geteiltes Deck': 'Shared deck', 'Das Deck ist leer.': 'The deck is empty.', 'Deck teilen': 'Share deck', 'QR-Code mit dem Deck-Link': 'QR code with the deck link',
+    'Mit der Kamera scannen oder den Link schicken. Das Deck steckt im Link selbst und wird nirgends hochgeladen.': 'Scan it with a camera or send the link. The deck is stored in the link itself and is not uploaded anywhere.',
+    'Deck-Link': 'Deck link', 'Link kopieren': 'Copy link', 'Teilen …': 'Share …', 'Link kopiert.': 'Link copied.',
+    'Kopieren fehlgeschlagen: Der Link ist markiert, kopiere ihn von Hand.': 'Copying failed: the link is selected, please copy it manually.',
+    'Der Deck-Link ist unvollständig oder beschädigt.': 'The deck link is incomplete or damaged.', 'Nicht übernehmen': 'Don’t copy', '"{0}" ist jetzt in deinen Decks.': '"{0}" is now in your decks.',
     'Fehler beim Laden der Daten: {0}': 'Error loading data: {0}',
     '⚠️ Dev-Beispieldaten ({0} erfundene Karten)': '⚠️ Dev sample data ({0} made-up cards)',
     '{0} Edison-Karten · {1} auf der Banlist · {2} Presets': '{0} Edison cards · {1} on the ban list · {2} presets',
@@ -152,7 +157,9 @@
     'Dein Zug': 'Your turn', 'Zug des Gegners': "Opponent's turn", 'Kopf': 'Heads', 'Zahl': 'Tails', 'Fehler: {0}': 'Error: {0}',
     'Aktivieren?': 'Activate?', 'Ja, aktivieren': 'Yes, activate', 'Angriff': 'Attack', 'Verdeckter Angriff': 'Face-down Attack', 'Verteidigung': 'Defense', 'Verdeckte Verteidigung': 'Face-down Defense',
     'Wähle': 'Choose', 'Nenne eine Karte': 'Declare a card', 'Kartenname suchen…': 'Search card name…', 'Keine passende Karte im unterstützten Kartenpool.': 'No matching card in the supported card pool.', 'Deine Decks': 'Your decks', 'Edison-Presets': 'Edison presets',
-    '⚔ Edison-Duell': '⚔ Edison Duel',
+    '⚔ Edison-Duell': '⚔ Edison Duel', 'Fehler melden': 'Report a bug', 'Duell fortgesetzt': 'Duel resumed', '▶ Duell fortsetzen': '▶ Resume duel',
+    '{0} gegen {1} · Zug {2}. Ein neues Duell ersetzt es.': '{0} vs. {1} · Turn {2}. Starting a new duel replaces it.',
+    'Das gespeicherte Duell passt nicht mehr zu dieser Fassung der App und lässt sich nicht fortsetzen.': 'The saved duel no longer matches this version of the app and cannot be resumed.',
     'EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Bilder der Presets auch offline.': 'EDOPro engine offline · 2010 rules (MR1, Ignition Priority) · heuristic bot, not tournament level · preset images also work offline.',
     'Dein Deck': 'Your deck', 'Deck des Bots': "Bot's deck", 'Wer beginnt?': 'Who goes first?', '🎲 Zufall': '🎲 Random', 'Ich': 'Me', 'Format': 'Format', 'Einzelspiel': 'Single duel',
     'Bo3-Match + Side': 'Bo3 match + Side', 'Duell starten': 'Start duel', '🎲 Du beginnst': '🎲 You go first', '🎲 Der Bot beginnt': '🎲 The bot goes first',

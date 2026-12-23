@@ -33,6 +33,10 @@ Sync-Build).
 Der Verlierer bestimmt, wer beginnt; der Bot beginnt dann selbst. Nach einem Unentschieden
 entscheidet der Zufall. Das ist eine Festlegung dieses Projekts, keine belegte Turnierregel.
 
+**Fortsetzen:** `localStorage['edison-duel-v1']` hält Startwert, Decks und alle Antworten. `duel.replay`
+spielt sie nach und vergleicht den Spielstand mit `duel.fingerprint()`. Weicht er ab (z. B. nach einem
+Update der Kartenskripte), wird das Duell verworfen.
+
 ## Engine verwenden
 
 ```js
@@ -62,6 +66,7 @@ vorab geladen sein, weil der Sync-Core sofort eine Antwort braucht.
 | `tests/damage-step.test.mjs` | Erlaubte Karten je Zeitfenster und Reihenfolge der Ketten im Damage Step |
 | `tests/schleifen.test.mjs` | Verbot von Endlosschleifen |
 | `tests/auswahl.test.mjs` | Ansagen, Zonen, Reihenfolge, Zählmarken, Doppeltribut; Zufallsduelle mit dem ganzen Kartenpool |
+| `tests/fortsetzen.test.mjs` | Nachgespielte Duelle führen zum selben Stand, auch in der anderen Sprache |
 | `tests/protokoll.test.mjs` | Protokoll und Auswahl nennen keine verdeckten Gegnerkarten |
 | `tests/headless-presets.mjs` | ganze Duelle Bot gegen Bot: `node tests/headless-presets.mjs 3000 42` |
 

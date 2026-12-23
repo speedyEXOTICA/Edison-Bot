@@ -1,0 +1,32 @@
+name: Fehler melden · Report a bug
+description: Etwas funktioniert nicht oder ist falsch · Something is broken or wrong
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Diese Meldung ist öffentlich. Bitte keine persönlichen Daten eintragen.
+        This report is public. Please do not enter personal information.
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert? · What happened?
+      description: Bei Karten bitte den Namen nennen · For cards, please include the name
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie kommt man dorthin? · Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Trägt die App ein · Filled in by the app
+  - type: input
+    id: geraet
+    attributes:
+      label: Browser
+      description: Trägt die App ein, kannst du löschen · Filled in by the app, feel free to delete
