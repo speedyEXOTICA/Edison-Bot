@@ -11,6 +11,7 @@ const C = {
   ICARUS: 53567095, DELTA_CROW: 59839761, GEMINI_SPARK: 33846209,
   HERO_BLAST: 37412656, CALL: 97077563, RITE: 30450531, GOTTOMS: 13504844,
   NECRO_GARDNA: 4906301, LIGHT_MIRROR: 53341729,
+  WABOKU: 12607053, LIFE_BARRIER: 88789641, SPIRIT_BARRIER: 53239672,
 };
 // Antworten auf Beschwörungen: wichtiges Fenster auch bei leerer Kette.
 const SUMMON_RESPONSE = new Set([C.BOTTOMLESS, C.TORRENTIAL, C.SOLEMN, C.OPPRESSION,
@@ -18,6 +19,8 @@ const SUMMON_RESPONSE = new Set([C.BOTTOMLESS, C.TORRENTIAL, C.SOLEMN, C.OPPRESS
 // Antworten im Kampf: Fenster im Battle Step / bei Angriffsdeklaration.
 const BATTLE_RESPONSE = new Set([C.MIRROR, C.PRISON, C.BOOK, C.ECON, C.SHRINK,
   C.KALUT, C.HONEST, C.NECRO_GARDNA, C.ICARUS, C.GEMINI_SPARK, C.HERO_BLAST, C.SOLEMN]);
+// Schutz vor Kampfschaden: frei aktivierbar, aber erst bei einem Angriff wichtig.
+const ATTACK_SHIELD = new Set([C.WABOKU, C.LIFE_BARRIER, C.SPIRIT_BARRIER]);
 // Annullierungen/Antworten auf Effekte: Fenster, wenn der Gegner in der Kette ist.
 const CHAIN_RESPONSE = new Set([C.SOLEMN, C.STARLIGHT, C.WAR_CHARIOT, C.OPPRESSION,
   C.TRAP_STUN, C.DD_CROW, C.MST, C.DUST, C.BOOK, C.ECON, C.ICARUS, C.DELTA_CROW,
@@ -30,7 +33,8 @@ export function chainPromptKey(pending, state, human) {
   const oppMon = (opp.monsters || []).filter(Boolean)
     .map((m) => `${m.sequence}:${m.code ?? '?'}:${m.position}`).join(',');
   const chain = (state.chain || []).map((c) => `${c.controller}:${c.code}`).join('>');
-  return [state.turn, state.turnPlayer, state.phase, chain, acts, oppMon].join('|');
+  // Die Nummer des Ereignisses trennt z. B. zwei Angriffe im selben Zug
+  return [state.turn, state.turnPlayer, state.phase, state.moment?.id, chain, acts, oppMon].join('|');
 }
 
 export function decideChainPrompt({ mode = 'auto', pending, state, human = 0, seen = null }) {
@@ -44,6 +48,8 @@ export function decideChainPrompt({ mode = 'auto', pending, state, human = 0, se
   if (mode === 'off') return { action: 'pass', key, reason: 'OFF' };
 
   // AUTO
+  // Mehrere eigene freiwillige Auslöser gleichzeitig: jetzt oder gar nicht, also immer fragen.
+  if (pending.triggers) return { action: 'ask', key, reason: 'AUTO: eigene Auslöser' };
   if (seen?.has(key)) return { action: 'pass', key, reason: 'AUTO: Fenster in diesem Kontext bereits gezeigt' };
   const codes = chainActs.map((a) => a.code);
   const chain = state.chain || [];
@@ -68,6 +74,14 @@ export function decideChainPrompt({ mode = 'auto', pending, state, human = 0, se
   if (last && last.controller === human) {
     return { action: 'pass', key, reason: 'AUTO: eigene Kette, keine Antwort nötig' };
   }
+  // Karten, die nur auf ein Ereignis antworten, werden auch nur dann angeboten: fragen,
+  // außer bei eigenen Angriffen und Beschwörungen. Dazu Schutzkarten beim gegnerischen Angriff.
+  const { kind, player } = state.moment || {};
+  const theirs = kind && player !== human;
+  if (!last && chainActs.some((a) => a.respondsTo === 'other' || (theirs &&
+    (a.respondsTo === kind || (kind === 'attack' && pending.attack && ATTACK_SHIELD.has(a.code)))))) {
+    return { action: 'ask', key, reason: 'AUTO: Antwort auf ein Ereignis' };
+  }
   // 3) Gegnerischer Battle / Damage Step: Fallen und Schnellzauber für den Kampf.
   if (oppTurn && inBattle && has(BATTLE_RESPONSE)) {
     return { action: 'ask', key, reason: damage ? 'AUTO: Damage Step' : 'AUTO: gegnerischer Angriff' };
@@ -90,4 +104,11 @@ export function decideChainPrompt({ mode = 'auto', pending, state, human = 0, se
   // 6) Eigener Zug, leere Kette: Normale Aktivierungen laufen über
   //    Idle/Battle Command, kein zusätzliches Fenster nötig.
   return { action: 'pass', key, reason: 'AUTO: kein wichtiges Fenster' };
+}
+
+// Moduswechsel bei offener Abfrage: neu bewerten. Dass sie schon gezeigt wurde, zählt hier nicht,
+// sonst würde das Antippen von AUTO sofort passen.
+export function recheckChainPrompt({ mode, pending, state, human = 0, seen }) {
+  seen?.delete(chainPromptKey(pending, state, human));
+  return decideChainPrompt({ mode, pending, state, human, seen });
 }

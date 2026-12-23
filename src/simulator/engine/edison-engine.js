@@ -175,7 +175,12 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     coreVersion: lib.getVersion(), flags,
     seed: s, choices: [], // Startwert und alle Antworten: damit lässt sich das Duell genau nachspielen
     _hint: null, _actionSeq: 0, _chain: 0, _endDiscard: false,
+    // Letztes Ereignis, auf das man antworten kann; die Nummer zählt für jeden Angriff,
+    // jede Beschwörung und jedes Kettenglied weiter
+    moment: { id: 0, kind: null, player: null },
   };
+  const mark = (kind, player) => { duel.moment = { id: duel.moment.id + 1, kind, player }; };
+  const endAttack = () => { if (duel.moment.kind === 'attack') duel.moment = { ...duel.moment, kind: null }; };
 
   // Karten, die ein Spieler gerade vorgezeigt bekam; gilt bis zum Ende der Kette oder Phase
   const revealed = [new Set(), new Set()];
@@ -230,21 +235,22 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const T = OcgMessageType;
     switch (m.type) {
       case T.NEW_TURN: duel._endDiscard = false; duel.turn++; duel.turnPlayer = m.player; pushLog(tr('— Zug {0}: Spieler {1} —', duel.turn, m.player + 1)); pushEvent({kind:'new_turn',player:m.player,turn:duel.turn}); break;
-      case T.NEW_PHASE: forgetRevealed(); duel.phase = m.phase; pushLog(`[${PHASE_NAME[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_NAME[m.phase]??''}); break;
+      case T.NEW_PHASE: forgetRevealed(); endAttack(); duel.phase = m.phase; pushLog(`[${PHASE_NAME[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_NAME[m.phase]??''}); break;
       case T.DRAW: pushLog(tr(m.drawn.length === 1 ? 'S{0} zieht {1} Karte' : 'S{0} zieht {1} Karten', m.player + 1, m.drawn.length)); pushEvent({kind:'draw',player:m.player,codes:m.drawn.map(d=>d.code)}); break;
       case T.LPUPDATE: { const from=duel.lp[m.player]; duel.lp[m.player] = m.lp; pushLog(`LP S${m.player + 1}: ${m.lp}`); pushEvent({kind:'lp',player:m.player,from,to:m.lp}); } break;
       case T.DAMAGE: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(tr('S{0} erhält {1} Schaden (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'damage',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
       case T.RECOVER: { const from=duel.lp[m.player]; duel.lp[m.player] += m.amount; pushLog(tr('S{0} erhält {1} LP zurück (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'recover',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
       case T.PAY_LPCOST: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(tr('S{0} zahlt {1} LP (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'pay_lp',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
-      case T.SUMMONING: pushLog(tr('S{0} beschwört {1} als Normalbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'summon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
-      case T.SPSUMMONING: pushLog(tr('S{0} beschwört {1} als Spezialbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'spsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
-      case T.FLIPSUMMONING: pushLog(tr('S{0} beschwört {1} als Flippbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'flipsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.SUMMONING: mark('summon', m.controller); pushLog(tr('S{0} beschwört {1} als Normalbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'summon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.SPSUMMONING: mark('summon', m.controller); pushLog(tr('S{0} beschwört {1} als Spezialbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'spsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
+      case T.FLIPSUMMONING: mark('summon', m.controller); pushLog(tr('S{0} beschwört {1} als Flippbeschwörung', m.controller + 1, name(m.code))); pushEvent({kind:'flipsummon',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
       case T.SET: pushLog(tr('S{0} setzt eine Karte ({1})', m.controller + 1, LOC_NAME[m.location] ?? m.location)); pushEvent({kind:'set',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,position:m.position}); break;
       case T.CHAIN_END: forgetRevealed(); duel._chain = 0; break;
-      case T.CHAINING: duel._chain = m.chain_size; pushLog(tr('Kette {0}: {1} (S{2})', m.chain_size, name(m.code), m.controller + 1)); pushEvent({kind:'chaining',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,chainSize:m.chain_size}); break;
+      case T.CHAINING: duel._chain = m.chain_size; duel.moment = { ...duel.moment, id: duel.moment.id + 1 }; pushLog(tr('Kette {0}: {1} (S{2})', m.chain_size, name(m.code), m.controller + 1)); pushEvent({kind:'chaining',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,chainSize:m.chain_size}); break;
       case T.CHAIN_SOLVING: pushLog(tr('Auflösung von Kettenglied {0}', m.chain_size)); pushEvent({kind:'chain_solving',chainSize:m.chain_size}); break;
       case T.CHAIN_NEGATED: pushLog(tr('Kettenglied {0} annulliert', m.chain_size)); pushEvent({kind:'chain_negated',chainSize:m.chain_size}); break;
-      case T.ATTACK: pushLog(tr(m.target ? 'S{0} deklariert einen Angriff' : 'S{0} deklariert einen direkten Angriff', m.card.controller + 1)); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
+      case T.ATTACK: mark('attack', m.card.controller); pushLog(tr(m.target ? 'S{0} deklariert einen Angriff' : 'S{0} deklariert einen direkten Angriff', m.card.controller + 1)); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
+      case T.DAMAGE_STEP_START: case T.ATTACK_DISABLED: endAttack(); break;
       case T.BATTLE: pushLog(tr('Kampf: ATK {0} vs {1}', m.card.attack, m.target?.location ? `ATK/DEF ${m.target.attack}/${m.target.defense}` : tr('direkt'))); pushEvent({kind:'battle',card:m.card,target:m.target}); break;
       case T.MOVE: if ((m.reason & 0x4500) === 0x4500) duel._endDiscard = true; // Regel + Abwerfen + Anpassen: Handlimit
         if (m.to.location === LOC.GRAVE && m.from.location !== LOC.GRAVE) pushLog(tr('{0} wird auf den Friedhof gelegt', name(m.card))); pushEvent({kind:'move',code:m.card,from:m.from,to:m.to,reason:m.reason}); break;
@@ -305,6 +311,22 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     return null;
   }
 
+  // Worauf eine Karte antwortet: 'attack', 'summon' oder 'other' (ein anderes Ereignis).
+  // null heißt frei aktivierbar oder nur gegen eine Aktivierung.
+  const responses = new Map();
+  function respondsTo(code) {
+    if (!responses.has(code)) {
+      const lua = scripts[`c${code}.lua`] ?? scripts[`c${cards[code]?.alias}.lua`] ?? '';
+      const events = lua.split('Effect.CreateEffect').slice(1)
+        .filter((b) => /SetType\([^)]*EFFECT_TYPE_(ACTIVATE|QUICK_[OF])\b/.test(b))
+        .flatMap((b) => [...b.matchAll(/SetCode\((EVENT_\w+)/g)].map((x) => x[1]));
+      const some = (re) => events.some((e) => re.test(e));
+      responses.set(code, some(/ATTACK_ANNOUNCE|BE_BATTLE_TARGET/) ? 'attack' : some(/SUMMON/) ? 'summon' :
+        events.length && !some(/FREE_CHAIN|CHAINING|PHASE/) ? 'other' : null);
+    }
+    return responses.get(code);
+  }
+
   function enumeratePending(m) {
     const T = OcgMessageType, R = OcgResponseType;
     const p = { player: m.player, kind: null, actions: [], multi: null, code: m.code ?? null, raw: m };
@@ -332,7 +354,11 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       }
       case T.SELECT_CHAIN: {
         p.kind = 'select_chain';
-        m.selects.forEach((c, i) => p.actions.push(act('chain', withText(tr('{0} anketten', name(c.code)), c.description), { type: R.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location })));
+        m.selects.forEach((c, i) => p.actions.push(act('chain', withText(tr('{0} anketten', name(c.code)), c.description), { type: R.SELECT_CHAIN, index: i }, { code: c.code, sequence: c.sequence, controller: c.controller, location: c.location, respondsTo: respondsTo(c.code) })));
+        // 0x7f: eigene freiwillige Auslöser, die jetzt oder gar nicht aktiviert werden
+        p.triggers = m.spe_count === 0x7f;
+        // Fenster direkt nach der Angriffserklärung (TIMING_ATTACK), nicht der Rest des Battle Step
+        p.attack = !!((m.hint_timing | m.hint_timing_other) & 0x1000);
         if (!m.forced) p.actions.push(act('pass', tr('Nicht antworten'), { type: R.SELECT_CHAIN, index: null }));
         break;
       }
@@ -639,7 +665,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     return {
       lp: [...duel.lp], turn: duel.turn, turnPlayer: duel.turnPlayer,
       phase: duel.phase, phaseName: PHASE_NAME[duel.phase] ?? '',
-      winner: duel.winner, ended: duel.ended, players, chain,
+      winner: duel.winner, ended: duel.ended, players, chain, moment: duel.moment,
       pending: duel.pending, cardInfo: cards,
     };
   };

@@ -5,7 +5,7 @@
 import * as ocg from './vendor/ocgcore-wasm/index.js';
 import { createEdisonDuel, validateDeck, forViewer, displayLog } from './engine/edison-engine.js';
 import { botSideboard } from './engine/bot.js';
-import { decideChainPrompt } from './engine/chain-mode.js';
+import { decideChainPrompt, recheckChainPrompt } from './engine/chain-mode.js';
 
 const { t: T, lang } = globalThis.EdisonSprache; // sprache.js lädt die Seite vor diesem Modul
 
@@ -1204,7 +1204,10 @@ document.querySelectorAll('#chainMode button').forEach((b) => {
       T(chainMode === 'on' ? ' — Fenster bei jeder Aktion' :
         chainMode === 'auto' ? ' — nur wichtige Fenster' : ' — keine Fenster'));
     // Ist bereits eine Kettenabfrage offen und der neue Modus filtert sie, sofort passen.
-    if (duel && !busy && humanAutoPass()) {
+    if (!duel || busy) return;
+    const p = duel.pending;
+    if (p?.kind === 'select_chain' && p.player === human) recheckChainPrompt({ mode: chainMode, pending: p, state: state(), human, seen: chainSeen });
+    if (humanAutoPass()) {
       const run = runId;
       busy = true;
       try { await runBot(); } catch (e) { console.error(e); }
