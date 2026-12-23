@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v35';
+  var CACHE_NAME = 'edison-deck-v37';
   var KARTEN = 'edison-karten-3'; // Bildspeicher, gleich wie in sw.js
   var PRESET_TOKENS = [15341822, 15341823, 44330099]; // Spielmarken, die Karten der fertigen Decks erzeugen
   var LS_DECKS = 'edison-decks-v1';

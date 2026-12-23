@@ -130,6 +130,8 @@
     'Endlosschleife, die kein Spieler beenden kann: Das Duell endet unentschieden': 'Infinite loop that neither player can end: the duel is a draw',
     'Normalbeschwörung: {0}': 'Normal Summon: {0}', 'Spezialbeschwörung: {0}': 'Special Summon: {0}', 'Position ändern: {0}': 'Change position: {0}',
     'Monster setzen: {0}': 'Set monster: {0}', 'Setzen: {0}': 'Set: {0}', '{0} aktivieren': 'Activate {0}', '{0} anketten': 'Chain {0}',
+    'Beginn Damage Step': 'Start of Damage Step', 'Vor Berechnung': 'Before calculation', 'Schadensberechnung': 'Damage calculation',
+    'Nach Berechnung': 'After calculation', 'Ende Damage Step': 'End of Damage Step',
     'Zur Battle Phase': 'Go to Battle Phase', 'Zur Main Phase 2': 'Go to Main Phase 2', 'Zur End Phase': 'Go to End Phase',
     'Angriff mit {0}': 'Attack with {0}', ' (direkt möglich)': ' (can attack directly)', 'Nicht antworten': 'No response',
     'Effekt von {0} aktivieren?': 'Activate the effect of {0}?', 'Position für {0}': 'Position for {0}', 'Wähle Karten mit der Summe {0}': 'Choose cards that total {0}',

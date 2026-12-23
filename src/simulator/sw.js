@@ -1,5 +1,5 @@
 // Offline-Betrieb des Edison-Simulators: Precache für UI, WASM-Engine, Karten-/Skriptdaten (Chunks) und Preset-Bilder.
-const CACHE = 'edison-sim-v33';
+const CACHE = 'edison-sim-v35';
 const KARTEN = 'edison-karten-3'; // gleich wie in ../../sw.js
 const ASSETS = [
   './', '../app/sprache.js', '../app/aktualisieren.js', 'index.html', 'app.js', 'style.css', 'credits.html',

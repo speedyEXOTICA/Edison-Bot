@@ -23,9 +23,10 @@ async function battle(setup, use = () => null) {
       const k = `${controller}:${location}`, onField = location === FIELD || location === SPELL;
       return { code: id(n), location, controller, position, sequence: onField ? (zones[k] = (zones[k] ?? -1) + 1) : 0 };
     }) });
-  // Fensternamen nach den Zeitangaben, die der Core dem Zugspieler mitschickt
-  const TIMING = { 0x1000: 'Angriff', 0x1000000: 'Battle Step', 0x2000: 'vor Berechnung', 0x4000: 'Berechnung', 0x8000000: 'nach Berechnung' };
-  const windows = {}, from = {}; let where = null, attacked = false;
+  // Fensternamen: im Damage Step nach duel.damageWindow, davor nach den Zeitangaben des Cores
+  const TIMING = { 0x1000: 'Angriff', 0x1000000: 'Battle Step' };
+  const WINDOW = { start: 'Beginn', before: 'vor Berechnung', calc: 'Berechnung', after: 'nach Berechnung', end: 'nach Berechnung' };
+  const windows = {}, from = {}, hidden = {}; let where = null, attacked = false;
   const elfFirst = (o) => (o.code === id('Mystical Elf') ? 0 : 1);
   for (let i = 0; i < 400 && d.pending; i++) {
     const p = d.pending;
@@ -37,8 +38,9 @@ async function battle(setup, use = () => null) {
     }
     if (attacked && p.kind === 'select_chain') {
       const hint = p.raw.hint_timing || 0;
-      const named = d.log.slice(from.log).some((l) => l.startsWith('Kampf: ')) ? 'nach Berechnung' : Object.entries(TIMING).find(([bit]) => hint & bit)?.[1];
+      const named = WINDOW[d.damageWindow] ?? Object.entries(TIMING).find(([bit]) => hint & bit)?.[1];
       if (p.player === 1 && !d.log.at(-1).startsWith('Kette')) where = named ?? where;
+      hidden[where] ??= !!((d.state(0).players[0].monsters[0]?.position ?? 0) & 10);
       for (const a of p.actions) if (a.kind === 'chain') (windows[where] ??= new Set()).add(cards[a.code].name);
       const wish = p.actions.find((a) => a.kind === 'chain' && use(cards[a.code].name, where, !/^Kette/.test(d.log.at(-1)) && d.log.slice(from.log).some((l) => l.startsWith('Auflösung'))));
       if (wish) { d.respond({ actionId: wish.id }); continue; }
@@ -48,7 +50,7 @@ async function battle(setup, use = () => null) {
   }
   const chains = d.log.slice(from.log).filter((l) => /^Kette \d/.test(l)).map((l) => l.replace(/^Kette (\d+): (.*) \(S\d\)$/, '$1 $2'));
   assert.deepEqual(d.log.filter((l) => /RETRY|^\[core \d/.test(l)), []);
-  return { d, chains, in: (w) => [...(windows[w] ?? [])].sort(), when: (n) => Object.keys(windows).filter((w) => windows[w].has(n)) };
+  return { d, chains, hidden, in: (w) => [...(windows[w] ?? [])].sort(), when: (n) => Object.keys(windows).filter((w) => windows[w].has(n)) };
 }
 const K = 'Blackwing - Kalut the Moon Shadow', SKULL = ['Summoned Skull', FIELD, 1], SIROCCO = ['Blackwing - Sirocco the Dawn', FIELD, 0];
 const during = (n, w) => (x, at) => x === n && at === w;
@@ -61,7 +63,7 @@ await check('Zauber/Fallen: Angriff und Battle Step frei, im Damage Step nur ATK
   const r = await battle([SIROCCO, SKULL, ...['Shrink', 'Book of Moon', 'Mirror Force', 'Compulsory Evacuation Device', 'Forbidden Chalice'].map((n) => [n, SPELL, 0]), [K, HAND, 0], ['Kuriboh', HAND, 0]]);
   assert.deepEqual(r.in('Angriff'), ['Book of Moon', 'Compulsory Evacuation Device', 'Forbidden Chalice', 'Mirror Force', 'Shrink']);
   assert.deepEqual(r.in('Battle Step'), ['Book of Moon', 'Compulsory Evacuation Device', 'Forbidden Chalice', 'Shrink']);
-  assert.deepEqual(r.in('vor Berechnung'), [K, 'Forbidden Chalice', 'Shrink']);
+  for (const w of ['Beginn', 'vor Berechnung']) assert.deepEqual(r.in(w), [K, 'Forbidden Chalice', 'Shrink'], w);
   assert.deepEqual(r.in('Berechnung'), [K, 'Kuriboh']);
   assert.deepEqual(r.in('nach Berechnung'), []);
 });
@@ -70,7 +72,7 @@ await check('Kalut und Honest wirken noch während der Schadensberechnung', asyn
   assert.match(lp(await battle([['Mystical Elf', FIELD, 0], SKULL, ['Honest', HAND, 0]], during('Honest', 'Berechnung'))), /S2 erhält 800 /);
 });
 await check('Psychic Commander nur vor, Injection Fairy Lily nur während der Berechnung', async () => {
-  assert.deepEqual((await battle([['Psychic Snail', FIELD, 0], SKULL, ['Psychic Commander', FIELD, 0]])).when('Psychic Commander'), ['vor Berechnung']);
+  assert.deepEqual((await battle([['Psychic Snail', FIELD, 0], SKULL, ['Psychic Commander', FIELD, 0]])).when('Psychic Commander'), ['Beginn', 'vor Berechnung']);
   assert.deepEqual((await battle([['Injection Fairy Lily', FIELD, 0], SKULL])).when('Injection Fairy Lily'), ['Berechnung']);
 });
 await check('Während der Berechnung nur eine Kette, davor mehrere', async () => {
@@ -101,6 +103,38 @@ await check('Beginn des Damage Step: Zerstörung, ohne das verdeckte Monster auf
   const { d } = await battle([['Snowman Eater', FIELD, 0, SET], ['Mystic Swordsman LV2', FIELD, 1]]);
   before(d, 'Kette 1: Mystic Swordsman', 'Snowman Eater wird auf den Friedhof');
   assert.ok(!d.log.some((l) => /^Kampf: |^Kette 1: Snowman/.test(l)));
+});
+await check('Verdecktes Angriffsziel: am Beginn noch verdeckt, vor der Berechnung offen, beide Male darf man handeln', async () => {
+  const set = ['Mystical Elf', FIELD, 0, SET], shrink = ['Shrink', SPELL, 1];
+  for (const at of ['Beginn', 'vor Berechnung']) {
+    const r = await battle([set, SKULL, shrink], during('Shrink', at));
+    assert.deepEqual([r.hidden.Beginn, r.chains], [true, ['1 Shrink']], at);
+  }
+  const both = await battle([set, SKULL, shrink, shrink], () => null);
+  assert.deepEqual([both.hidden.Beginn, both.hidden['vor Berechnung']], [true, false]);
+  assert.deepEqual(both.when('Shrink').slice(-2), ['Beginn', 'vor Berechnung']);
+});
+await check('Auch nach einem Auslöser am Beginn folgt das Fenster vor der Berechnung', async () => {
+  const r = await battle([['Mystical Elf', FIELD, 0, SET], ['Mystic Swordsman LV2', FIELD, 1], ['Light and Darkness Dragon', FIELD, 0], ['Shrink', SPELL, 1]]);
+  assert.deepEqual(r.chains, ['1 Mystic Swordsman LV2', '2 Light and Darkness Dragon']);
+  assert.ok(r.when('Shrink').includes('vor Berechnung'));
+});
+await check('Anzeige und Bot: Der Bot hebt seinen Boost auf, bis das Ziel offen liegt', async () => {
+  const deck = { main: Array(40).fill(id('Mystical Elf')), extra: [] };
+  const put = (n, location, controller, position) => ({ code: id(n), location, controller, position, sequence: 0 });
+  // Sirocco (2000) greift ein verdecktes Monster mit 2100 DEF an, Kalut dreht den Kampf
+  const d = await createEdisonDuel({ ocg, cards, scripts, deckA: deck, deckB: deck, seed: [1n, 2n, 3n, 4n],
+    setup: [put('Gear Golem the Moving Fortress', FIELD, 0, SET), put('Blackwing - Sirocco the Dawn', FIELD, 1, UP), put(K, HAND, 1, UP)] });
+  const offered = [];
+  for (let i = 0; i < 200 && d.pending && !d.ended; i++) {
+    const p = d.pending, kalut = p.kind === 'select_chain' && p.player === 1 && p.actions.find((a) => a.code === id(K));
+    if (kalut) { const s = d.state(1); d.botStep(); offered.push([s.damageWindow, s.targetFacedown, s.phaseName, d.log.at(-1).startsWith('Kette 1')]); if (d.log.some((l) => l.startsWith('Kette 1'))) break; continue; }
+    const want = { select_idlecmd: d.turn === 2 ? 'to_bp' : 'to_ep', select_battlecmd: 'attack' }[p.kind];
+    if (p.multi) d.respond({ selection: p.multi.options.slice(0, Math.max(1, p.multi.min)).map((o) => o.index) });
+    else d.respond({ actionId: (p.actions.find((a) => a.kind === want) ?? p.actions.find((a) => a.kind === 'pass') ?? p.actions[0]).id });
+  }
+  assert.deepEqual(offered.map((o) => o.slice(0, 3)), [['start', true, 'Beginn Damage Step'], ['before', false, 'Vor Berechnung']]);
+  assert.ok(d.log.some((l) => l.startsWith(`Kette 1: ${K}`)));
 });
 await check('Flippeffekte nach dem Schaden, aber bevor das Monster das Feld verlässt', async () => {
   const { d } = await battle([['Ryko, Lightsworn Hunter', FIELD, 0, SET], SKULL]);

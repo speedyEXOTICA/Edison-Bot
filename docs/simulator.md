@@ -21,8 +21,14 @@ Sync-Build).
 - 0 ATK gegen 0 ATK zerstört beide Monster; LP-Kosten dürfen nicht auf 0 bringen
 - Pflichteffekte einer Phase lösen nach einer Annullierung erneut aus
 - Auf das Abwerfen am Zugende kann niemand reagieren
-- **Damage Step von 2010:** Zauber und Fallen, die ATK/DEF ändern, gehen nur bis vor die
-  Schadensberechnung. Während der Berechnung gibt es höchstens eine Kette von Hand; Honest und
+- **Damage Step von 2010:** Der Beginn des Damage Step und „vor der Schadensberechnung“ sind zwei
+  Fenster mit beliebig vielen Ketten; ein verdecktes Angriffsziel wird erst dazwischen aufgedeckt
+  ([edisonformat.com](https://www.edisonformat.com/battle-phase.html),
+  [Time Wizard Rulings, Regel 8](https://timewizzardrulings.vercel.app)). Beides sind Fan-Quellen, ein
+  Original von Konami aus 2010 wurde nicht gefunden; die heutige
+  [Regelseite von Konami](https://www.yugioh-card.com/eu/play/damage-step-rules/) deckt das Ziel ebenfalls
+  erst „vor der Schadensberechnung“ auf. Der Core kann das nur mit `tools/patch-core.mjs`.
+  Zauber und Fallen, die ATK/DEF ändern, gehen nur bis vor die Schadensberechnung. Während der Berechnung gibt es höchstens eine Kette von Hand; Honest und
   Kalut sind dort noch erlaubt. Auslöser durch Kampfschaden, Effekte nach der Berechnung und
   Auslöser durch Zerstörung bilden getrennte Ketten.
 - **SEGOC und Early Trigger:** erst Pflicht-Auslöser, dann freiwillige, jeweils der Spieler am Zug
@@ -97,8 +103,8 @@ am Anfang der Datei.
 
 ## Grenzen
 
-- Beginn des Damage Step und „vor der Schadensberechnung“ sind für Schnelleffekte ein gemeinsames
-  Fenster, mit beliebig vielen Ketten. Ein verdecktes Angriffsziel ist dann schon aufgedeckt.
+- Das Aufdecken des Angriffsziels ist kein eigenes Fenster: Time Wizard Rulings erlaubt dort
+  Schnelleffekte, edisonformat.com nennt keine. Sie gehen direkt danach, vor der Schadensberechnung.
 - Eine Schleife, bei der sich etwas ändert (z. B. Lebenspunkte), gilt nicht als Endlosschleife.
 - Bei Schleifen aus Pflichteffekten zerstörte man 2010 die auslösende Karte. Der Simulator kann sie
   nicht sicher bestimmen und wertet das Duell als unentschieden.
