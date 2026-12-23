@@ -475,6 +475,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       case T.SORT_CARD:
       case T.SORT_CHAIN:
         p.kind = 'sort_card';
+        p.deckTop = m.type === T.SORT_CARD; // sonst Effekte einer Kette
         p.prompt = m.type === T.SORT_CARD ? tr('Karten der Reihe nach antippen, die oberste zuerst') : tr('Effekte in der gewünschten Reihenfolge antippen');
         p.actions.push(act('keep', tr('Reihenfolge beibehalten'), { type: R.SORT_CARD, order: null }));
         m.cards.forEach((c, i) => p.actions.push(act('sort', tr('Als Nächstes: {0}', name(c.code)), null, { code: c.code, part: i, secret: [0, 1].map((v) => v !== p.player) })));
@@ -632,7 +633,8 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     // HINWEIS: OcgQueryFlags.TYPE bringt den Parser von ocgcore-wasm 0.1.7 durcheinander (eof/
     // Versatz, in Node bestätigt): Den type nehmen wir aus der Karten-DB.
     const flagsQ = OcgQueryFlags.CODE | OcgQueryFlags.POSITION |
-      OcgQueryFlags.ATTACK | OcgQueryFlags.DEFENSE | OcgQueryFlags.LEVEL;
+      OcgQueryFlags.ATTACK | OcgQueryFlags.DEFENSE | OcgQueryFlags.LEVEL |
+      OcgQueryFlags.ATTRIBUTE | OcgQueryFlags.RACE; // aktuelle Werte, Effekte können sie ändern
     const queryLoc = (controller, location) => {
       try { return lib.duelQueryLocation(handle, { flags: flagsQ, controller, location }); }
       catch (e) { if (!duel._queryWarned) { duel._queryWarned = true; pushLog(`[wrapper] duelQueryLocation fehlgeschlagen loc=${location}: ${e.message}`); } return []; }
@@ -646,7 +648,8 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
         name: hidden ? tr('Verdeckte Karte') : name(q.code),
         position: q.position,
         attack: hidden ? null : q.attack, defense: hidden ? null : q.defense,
-        level: hidden ? null : q.level || cards[q.code]?.level, type: hidden ? null : cards[q.code]?.type, controller, location, sequence,
+        level: hidden ? null : q.level || cards[q.code]?.level, type: hidden ? null : cards[q.code]?.type,
+        attribute: hidden ? null : q.attribute, race: hidden ? null : Number(q.race), controller, location, sequence,
       };
     };
     const players = [0, 1].map((controller) => ({
