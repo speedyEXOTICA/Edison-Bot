@@ -82,9 +82,9 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
 - **Englische Bilder sind die heutigen Originale.** Nur bei 47 Karten, deren Text 2010 anders war,
   steht im Bild der damalige Text.
 - Der Bot spielt nicht auf Turnierniveau
-- **66 Karten wirken wie 2010.** Bei 62 stützen mehrere Quellen das. Bei 4 (Arcana Knight Joker,
-  Cyber Esper, Mist Archfiend, Return Zombie) geht alles auf eine offizielle Regelauskunft von
-  damals zurück. Zwei Edison-Sammlungen führen sie, einen unabhängigen zweiten Beleg gibt es nicht.
+- **66 Karten wirken wie 2010.** Bei 63 stützen mehrere Quellen das. Bei 3 (Arcana Knight Joker,
+  Cyber Esper, Mist Archfiend) gibt es je eine offizielle Regelauskunft von 2009, im Original
+  nachgelesen, aber keinen unabhängigen zweiten Beleg.
 - Noch nicht auf einem echten iPhone oder iPad geprüft
 
 ### Credits und Lizenz
@@ -175,9 +175,9 @@ version numbers of the offline caches, see
 - **The English images are today's originals.** Only 47 cards whose text was different in 2010 show
   the text from back then.
 - The bot does not play at tournament level
-- **66 cards work as they did in 2010.** For 62 of them, several sources support this. For 4 (Arcana
-  Knight Joker, Cyber Esper, Mist Archfiend, Return Zombie), everything goes back to one official
-  ruling from that time. Two Edison collections list it, but there is no independent second source.
+- **66 cards work as they did in 2010.** For 63 of them, several sources support this. For 3 (Arcana
+  Knight Joker, Cyber Esper, Mist Archfiend), there is one official ruling each from 2009, checked in
+  the original, but no independent second source.
 - Not yet tested on a real iPhone or iPad
 
 ### Credits and license

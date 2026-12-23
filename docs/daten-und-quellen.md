@@ -144,11 +144,23 @@ neu gesetzt (`tools/bilder-deutsch.mjs`, Seite mit `#en` öffnen). Das Werkzeug 
   wurde keine abweichende Fassung gefunden.
 - `src` nennt je Eintrag die Ursprünge der Belege, nicht die Webseiten. edisonrul.ing zählt
   nicht mit, weil es nur sammelt; mikaRulings zählt nicht, wo es das historische Ruling
-  wörtlich übernimmt. 62 der 66 Einträge haben mindestens zwei Ursprünge.
+  wörtlich übernimmt. 63 der 66 Einträge haben mindestens zwei Ursprünge.
 - Nur einen Ursprung, nämlich das damalige offizielle Ruling, haben Arcana Knight Joker,
-  Cyber Esper, Mist Archfiend und Return Zombie. Format Library führt dieselben Rulings wörtlich;
+  Cyber Esper und Mist Archfiend. Format Library führt dieselben Rulings wörtlich;
   das bestätigt die Abschrift, ist aber kein zweiter Ursprung. Für Tethys gibt es dort ein eigenes
   Edison-Ruling.
+- Diese Rulings und das zu Return Zombie wurden im Original nachgelesen (web.archive.org):
+  - Arcana Knight Joker: Konami, „Ancient Prophecy Sneak Peek – Card Rulings“, Version 1.0 vom
+    11.08.2009, Seite 19 (`yugioh-card.com/en/gameplay/rulings/ANPR_sneak_ruling.pdf`).
+  - Cyber Esper, Mist Archfiend, Return Zombie: Card FAQ von Upper Deck, Archivstand Februar 2009
+    (`entertainment.upperdeck.com/yugioh/en/gameplay/faqs/cardfaqs/`). Konami hat die Rulings von
+    Upper Deck später für inoffiziell erklärt.
+- Return Zombie: Das japanische Karten-Wiki (yugioh-wiki.net) schreibt unabhängig davon, dass die Zahl
+  der Aktivierungen pro Spielzug nicht begrenzt ist und die Karte in derselben Standby Phase erneut
+  aktiviert werden kann, wenn sie wieder im Friedhof liegt. Das ist eine Fan-Quelle und jünger als 2010.
+- Widerspruch aus Japan: Nach der heutigen japanischen Konami-Datenbank sind Arcana Knight Joker und
+  Cyber Esper im Damage Step nicht aktivierbar. Edison ist ein Format der TCG, deshalb gilt hier das
+  damalige TCG-Ruling.
 - Honest und Kalut haben keinen Eintrag, weil ihr Text gleich blieb: Dass sie auch während der
   Schadensberechnung gehen, steht bei Format Library und edisonformat.com.
 - Freed: Dass das Ziel auch bei verdecktem Freed zerstört wird, sagt nur das historische Ruling.
