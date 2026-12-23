@@ -27,7 +27,8 @@ Die App lädt `src/data/catalog/`. Fehlt dort `cards.json`, nutzt sie 40 erfunde
 Die Bilder der Preset-Karten stecken als WebP (Base64) in `src/data/images/images-1.js` bis
 `images-3.js`, die englischen im Unterordner `en/`. Geladen werden nur die der gewählten Sprache.
 Alle anderen Karten sind einzelne Dateien in `src/data/images/karten/`, siehe `EdisonSprache.cardImage`;
-sie liegen im Offline-Speicher `edison-karten`, der Updates übersteht. Ohne Bild erscheint der Text.
+sie liegen im Offline-Speicher `edison-karten-…`, der Updates übersteht. Haben sich Bilder geändert, die Nummer in
+`sw.js` **und** `src/simulator/sw.js` erhöhen, sonst sehen Nutzer weiter die alten. Ohne Bild erscheint der Text.
 
 ## Sprache
 

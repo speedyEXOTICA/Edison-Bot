@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v25';
+  var CACHE_NAME = 'edison-deck-v26';
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
@@ -534,7 +534,7 @@
           var cats = { shell: 0, data: 0, images: 0, other: 0 };
           keys.forEach(function (req) {
             var u = req.url;
-            if (/\.webp($|\?)/.test(u)) cats.images++;
+            if (/\.webp($|\?)|\/images\/(en\/)?images-\d\.js/.test(u)) cats.images++;
             else if (/(cards|cards-de|edison-errata|begriffe-de|banlist|presets)\.json/.test(u)) cats.data++;
             else if (/\.(html|css|js|webmanifest|svg|png)($|\?)|\/$/.test(u)) cats.shell++;
             else cats.other++;
@@ -545,7 +545,7 @@
     }).then(function (rows) {
       if (!rows.length) { out.textContent = T('Kein Cache vorhanden. Tippe auf „Offline vorbereiten“ (HTTPS/localhost und aktiver Service Worker erforderlich).'); return; }
       var lines = rows.map(function (r) {
-        return T('Cache "{0}": {1} Einträge — App {2}, Daten {3}, Bilder {4}, Sonstiges {5}.',
+        return T('Cache "{0}": {1} Einträge — App {2}, Daten {3}, Bilddateien {4}, Sonstiges {5}.',
           r.name, r.total, r.cats.shell, r.cats.data, r.cats.images, r.cats.other);
       });
       var sw = ('serviceWorker' in navigator && navigator.serviceWorker.controller)

@@ -73,6 +73,14 @@ for (const l of ['de', 'en']) {
 // 4. Katalog und Engine auf Englisch
 S.lang = 'en';
 const L = createRequire(import.meta.url)('../src/app/logic.js');
+// Deutsche Kartentexte: keine Wiki-Zeichen, Anführungszeichen paarweise, keine schon einmal gefundenen Tippfehler
+for (const [id, [name, text]] of Object.entries(json('catalog/cards-de.json'))) {
+  assert.ok(!/''|"/.test(name + text) && text.split('„').length === text.split('“').length, `Zeichen in ${id} ${name}`);
+  assert.ok(!/\b(the|enfernt|enstanden|Entfere|Enterne|Außerden|Permante|Angriffziel)\b/.test(text), `Tippfehler in ${id} ${name}`);
+}
+// Beide Service Worker müssen denselben Bildspeicher nennen
+const speicher = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').match(/KARTEN = '([^']+)'/)[1];
+assert.equal(speicher('../sw.js'), speicher('../src/simulator/sw.js'));
 const all = L.normalizeCards(json('catalog/cards.json'), json('catalog/cards-de.json'), json('catalog/edison-errata.json'), json('catalog/begriffe-de.json'));
 const mirror = all.find((c) => c.nameEn === 'Mirror Force');
 assert.equal(mirror.name, 'Mirror Force');

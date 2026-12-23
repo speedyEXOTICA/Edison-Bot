@@ -501,7 +501,7 @@ function openZoom(code) {
   const other = lang === 'en' ? { lang: 'de', name: info?.german?.[0], text: info?.edison?.de ?? info?.german?.[1] }
     : { lang: 'en', name: info?.name, text: info?.descDe && (info.edison?.en ?? info.desc) };
   openModal(`
-    <div class="zoom-img" style="position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem;aspect-ratio:360/525">${esc(cardName(code))}${img ? `<img src="${img}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div>
+    <div class="zoom-img" style="margin:0 auto .5rem;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem;aspect-ratio:360/525">${esc(cardName(code))}${img ? `<img src="${img}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div>
     <h2>${esc(cardName(code))}</h2>
     ${other.name && other.name !== cardName(code) ? `<div lang="${other.lang}" style="color:var(--mut)">${esc(other.name)}</div>` : ''}
     ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${statLabel(info.attack)} / DEF ${statLabel(info.defense)}</div>` : ''}

@@ -139,7 +139,7 @@ ul.tight{margin:.4rem 0;padding-left:1.2rem} ol.tight{padding-left:1.3rem}
 .preset-cover img{width:64px;aspect-ratio:59/86;object-fit:cover;border-radius:6px;
   margin:0 -13px;transform:rotate(calc((var(--i) - 2) * 5deg));
   box-shadow:0 8px 20px rgba(0,0,0,.55)}
-.hand .hand-card{display:inline-flex;flex-direction:column;gap:.35rem;align-items:center;width:104px;text-align:center}
+.hand .hand-card{display:inline-flex;flex-direction:column;gap:.35rem;align-items:center;width:min(104px,calc((100% - 1rem)/3));text-align:center} /* am Handy drei nebeneinander */
 .hand .hand-card>span{max-width:100%;overflow-wrap:break-word;hyphens:auto}
 #presetDetail{grid-column:1/-1}
 [data-open-card]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

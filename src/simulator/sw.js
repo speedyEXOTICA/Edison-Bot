@@ -1,5 +1,6 @@
 // Offline-Betrieb des Edison-Simulators: Precache für UI, WASM-Engine, Karten-/Skriptdaten (Chunks) und Preset-Bilder.
-const CACHE = 'edison-sim-v23';
+const CACHE = 'edison-sim-v24';
+const KARTEN = 'edison-karten-2'; // gleich wie in ../../sw.js
 const ASSETS = [
   './', '../app/sprache.js', '../app/aktualisieren.js', 'index.html', 'app.js', 'style.css', 'credits.html',
   'engine/edison-engine.js', 'engine/bot.js', 'engine/chain-mode.js',
@@ -19,7 +20,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) =>
-    Promise.all(ks.filter((k) => k !== CACHE && k.startsWith('edison-sim')).map((k) => caches.delete(k)))
+    Promise.all(ks.filter((k) => (k !== CACHE && k.startsWith('edison-sim')) || (k !== KARTEN && k.startsWith('edison-karten'))).map((k) => caches.delete(k)))
   ).then(() => self.clients.claim()));
 });
 // Zuerst der eigene Speicher: caches.match allein fände auch alte Dateien im Speicher des Deck Managers
@@ -28,7 +29,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   // Einzelne Kartenbilder: gemeinsamer Speicher mit dem Deck Manager, bleibt bei Updates erhalten
   if (new URL(e.request.url).pathname.includes('/images/karten/')) {
-    e.respondWith(caches.open('edison-karten').then(async (c) => {
+    e.respondWith(caches.open(KARTEN).then(async (c) => {
       const hit = await c.match(e.request); if (hit) return hit;
       const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r;
     }).catch(() => new Response('', { status: 504 })));

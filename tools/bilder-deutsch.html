@@ -62,6 +62,10 @@ function wrap(g, text, width) {
   }
   return lines;
 }
+const leere = {};
+const leer = (id) => leere[id] ??= (async () => {
+  const { cv } = await plain(`roh/${id}.jpg`), g = cv.getContext('2d'); wipe(g, 150, 66, 175, 21, true, 90); return cv;
+})();
 async function render(id, src, en = false) {
   const img = await createImageBitmap(await (await fetch(src)).blob(), { resizeWidth: 360, resizeQuality: 'high' });
   const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
@@ -78,7 +82,9 @@ async function render(id, src, en = false) {
   g.save(); g.translate(sc(28), sc(50)); g.scale(Math.min(1, max / w), 1); g.fillText(name, 0, 0); g.restore();
   // Kartenart: das Symbol neben der englischen Zeile entfällt, die Art steht als Wort dabei
   if (!monster) {
-    wipe(g, sc(150), sc(66), sc(175), sc(21), true, 90);
+    // Das helle Symbol lässt sich nicht wegrechnen: Hintergrund von einer Karte ohne Symbol übernehmen
+    if (c.race !== 'Normal') g.drawImage(await leer(/Spell/.test(c.type) ? 49140998 : 68170903), 150, 66, 175, 21, sc(150), sc(66), sc(175), sc(21));
+    else wipe(g, sc(150), sc(66), sc(175), sc(21), true, 90);
     const kind = { Continuous: 'Permanente ', 'Quick-Play': 'Schnell', Field: 'Spielfeld', Equip: 'Ausrüstungs', Counter: 'Konter', Ritual: 'Ritual' }[c.race] ?? '';
     const base = /Spell/.test(c.type) ? 'Zauberkarte' : 'Fallenkarte';
     const label = `[${kind && !kind.endsWith(' ') ? kind + base.toLowerCase() : kind + base}]`;
@@ -109,9 +115,19 @@ async function plain(src) {
 const both = async (id) => ({ de: await render(id, `roh/${id}.jpg`), en: await (edison[id]?.en ? render(id, `roh/${id}.jpg`, true) : plain(`roh/${id}.jpg`)) });
 const load = async (i) => { window.EDISON_IMAGES = {}; await new Promise((ok) => { const e = document.createElement('script'); e.src = `images-${i}.js`; e.onload = ok; document.head.append(e); }); return window.EDISON_IMAGES; };
 const single = location.hash.match(/karten=([\d,]+)/)?.[1].split(','), rest = /alle\b/.test(location.hash);
+const again = location.hash.match(/nochmal=([\d,]+)/)?.[1].split(','); // deutsche Bilder dieser Karten neu erzeugen
 const parts = []; if (!single && !rest) for (const i of [1, 2, 3]) parts.push(await load(i));
 const out = document.getElementById('out'), probe = location.hash.match(/probe=([\d,]+)/)?.[1].split(','), english = /en\b/.test(location.hash);
-if (single) {
+if (again) {
+  const all = Object.assign({}, ...parts), bad = []; let n = 0;
+  const work = async () => { for (let id; (id = again.shift());) try {
+    const { cv } = await render(id, all[id] ?? `roh/${id}.jpg`), blob = await new Promise((ok) => cv.toBlob(ok, 'image/webp', 0.75));
+    const r = await fetch(`karte/de/${id}`, { method: 'POST', body: blob }); if (!r.ok) throw new Error(r.status);
+    if (++n % 20 === 0) out.textContent = `${n} fertig, ${again.length} offen`;
+  } catch (e) { bad.push(id + ' ' + e.message); } };
+  await Promise.all([work(), work()]);
+  out.textContent = `FERTIG ${n}, Fehler ${bad.length}: ${bad.slice(0, 20)}`;
+} else if (single) {
   out.textContent = ''; for (const id of single) { const b = await both(id); out.append(b.de.cv, b.en.cv); }
 } else if (rest) {
   let ids = [], n = 0; const bad = [], failed = new Set(); const t0 = Date.now();

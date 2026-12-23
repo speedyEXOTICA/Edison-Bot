@@ -4,7 +4,9 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v25';
+var CACHE_NAME = 'edison-deck-v26';
+// Einzelne Kartenbilder: bleiben bei Updates erhalten. Nur erhöhen (hier und in src/simulator/sw.js), wenn sich Bilder geändert haben
+var KARTEN = 'edison-karten-2';
 var SHELL = [
   './', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/app.js',
   './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',
@@ -47,7 +49,7 @@ self.addEventListener('activate', function (event) {
       return Promise.all(names.filter(function (n) {
         // Der Simulator räumt selbst auf; nur seine Speicher von der alten Adresse (bis v13) müssen hier weg
         var sim = /^edison-sim-v(\d+)$/.exec(n);
-        return sim ? +sim[1] < 14 : n !== CACHE_NAME && n.indexOf('edison-deck') === 0;
+        return sim ? +sim[1] < 14 : (n !== CACHE_NAME && n.indexOf('edison-deck') === 0) || (n !== KARTEN && n.indexOf('edison-karten') === 0);
       })
         .map(function (n) { return caches.delete(n); }));
     }).then(function () { return self.clients.claim(); })
@@ -66,9 +68,9 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // kein Cross-Origin-Caching
 
-  // Einzelne Kartenbilder: eigener Speicher ohne Versionsnummer, bleibt bei Updates erhalten
+  // Einzelne Kartenbilder: eigener Speicher, unabhängig von der App-Version
   if (/\/images\/karten\//.test(url.pathname)) {
-    event.respondWith(caches.open('edison-karten').then(function (c) {
+    event.respondWith(caches.open(KARTEN).then(function (c) {
       return c.match(req).then(function (hit) {
         return hit || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; });
       });

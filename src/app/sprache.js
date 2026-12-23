@@ -57,7 +57,7 @@
     'Jetzt: Zum Home-Bildschirm hinzufügen und dann im Flugmodus testen.': 'Next: add to the Home Screen, then test in Airplane Mode.',
     'Vorbereitung fehlgeschlagen: {0}': 'Preparation failed: {0}',
     'Kein Cache vorhanden. Tippe auf „Offline vorbereiten“ (HTTPS/localhost und aktiver Service Worker erforderlich).': 'No cache yet. Tap “Prepare offline” (requires HTTPS/localhost and an active service worker).',
-    'Cache "{0}": {1} Einträge — App {2}, Daten {3}, Bilder {4}, Sonstiges {5}.': 'Cache "{0}": {1} entries — app {2}, data {3}, images {4}, other {5}.',
+    'Cache "{0}": {1} Einträge — App {2}, Daten {3}, Bilddateien {4}, Sonstiges {5}.': 'Cache "{0}": {1} entries — app {2}, data {3}, image files {4}, other {5}.',
     'Service Worker: aktiv und steuert diese Seite ✅': 'Service worker: active and controlling this page ✅',
     'Service Worker: steuert diese Seite nicht (erster Aufruf? Neu laden – oder unsicherer Kontext).': 'Service worker: not controlling this page (first visit? Reload – or insecure context).',
     'Belegter Speicher (geschätzt): {0} MB': 'Storage used (estimated): {0} MB', ' von ~{0} MB verfügbar': ' of ~{0} MB available',
