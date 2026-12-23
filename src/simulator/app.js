@@ -1048,18 +1048,22 @@ async function startGame(first, { saved = null, demo = false } = {}) {
   $('btnPause').textContent = '⏸';
   const deckA = human === 0 ? myDeckDef : botDeckDef;
   const deckB = human === 0 ? botDeckDef : myDeckDef;
-  const fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed: saved?.seed.map(BigInt) });
-  if (run !== runId) { fresh.destroy(); return; }
-  if (saved) {
-    try { fresh.replay(saved.choices, saved.check); } catch (e) {
-      console.warn('Duell nicht fortsetzbar:', e.message);
-      fresh.destroy(); forgetDuel();
-      openSetup();
-      $('setupErr').textContent = T('Das gespeicherte Duell passt nicht mehr zu dieser Fassung der App und lässt sich nicht fortsetzen.');
-      return;
-    }
-    dispLp = [...fresh.lp];
+  let fresh;
+  try {
+    fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed: saved?.seed.map(BigInt) });
+    if (run === runId && saved) fresh.replay(saved.choices, saved.check);
+  } catch (e) {
+    fresh?.destroy();
+    if (!saved) throw e;
+    if (run !== runId) return;
+    console.warn('Duell nicht fortsetzbar:', e.message);
+    forgetDuel(); openSetup();
+    $('setupErr').textContent = T('Das gespeicherte Duell passt nicht mehr zu dieser Fassung der App und lässt sich nicht fortsetzen.');
+    $('setupErr').scrollIntoView({ block: 'center' });
+    return;
   }
+  if (run !== runId) { fresh.destroy(); return; }
+  if (saved) dispLp = [...fresh.lp];
   duel = fresh;
   saving = !demo; saveDuel(saved?.surrendered);
   if (saved?.surrendered) { duel.winner = bot; duel.ended = true; duel.log.push(T('Du hast aufgegeben.')); }

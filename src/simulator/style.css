@@ -2,6 +2,7 @@
    digitalen Duellen (perspektivisches Feld, Handfächer, Drag & Drop).
    Keine Assets/kein Code von Konami: eigene CSS-Grafik. */
 :root{
+  color-scheme:dark;
   --gold:#e8b33d; --cyan:#39d5e8; --magenta:#e84fd8; --good:#3ddc84; --bad:#ff5252;
   --ink:#eef1f8; --mut:#9aa7c2;
   --card-w:calc(var(--vh,1vh)*11.5);
@@ -293,6 +294,15 @@ input[type=search],select{font:inherit;background:#131a3a;color:var(--ink);borde
   .player-bar.bottom .avatar,.player-bar.bottom .pinfo{bottom:calc(var(--vh,1vh)*19 + env(safe-area-inset-bottom))}
   .phase-btn{bottom:calc(var(--vh,1vh)*18 + env(safe-area-inset-bottom))}
   #promptBar,#selectBar{bottom:calc(var(--vh,1vh)*18 + 92px + env(safe-area-inset-bottom));width:max-content}
+  .player-bar.bottom .pinfo{max-width:calc(100vw - 162px)} /* nicht unter den Phasenknopf */
+  .player-bar.bottom .pname{overflow:hidden;text-overflow:ellipsis}
+}
+/* Schmale Handys: Der Name gibt Platz ab, damit das Duellmenü sichtbar bleibt */
+@media (max-width:374px) and (orientation:portrait){
+  .player-bar.top .pinfo{flex:1 1 0;min-width:0}
+  .top-controls{flex:0 0 auto;gap:.15rem}
+  .top-controls .icon-btn{width:34px;height:34px;min-height:34px}
+  .opp-hand{transform:scale(.85);transform-origin:0 50%}
 }
 
 /* Handy im Querformat: Anzeigen in den freien linken Rand statt über das Feld */
