@@ -27,6 +27,8 @@ wählst du mit dem Schalter **DE | EN** oben rechts; Karten findest du immer mit
 - **Deutsch und Englisch:** Oberfläche, Kartennamen, Kartentexte, Kartenbilder, Abfragen und
   Protokoll im Duell. Im Simulator steht der Schalter im Startfenster und im Duellmenü (☰);
   das laufende Duell geht danach weiter
+- **Fehler melden:** Der Knopf im Deck Manager und im Duellmenü (☰) öffnet ein Formular auf GitHub,
+  Version und Browser sind schon eingetragen. Zum Abschicken brauchst du ein GitHub-Konto
 
 ### Auf iPhone oder iPad installieren
 
@@ -51,6 +53,9 @@ npm test
 ```
 
 `npm run test:duelle` lässt zusätzlich den Bot mit allen 18 Decks gegen sich selbst spielen.
+
+GitHub führt `npm test` bei jeder Änderung im Branch `main` und bei jedem Pull Request selbst aus.
+Das Ergebnis zeigt das Abzeichen ganz oben.
 
 ### Aufbau
 
@@ -122,6 +127,8 @@ and English with **DE | EN** at the top right; you can always search by either c
 - **German and English:** interface, card names, card texts, card images, duel prompts and duel
   log. In the simulator, the switch is in the start window and the duel menu (☰); changing the
   language keeps the current duel going
+- **Report a bug:** the button in the deck manager and in the duel menu (☰) opens a form on GitHub
+  with your version and browser already filled in. You need a GitHub account to submit it
 
 ### Install on iPhone or iPad
 
@@ -146,6 +153,9 @@ npm test
 ```
 
 `npm run test:duelle` also has the bot play all 18 decks against itself.
+
+GitHub runs `npm test` automatically for every change on the `main` branch and for every pull request.
+The badge at the top shows the result.
 
 ### Project structure
 
