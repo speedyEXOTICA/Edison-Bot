@@ -71,7 +71,9 @@ export function decideChainPrompt({ mode = 'auto', pending, state, human = 0, se
   }
   // 2) Eigene Kette: nicht fragen, ob man sinnlos an sich selbst anketten will,
   //    außer Annullierungen gegen ein gegnerisches Kettenglied (oben behandelt).
+  //    Hat man dem Gegner geantwortet, darf man weitere Karten anketten: erneut fragen.
   if (last && last.controller === human) {
+    if (chain.some((c) => c.controller !== human)) return { action: 'ask', key, reason: 'AUTO: weiter anketten' };
     return { action: 'pass', key, reason: 'AUTO: eigene Kette, keine Antwort nötig' };
   }
   // Karten, die nur auf ein Ereignis antworten, werden auch nur dann angeboten: fragen,

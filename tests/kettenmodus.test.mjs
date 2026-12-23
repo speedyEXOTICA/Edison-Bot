@@ -26,7 +26,7 @@ const start = (setup) => {
 };
 // Spielt bis zum Ende von Zug `last`. pick wählt die Aktionen, answer die Antwort auf eine Frage (sonst passen).
 // Liefert die gestellten Fragen als „Ereignis: Karten“.
-async function play(setup, { last = 2, pick = () => null, answer = () => null } = {}) {
+async function play(setup, { last = 2, pick = () => null, answer = () => null, triggers = false } = {}) {
   const d = await start(setup), seen = new Set(), asked = [];
   for (let i = 0; i < 600 && d.pending && d.turn <= last; i++) {
     const p = d.pending;
@@ -41,6 +41,7 @@ async function play(setup, { last = 2, pick = () => null, answer = () => null } 
           a = answer(p, d);
         }
       }
+      if (triggers && p.triggers) a ??= p.actions.find((x) => x.kind === 'chain');
       a ??= p.actions.find((x) => x.kind === 'pass');
     } else a = pick(p, d);
     a ??= p.actions.find((x) => ['yes', 'to_ep'].includes(x.kind)) ?? p.actions[0];
@@ -97,4 +98,32 @@ test('Antippen von AUTO bei offener Abfrage: wichtige Frage bleibt, unwichtige p
   }
   assert.equal(recheckChainPrompt({ mode: 'auto', pending: pending(id('Mystical Space Typhoon'), null), state, seen }).action, 'pass');
   assert.equal(recheckChainPrompt({ mode: 'off', pending: mirror, state, seen }).action, 'pass');
+});
+
+// ---- Reihenfolge der Kette: SEGOC und Early Trigger (Edison-Regel 7) ----
+// Quelle: edisonformat.net, Compendium „SEGOC And Early Trigger“
+const chainOf = (d) => d.log.filter((l) => /^Kette \d/.test(l)).map((l) => l.replace(/^Kette (\d+): (.*) \(S(\d)\)$/, '$1 $2 S$3'));
+const use = (...names) => (p) => names.map((n) => p.actions.find((x) => x.code === id(n) && !['spell_set', 'monster_set'].includes(x.kind))).find(Boolean);
+const PETEN = 'Peten the Dark Clown', CAIUS = 'Caius the Shadow Monarch';
+const board = (...rows) => play([...rows, ['Dark Hole', HAND, 0]], { last: 1, pick: use('Dark Hole'), triggers: true }).then(({ d }) => chainOf(d).slice(1));
+
+test('SEGOC: erst Pflicht-Auslöser (Spieler am Zug, Gegner), dann freiwillige', async () => {
+  assert.deepEqual(await board(['Sangan', FIELD, 1], [PETEN, FIELD, 0]), ['1 Sangan S2', `2 ${PETEN} S1`]);
+  assert.deepEqual(await board(['Sangan', FIELD, 1], ['Sangan', FIELD, 0]), ['1 Sangan S1', '2 Sangan S2']);
+  assert.deepEqual((await board([PETEN, FIELD, 1], [PETEN, FIELD, 0])).slice(0, 2), [`1 ${PETEN} S1`, `2 ${PETEN} S2`]);
+});
+test('Early Trigger: eigener Sangan als Tribut für Caius ist Glied 1', async () => {
+  const own = await play([['Sangan', FIELD, 0], [CAIUS, HAND, 0]], { last: 1, pick: use(CAIUS) });
+  assert.deepEqual(chainOf(own.d), ['1 Sangan S1', `2 ${CAIUS} S1`]);
+});
+// Der Core vergleicht den Zeitpunkt nur unter den Auslösern desselben Spielers (processor.cpp, PointEvent)
+test('Early Trigger über beide Spieler hinweg', { todo: 'Grenze des Cores' }, async () => {
+  const theirs = await play([['Sangan', FIELD, 1], [CAIUS, HAND, 0], ['Soul Exchange', HAND, 0]], { last: 1, pick: use('Soul Exchange', CAIUS) });
+  assert.deepEqual(chainOf(theirs.d).slice(1), ['1 Sangan S2', `2 ${CAIUS} S1`]);
+});
+test('Weiter anketten: nach der eigenen Antwort auf den Gegner fragt AUTO erneut', async () => {
+  const pick = (p, d) => (d.turn === 2 ? use('Heavy Storm')(p) : null);
+  const setup = [['Heavy Storm', HAND, 1], ['Mystical Space Typhoon', SPELL, 0], ['Waboku', SPELL, 0], ['Threatening Roar', SPELL, 0], ['Mystical Elf', FIELD, 1], ['Swords of Revealing Light', SPELL, 1]];
+  const { d } = await play(setup, { pick, answer: (p, d2) => (d2._chain ? p.actions.find((x) => x.kind === 'chain') : null) });
+  assert.equal(chainOf(d).filter((l) => /S1$/.test(l)).length, 3, chainOf(d).join(', '));
 });

@@ -4,7 +4,7 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v33';
+var CACHE_NAME = 'edison-deck-v34';
 // Einzelne Kartenbilder: bleiben bei Updates erhalten. Nur erhöhen (hier und in src/simulator/sw.js), wenn sich Bilder geändert haben
 var KARTEN = 'edison-karten-3';
 var SHELL = [

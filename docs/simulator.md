@@ -25,6 +25,10 @@ Sync-Build).
   Schadensberechnung. Während der Berechnung gibt es höchstens eine Kette von Hand; Honest und
   Kalut sind dort noch erlaubt. Auslöser durch Kampfschaden, Effekte nach der Berechnung und
   Auslöser durch Zerstörung bilden getrennte Ketten.
+- **SEGOC und Early Trigger:** erst Pflicht-Auslöser, dann freiwillige, jeweils der Spieler am Zug
+  zuerst; unter den Auslösern eines Spielers kommt der frühere zuerst. Bekannte Grenze: Der Core
+  vergleicht den Zeitpunkt nicht über beide Spieler oder über Pflicht und freiwillig hinweg. Wird
+  der Sangan des Gegners für Caius als Tribut angeboten, ist deshalb Caius Glied 1 statt Sangan.
 - **Endlosschleifen:** Kehrt im selben Zug exakt derselbe Spielstand wieder, ist dieselbe
   freiwillige Aktion nur zweimal erlaubt. Eine Schleife aus Pflichteffekten endet unentschieden.
 - `scripts-edison.json` ersetzt die heutigen Skripte der Karten, die 2010 anders wirkten
@@ -59,6 +63,7 @@ vorab geladen sein, weil der Sync-Core sofort eine Antwort braucht.
 
 | Datei | Prüft |
 |---|---|
+| `tests/kettenmodus.test.mjs` | Kettenmodus AUTO in echten Duellsituationen, SEGOC, Early Trigger |
 | `tests/edison-rules.test.mjs` | Kartenwirkung und Regeln von 2010, mit Gegenprobe |
 | `tests/begriffe-de.test.mjs` | Deutsche Fassung aller Effekt-Abfragen und Archetypen |
 | `tests/match.test.mjs` | Siden des Bots für alle 324 Deck-Paarungen, Deckprüfung |
