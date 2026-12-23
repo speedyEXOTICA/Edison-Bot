@@ -83,6 +83,10 @@ const C = {
   TEMPEST: 63101919, ANDROID: 43385557, CHIMERATECH: 79229522, RED_DRAGON: 70902743,
   DD_CROW: 24508238, DUST: 60082869, LIGHT_MIRROR: 53341729, NOBLEMAN: 71044499,
   PULLING_RUG: 34717238, SOUL_RELEASE: 5758500, TRAP_STUN: 59616123, ROAD_WARRIOR: 2322421,
+  // Karten mit Ansage von Typ oder Eigenschaft
+  HUNTER_7: 1525329, DISCIPLE: 15595052, REVEALING_LIGHT: 69296555, DNA_SURGERY: 74701381,
+  DNA_TRANSPLANT: 56769674, SCROLL: 10352095, HOMUNCULUS: 40410110, ELEMENTS: 60530944,
+  DNA_CHECKUP: 27340877, DESIGNATOR: 89801755, RIVALRY: 90846359, GOZEN: 53334471,
 };
 const MONARCHS = new Set([C.CAIUS, C.RAIZA, C.MOBIUS, C.THESTALOS]);
 const BOSSES = new Set([C.JD, C.DAD, C.REDMD, C.FORTRESS, C.FAULTROLL, C.GYZARUS,
@@ -1449,6 +1453,82 @@ function choosePlace(ctx) {
   });
   return { actionId: sorted[0].id };
 }
+
+// ---------- Typ/Eigenschaft nennen, Karten sortieren ----------
+// Was die Ansage bewirkt; jede andere Karte schadet den genannten Monstern ('harm').
+const ANNOUNCE_MODE = new Map([
+  [C.HUNTER_7, 'hunt'], [C.DISCIPLE, 'hunt'],       // wirkt nur gegen Gegner dieses Monsters
+  [C.REVEALING_LIGHT, 'ahead'],                     // trifft erst künftig beschworene Monster
+  [C.DNA_SURGERY, 'own'], [C.DNA_TRANSPLANT, 'own'], [C.SCROLL, 'own'], [C.HOMUNCULUS, 'own'],
+  [C.ELEMENTS, 'keep'],                             // nur die genannten eigenen Monster bleiben
+  [C.DNA_CHECKUP, 'guess'], [C.DESIGNATOR, 'pair'], // verdeckte Karte bzw. Hand/Deck des Gegners erraten
+]);
+// Ohne Anhaltspunkt: Häufigkeit in den 18 Presets, häufigste zuerst
+const COMMON_ATTRIBUTES = [32, 16, 1, 2, 8, 4];
+const COMMON_RACES = [8, 1, 64, 512, 8192, 16384, 32, 2, 32768, 16];
+function chooseAnnounce(ctx) {
+  const { state, me } = ctx;
+  const byRace = ctx.pending.kind === 'announce_race';
+  // Auf dem Feld gilt der aktuelle Wert, er kann vom Aufdruck abweichen
+  const raceBits = (m) => m.race ?? raceOf(state, m.code);
+  const attrBits = (m) => m.attribute ?? attrOf(state, m.code);
+  const has = (m, part) => (BigInt(byRace ? raceBits(m) : attrBits(m)) & BigInt(part)) !== 0n;
+  // Nur, was der Bot sehen darf: beim Gegner offene Monster, Friedhof und offen Verbanntes
+  const faceUp = (c) => c.code != null && (c.position & 5) !== 0;
+  const monstersIn = (list) => list.filter((c) => c.code != null && isMonster(state, c.code));
+  const oppField = ctx.oppMon.filter(faceUp), myField = ctx.myMon.filter(faceUp);
+  const oppSeen = [...oppField, ...monstersIn([...ctx.oppGrave, ...(ctx.theirs.banished || []).filter((c) => c && faceUp(c))])];
+  const mySeen = [...ctx.myMon, ...monstersIn([...ctx.myHand, ...ctx.myGrave])];
+  const count = (list, part) => list.filter((m) => has(m, part)).length;
+  const worth = (list, part) => list.filter((m) => has(m, part)).reduce((s, m) => s + threatOf(ctx, m.code, m), 0);
+
+  // Rivalry/Gozen fragen außerhalb einer Kette
+  const limit = byRace ? C.RIVALRY : C.GOZEN;
+  const limited = [...ctx.myBack, ...ctx.oppBack].some((c) => c.code === limit && faceUp(c));
+  const mode = ANNOUNCE_MODE.get(ctx.lastChain?.code) ?? (limited ? 'keep' : 'harm');
+
+  // Abyssal Designator fragt erst die Eigenschaft, dann den Typ: beides muss zu einem Monster passen
+  let pair = null;
+  if (mode === 'pair') {
+    const same = (m) => oppSeen.filter((x) => attrBits(x) === attrBits(m) && raceBits(x) === raceBits(m)).length;
+    pair = oppSeen.reduce((best, m) => (!best || same(m) > same(best) ? m : best), null);
+  }
+  const rate = (part) => {
+    const ahead = count(oppSeen, part) - count(mySeen, part);
+    switch (mode) {
+      case 'keep': return [worth(myField, part)];
+      case 'hunt': return [worth(oppField, part), count(oppSeen, part)];
+      case 'ahead': return [ahead];
+      case 'own': return [-ahead];
+      case 'guess': return [count(oppSeen, part)];
+      case 'pair': return [pair && has(pair, part) ? 1 : 0];
+      default: return [worth(oppField, part) - worth(myField, part), ahead];
+    }
+  };
+  const common = byRace ? COMMON_RACES : COMMON_ATTRIBUTES;
+  const rank = (part) => { const i = common.indexOf(Number(part)); return i < 0 ? common.length : i; };
+  const rated = ctx.pending.actions.map((a) => ({ a, score: [...rate(a.part), -rank(a.part)] }));
+  rated.sort((x, y) => { const i = x.score.findIndex((v, k) => v !== y.score[k]); return i < 0 ? 0 : y.score[i] - x.score[i]; });
+  return { actionId: rated[0].a.id };
+}
+// Oberste Karten des eigenen Decks ordnen: Was der Bot als Nächstes am besten brauchen kann, liegt oben.
+function chooseSort(ctx) {
+  const acts = ctx.pending.actions;
+  const cardsLeft = acts.filter((a) => a.kind === 'sort');
+  // Effekte einer Kette behalten ihre Reihenfolge
+  if (!ctx.pending.deckTop || !cardsLeft.length) return { actionId: acts[0].id };
+  const canStart = ctx.handCodes.some((c) => isMonster(ctx.state, c) && levelOf(ctx.state, c) <= 4);
+  const value = (code) => {
+    let v = keepValue(ctx, code);
+    if (!isMonster(ctx.state, code)) return v;
+    const level = levelOf(ctx.state, code);
+    const tributes = level >= 7 ? 2 : level >= 5 ? 1 : 0;
+    if (!KEEP.has(code) && tributes > ctx.myMon.length) v -= 200; // noch nicht beschwörbar
+    if (!tributes && !ctx.myMon.length && !canStart) v += 200;    // sonst fehlt ein Monster zum Beschwören
+    return v;
+  };
+  return { actionId: cardsLeft.reduce((best, a) => (value(a.code) > value(best.code) ? a : best)).id };
+}
 function chooseUnselect(ctx) {
   const acts = ctx.pending.actions || [];
   const finish = acts.find((a) => a.kind === 'finish');
@@ -1541,8 +1621,9 @@ export function botChoose(pending, state) {
       const sorted = [...acts].sort((a, b) => (b.label || '').localeCompare(a.label || ''));
       return { actionId: sorted[0].id };
     }
+    case 'announce_race': case 'announce_attrib': return chooseAnnounce(ctx);
+    case 'sort_card': return chooseSort(ctx);
     default:
-      // Zonen, Ansagen, Reihenfolge: erste erlaubte Wahl
       return { actionId: acts[0]?.id };
   }
 }

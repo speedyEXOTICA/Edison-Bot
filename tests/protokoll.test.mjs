@@ -54,6 +54,20 @@ const text = (d, viewer) => d.logFor(viewer).join('\n');
   assert.match(text(d, 1), /Vorgezeigt: Marauding Captain/);
   d.destroy();
 }
+{ // Verdeckt verbannt: Nur der Besitzer kennt die Karte, offen verbannte sehen beide
+  const d = await start([['Different Dimension Capsule', HAND, 0], ['Marauding Captain', DECK, 0, SET, 1], ['Kuriboh', 32, 0, FACEUP]]);
+  toMain(d); act(d, 'activate', 'Different Dimension Capsule');
+  for (let i = 0; i < 12 && d.pending.kind !== 'select_idlecmd'; i++) {
+    const wanted = d.pending.multi?.options.find((o) => o.code === id('Marauding Captain'));
+    if (d.pending.multi) d.respond({ selection: [wanted.index] });
+    else d.respond({ actionId: (d.pending.actions.find((a) => a.kind === 'pass') ?? d.pending.actions[0]).id });
+  }
+  const seen = (viewer) => d.state(viewer).players[0].banished.map((c) => [c.code, c.attack]);
+  assert.deepEqual(seen(0), [[id('Kuriboh'), 300], [id('Marauding Captain'), 1200]]);
+  assert.deepEqual(seen(1), [[id('Kuriboh'), 300], [null, null]]);
+  assert.doesNotMatch(text(d, 1), /Marauding Captain/);
+  d.destroy();
+}
 { // ganze Bot-Duelle: nichts, was das Spielfeld verdeckt zeigt, steht in Auswahl oder Protokoll
   const decks = Object.values(load('decks.json'));
   let hidden = 0, shown = 0;
@@ -63,7 +77,7 @@ const text = (d, viewer) => d.logFor(viewer).join('\n');
       const p = d.pending, other = 1 - p.player;
       const st = p.multi && [d.state(0), d.state(1)];
       for (const o of p.multi?.options ?? []) for (const v of [0, 1]) {
-        const zone = { 2: 'hand', 4: 'monsters', 8: 'spells' }[o.location];
+        const zone = { 2: 'hand', 4: 'monsters', 8: 'spells', 32: 'banished' }[o.location];
         if (o.controller === v || !zone || st[v].players[o.controller][zone][o.sequence]?.code !== null) continue;
         if (o.secret[v]) { hidden++; continue; }
         shown++; // nur erlaubt, wenn die Karte diesem Spieler vorher vorgezeigt wurde
