@@ -2,6 +2,8 @@
 
 [Deutsch](#deutsch) · [English](#english)
 
+[![Tests](https://github.com/speedyEXOTICA/Edison-Bot/actions/workflows/tests.yml/badge.svg)](https://github.com/speedyEXOTICA/Edison-Bot/actions/workflows/tests.yml)
+
 ### ▶ [bot.speedy-tools.info](https://bot.speedy-tools.info)
 
 Direkt im Browser spielen, ohne Anmeldung. · Play right in your browser, no account needed.
