@@ -80,6 +80,7 @@ vorab geladen sein, weil der Sync-Core sofort eine Antwort braucht.
 | `tests/begriffe-de.test.mjs` | Deutsche Fassung aller Effekt-Abfragen und Archetypen |
 | `tests/match.test.mjs` | Siden des Bots für alle 324 Deck-Paarungen, Deckprüfung |
 | `tests/chain-bot.test.mjs` | Kettenmodus und Bot-Entscheidungen |
+| `tests/ansagen-bot.test.mjs` | Bot nennt Typ und Eigenschaft, sperrt Zonen und sortiert mit Grund, ohne verdeckte Karten zu kennen |
 | `tests/damage-step.test.mjs` | Erlaubte Karten je Zeitfenster und Reihenfolge der Ketten im Damage Step |
 | `tests/schleifen.test.mjs` | Verbot von Endlosschleifen |
 | `tests/auswahl.test.mjs` | Ansagen, Zonen, Reihenfolge, Zählmarken, Doppeltribut; Zufallsduelle mit dem ganzen Kartenpool |
@@ -108,8 +109,12 @@ am Anfang der Datei.
 - Eine Schleife, bei der sich etwas ändert (z. B. Lebenspunkte), gilt nicht als Endlosschleife.
 - Bei Schleifen aus Pflichteffekten zerstörte man 2010 die auslösende Karte. Der Simulator kann sie
   nicht sicher bestimmen und wertet das Duell als unentschieden.
-- Beim Nennen von Typ, Eigenschaft oder Zonen und beim Sortieren nimmt der Bot die erste
-  erlaubte Möglichkeit.
+- Beim Nennen von Typ und Eigenschaft vergleicht der Bot nur offene Monster, Friedhof, offen Verbanntes
+  und seine eigenen Karten: Er trifft möglichst starke Gegner und schont eigene Monster. Deck-Thema und
+  spätere Züge plant er nicht ein. Kennt er nichts Passendes, nennt er, was in den Presets am häufigsten ist.
+- Sperrt der Bot Zonen, nimmt er zuerst freie des Gegners, ohne sie weiter zu gewichten. Beim Sortieren
+  legt er die Karte nach oben, die er als Nächstes am besten brauchen kann; Effekte einer Kette lässt er
+  in der vorgeschlagenen Reihenfolge.
 - Der Bot plant nicht voraus und spielt nicht auf Turnierniveau.
 - Auf einem echten iPhone geprüft, auf einem iPad noch nicht.
 
