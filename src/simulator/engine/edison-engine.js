@@ -190,7 +190,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
   const secretFor = (c) => [0, 1].map((viewer) => {
     if (c.controller === viewer || revealed[viewer].has(cardKey(c))) return false;
     if ([LOC.HAND, LOC.DECK, LOC.EXTRA].includes(c.location)) return true;
-    if (c.location !== LOC.MZONE && c.location !== LOC.SZONE) return false;
+    if (![LOC.MZONE, LOC.SZONE, LOC.REMOVED].includes(c.location)) return false; // hier kann sie verdeckt liegen
     const q = lib.duelQueryLocation(handle, { flags: OcgQueryFlags.CODE | OcgQueryFlags.POSITION, controller: c.controller, location: c.location });
     return ((q[c.sequence]?.position ?? 0) & 10) !== 0;
   });
@@ -642,7 +642,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const decorate = (q, controller, location, sequence) => {
       if (!q || !q.code) return null;
       const hidden = controller !== viewer &&
-        (location === LOC.HAND || location === LOC.EXTRA || location === LOC.DECK || ((q.position & 10) !== 0 && (location === LOC.MZONE || location === LOC.SZONE)));
+        (location === LOC.HAND || location === LOC.EXTRA || location === LOC.DECK || ((q.position & 10) !== 0 && [LOC.MZONE, LOC.SZONE, LOC.REMOVED].includes(location)));
       return {
         code: hidden ? null : q.code,
         name: hidden ? tr('Verdeckte Karte') : name(q.code),
