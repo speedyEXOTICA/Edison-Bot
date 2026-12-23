@@ -21,6 +21,9 @@ const shown = (card) => card?.nameDe ?? card?.name;
 const LOC = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 16, REMOVED: 32, EXTRA: 64 };
 const LOC_NAME = translated({ 1: 'Deck', 2: 'Hand', 4: 'Monsterzone', 8: 'Z/F-Zone', 16: 'Friedhof', 32: 'verbannt', 64: 'Extra' });
 const PHASE_NAME = { 1: 'Draw Phase', 2: 'Standby Phase', 4: 'Main Phase 1', 8: 'Battle Phase', 16: 'Battle Step', 32: 'Damage Step', 64: 'Damage Calculation', 128: 'End Step', 256: 'Main Phase 2', 512: 'End Phase' };
+// Zeitpunkte im Damage Step: Der Core nennt sie vor jedem Fenster (HINT_EVENT mit den Systemtexten 40 bis 45)
+const DAMAGE_WINDOW = { 40: 'start', 41: 'before', 42: 'calc', 43: 'after', 44: 'end', 45: 'after' };
+const WINDOW_NAME = translated({ start: 'Beginn Damage Step', before: 'Vor Berechnung', calc: 'Schadensberechnung', after: 'Nach Berechnung', end: 'Ende Damage Step' });
 const POS_NAME = translated({ 1: 'offene Angriffsposition', 2: 'verdeckte Angriffsposition', 4: 'offene Verteidigungsposition', 8: 'verdeckte Verteidigungsposition' });
 
 const RACE_NAME = ['Krieger', 'Hexer', 'Fee', 'Unterweltler', 'Zombie', 'Maschine', 'Aqua', 'Pyro', 'Fels', 'Geflügeltes Ungeheuer',
@@ -175,6 +178,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     coreVersion: lib.getVersion(), flags,
     seed: s, choices: [], // Startwert und alle Antworten: damit lässt sich das Duell genau nachspielen
     _hint: null, _actionSeq: 0, _chain: 0, _endDiscard: false,
+    damageWindow: null, _target: null, // Zeitpunkt im Damage Step und angegriffenes Monster
     // Letztes Ereignis, auf das man antworten kann; die Nummer zählt für jeden Angriff,
     // jede Beschwörung und jedes Kettenglied weiter
     moment: { id: 0, kind: null, player: null },
@@ -235,7 +239,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const T = OcgMessageType;
     switch (m.type) {
       case T.NEW_TURN: duel._endDiscard = false; duel.turn++; duel.turnPlayer = m.player; pushLog(tr('— Zug {0}: Spieler {1} —', duel.turn, m.player + 1)); pushEvent({kind:'new_turn',player:m.player,turn:duel.turn}); break;
-      case T.NEW_PHASE: forgetRevealed(); endAttack(); duel.phase = m.phase; pushLog(`[${PHASE_NAME[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_NAME[m.phase]??''}); break;
+      case T.NEW_PHASE: forgetRevealed(); endAttack(); duel.damageWindow = null; duel.phase = m.phase; pushLog(`[${PHASE_NAME[m.phase] ?? m.phase}]`); pushEvent({kind:'new_phase',phase:m.phase,phaseName:PHASE_NAME[m.phase]??''}); break;
       case T.DRAW: pushLog(tr(m.drawn.length === 1 ? 'S{0} zieht {1} Karte' : 'S{0} zieht {1} Karten', m.player + 1, m.drawn.length)); pushEvent({kind:'draw',player:m.player,codes:m.drawn.map(d=>d.code)}); break;
       case T.LPUPDATE: { const from=duel.lp[m.player]; duel.lp[m.player] = m.lp; pushLog(`LP S${m.player + 1}: ${m.lp}`); pushEvent({kind:'lp',player:m.player,from,to:m.lp}); } break;
       case T.DAMAGE: { const from=duel.lp[m.player]; duel.lp[m.player] = Math.max(0, from - m.amount); pushLog(tr('S{0} erhält {1} Schaden (LP {2})', m.player + 1, m.amount, duel.lp[m.player])); pushEvent({kind:'damage',player:m.player,amount:m.amount,from,to:duel.lp[m.player]}); } break;
@@ -249,8 +253,9 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       case T.CHAINING: duel._chain = m.chain_size; duel.moment = { ...duel.moment, id: duel.moment.id + 1 }; pushLog(tr('Kette {0}: {1} (S{2})', m.chain_size, name(m.code), m.controller + 1)); pushEvent({kind:'chaining',code:m.code,controller:m.controller,location:m.location,sequence:m.sequence,chainSize:m.chain_size}); break;
       case T.CHAIN_SOLVING: pushLog(tr('Auflösung von Kettenglied {0}', m.chain_size)); pushEvent({kind:'chain_solving',chainSize:m.chain_size}); break;
       case T.CHAIN_NEGATED: pushLog(tr('Kettenglied {0} annulliert', m.chain_size)); pushEvent({kind:'chain_negated',chainSize:m.chain_size}); break;
-      case T.ATTACK: mark('attack', m.card.controller); pushLog(tr(m.target ? 'S{0} deklariert einen Angriff' : 'S{0} deklariert einen direkten Angriff', m.card.controller + 1)); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
+      case T.ATTACK: mark('attack', m.card.controller); duel._target = m.target; pushLog(tr(m.target ? 'S{0} deklariert einen Angriff' : 'S{0} deklariert einen direkten Angriff', m.card.controller + 1)); pushEvent({kind:'attack',card:m.card,target:m.target}); break;
       case T.DAMAGE_STEP_START: case T.ATTACK_DISABLED: endAttack(); break;
+      case T.DAMAGE_STEP_END: duel.damageWindow = null; break;
       case T.BATTLE: pushLog(tr('Kampf: ATK {0} vs {1}', m.card.attack, m.target?.location ? `ATK/DEF ${m.target.attack}/${m.target.defense}` : tr('direkt'))); pushEvent({kind:'battle',card:m.card,target:m.target}); break;
       case T.MOVE: if ((m.reason & 0x4500) === 0x4500) duel._endDiscard = true; // Regel + Abwerfen + Anpassen: Handlimit
         if (m.to.location === LOC.GRAVE && m.from.location !== LOC.GRAVE) pushLog(tr('{0} wird auf den Friedhof gelegt', name(m.card))); pushEvent({kind:'move',code:m.card,from:m.from,to:m.to,reason:m.reason}); break;
@@ -259,7 +264,10 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       case T.CONFIRM_DECKTOP: confirmCards(m, true); break;
       case T.TOSS_COIN: pushEvent({kind:'coin',player:m.player,results:m.results}); break;
       case T.TOSS_DICE: pushEvent({kind:'dice',player:m.player,results:m.results}); break;
-      case T.HINT: if (m.hint_type === 3) duel._hint = m.hint; break; // 3 = HINT_SELECTMSG
+      case T.HINT:
+        if (m.hint_type === 3) duel._hint = m.hint; // 3 = HINT_SELECTMSG
+        else if (m.hint_type === 1) duel.damageWindow = DAMAGE_WINDOW[m.hint] ?? duel.damageWindow; // 1 = HINT_EVENT
+        break;
       case T.WIN:
         // Duellende: Der Core erzeugt weiter Fenster, solange der Client
         // antwortet, deshalb stoppen wir selbst beim ersten WIN.
@@ -665,9 +673,13 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     }));
     let chain = [];
     try { chain = lib.duelQueryField(handle).chain.map((c) => ({ code: c.code, name: name(c.code), controller: c.controller })); } catch { /* fine */ }
+    // Beginn des Damage Step: Das angegriffene Monster liegt noch verdeckt
+    const target = duel._target;
+    const targetFacedown = duel.damageWindow === 'start' && !!target && ((queryLoc(target.controller, target.location)[target.sequence]?.position ?? 0) & 10) !== 0;
     return {
       lp: [...duel.lp], turn: duel.turn, turnPlayer: duel.turnPlayer,
-      phase: duel.phase, phaseName: PHASE_NAME[duel.phase] ?? '',
+      phase: duel.phase, phaseName: WINDOW_NAME[duel.damageWindow] ?? PHASE_NAME[duel.phase] ?? '',
+      damageWindow: duel.damageWindow, targetFacedown,
       winner: duel.winner, ended: duel.ended, players, chain, moment: duel.moment,
       pending: duel.pending, cardInfo: cards,
     };

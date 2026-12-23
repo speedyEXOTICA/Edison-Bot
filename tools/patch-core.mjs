@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Ergänzt den EDOPro-Core um Early Trigger über beide Spieler hinweg (Edison-Regel 7).
+// Ergänzt den EDOPro-Core um zwei Regeln von 2010.
+//
+// 1) Early Trigger über beide Spieler hinweg (Edison-Regel 7)
 //
 // Der Core (field::process(Processors::PointEvent&) in processor.cpp) nimmt erst die Auslöser des
 // Spielers am Zug und dann die des Gegners; den Zeitpunkt vergleicht er nur innerhalb eines Spielers.
@@ -17,6 +19,15 @@
 //   }
 //
 // Bei gleichem Zeitpunkt bleibt es bei SEGOC. Pflicht-Auslöser kommen weiterhin vor freiwilligen.
+//
+// 2) Beginn des Damage Step und „vor der Schadensberechnung“ als getrennte Fenster
+//
+// Mit DUEL_6_STEP_BATLLE_STEP öffnet der Core (field::process(Processors::BattleCommand&), case 20 und 22)
+// das erste Fenster nur, wenn es dort Auslöser gibt, und lässt dann das zweite weg. Der Schalter wird aber
+// gebraucht, weil er auch die Fenster nach der Berechnung trennt (case 30). Deshalb fragen nur case 20 und
+// 22 stattdessen nach DUEL_PSEUDO_SHUFFLE (0x10), das der Simulator nie setzt: Beide Fenster öffnen immer,
+// das verdeckte Angriffsziel wird wie bisher dazwischen (case 21) aufgedeckt.
+//
 // Die Adressen gelten nur für ocgcore-wasm 0.1.7; passt etwas nicht genau, bricht das Skript ab.
 //
 // Aufruf: node tools/patch-core.mjs   (ein zweiter Aufruf ändert nichts)
@@ -34,6 +45,13 @@ const SITES = [
   ['forced', '0b200241e0076a2205103520022802f8082200200241f4086a220a47'],
   ['optional', '0b200241e0076a220a103520022802900922002002418c096a220e47'],
 ];
+
+// is_flag(0x08) in case 20 und case 22, mit den Befehlen davor und danach; ersetzt wird nur die Zahl
+const WINDOWS = [
+  ['Beginn des Damage Step', '200141003a000a2000', '4208', '10302102200028028809'],
+  ['vor der Schadensberechnung', '2000104202402000', '4208', '1030450d0020012d000a'],
+];
+const OTHER_FLAG = '4210';
 
 const uleb = (n) => { const o = []; do { const x = n & 127; n >>>= 7; o.push(n ? x | 128 : x); } while (n); return o; };
 const sleb = (n) => { const o = []; for (;;) { const x = n & 127; n >>= 7; if ((n === 0 && !(x & 64)) || (n === -1 && x & 64)) { o.push(x); return o; } o.push(x | 128); } };
@@ -91,9 +109,23 @@ const helper = Buffer.from([
   0x0b, 0x0b,
 ]);
 
-if (bodies.at(-1).equals(Buffer.from(helper))) { console.log('Core ist schon ergänzt.'); process.exit(0); }
+// Beide Teile sind unabhängig, damit auch ein nur teilweise ergänzter Core vollständig wird
+const early = bodies.at(-1).equals(helper);
+let windows = 0;
+for (const [name, before, flag, after] of WINDOWS) {
+  const find = (middle) => { const hex = Buffer.from(before + middle + after, 'hex'); return bodies.flatMap((b, i) => (b.indexOf(hex) >= 0 ? [[i, b.indexOf(hex), b.lastIndexOf(hex)]] : [])); };
+  const open = find(flag), done = find(OTHER_FLAG);
+  if (open.length + done.length !== 1) fail(`Stelle „${name}“ nicht eindeutig`);
+  const [i, first, last] = [...open, ...done][0];
+  if (first !== last) fail(`Stelle „${name}“ doppelt`);
+  if (!open.length) continue;
+  bodies[i] = Buffer.from(bodies[i]);
+  bodies[i].set(Buffer.from(OTHER_FLAG, 'hex'), first + before.length / 2);
+  windows++;
+}
+if (early && !windows) { console.log('Core ist schon ergänzt.'); process.exit(0); }
 let target = -1;
-for (const [list, hex] of SITES) {
+for (const [list, hex] of early ? [] : SITES) {
   const bytes = Buffer.from(hex, 'hex');
   const hits = bodies.flatMap((b, i) => (b.indexOf(bytes) >= 0 ? [i] : []));
   if (hits.length !== 1 || (target >= 0 && target !== hits[0])) fail(`Stelle „${list}“ nicht eindeutig (${hits})`);
@@ -102,15 +134,15 @@ for (const [list, hex] of SITES) {
   if (b.indexOf(bytes, cut) >= 0) fail(`Stelle „${list}“ doppelt`);
   bodies[target] = Buffer.concat([b.subarray(0, cut), Buffer.from(call(list)), b.subarray(cut)]);
 }
-bodies.push(helper);
+if (!early) bodies.push(helper);
 
 at = section(3).body.byteOffset - wasm.byteOffset;
 const count = read(), rest = wasm.subarray(at, section(3).body.byteOffset - wasm.byteOffset + section(3).body.length);
-if (count + 1 !== bodies.length) fail('Funktionszahl passt nicht');
-section(3).body = Buffer.concat([Buffer.from(uleb(count + 1)), rest, Buffer.from(uleb(type))]);
+if (count + !early !== bodies.length) fail('Funktionszahl passt nicht');
+if (!early) section(3).body = Buffer.concat([Buffer.from(uleb(count + 1)), rest, Buffer.from(uleb(type))]);
 section(10).body = Buffer.concat([Buffer.from(uleb(bodies.length)), ...bodies.flatMap((b) => [Buffer.from(uleb(b.length)), b])]);
 const out = Buffer.concat([wasm.subarray(0, 8), ...sections.flatMap((s) => [Buffer.from([s.id, ...uleb(s.body.length)]), s.body])]);
 if (!WebAssembly.validate(out)) fail('Ergebnis ist kein gültiges WebAssembly');
 const encoded = out.toString('base64');
 writeFileSync(file, text.replace(base64, () => (base64.endsWith('=') || wasm.length % 3 === 0 ? encoded : encoded.replace(/=+$/, ''))));
-console.log(`Core ergänzt: Funktion ${index}, zwei Aufrufe, ${out.length - wasm.length} Bytes mehr.`);
+console.log(`Core ergänzt: Early Trigger ${early ? 'schon vorhanden' : `als Funktion ${index}`}, ${windows} Fenster im Damage Step, ${out.length - wasm.length} Bytes mehr.`);

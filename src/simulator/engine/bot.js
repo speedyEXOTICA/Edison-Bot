@@ -762,6 +762,7 @@ function chainScore(ctx, code) {
     case C.DUSTSHOOT:
       return !ctx.myTurn && ctx.oppHandCount >= 4 && ctx.phase <= 4 ? 85 : -1;
     case C.KALUT: case C.HONEST: case C.SHRINK: case C.LIMITER:
+      if (ctx.state.targetFacedown) return -1; // erst aufdecken lassen, gleich danach geht es noch
       return ctx.inBattle && battleBoostWorth(ctx, code) ? 92 : -1;
     case C.ECON: case C.BOOK:
       return battleBoostWorth(ctx, code) ? 88 : -1;
