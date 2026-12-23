@@ -57,8 +57,9 @@ try {
 if (!Array.isArray(presets)) presets = Object.values(presets);
 const cardName = (code) => cards[code]?.nameDe ?? cards[code]?.name ?? ('#' + code);
 const cardText = (code) => cards[code]?.descDe ?? cards[code]?.edison?.en ?? cards[code]?.desc ?? '';
-// Spielmarken haben kein Bild, sie bekommen ein Symbol
-const imgOf = (code) => (cards[code]?.german && !(cards[code].type & 0x4000) ? globalThis.EdisonSprache.cardImage(code, '../data/images/') : null);
+// Feuerball- und Speedroid-Spielmarke haben kein Bild, sie zeigen nur ihr Symbol
+const NO_IMAGE = [23116809, 69550260];
+const imgOf = (code) => (cards[code]?.german && !NO_IMAGE.includes(+code) ? globalThis.EdisonSprache.cardImage(code, '../data/images/') : null);
 
 function savedDecks() {
   try {
@@ -84,7 +85,7 @@ function state() { return duel.state(human); }
 function isHumanPending() { return duel?.pending && duel.pending.player === human && !duel.ended; }
 
 /* ---------------- Kartenelemente ---------------- */
-// Spielmarken haben kein Kartenbild: eigenes Symbol je Typ, damit man sie auf dem Feld erkennt
+// Spielmarken ohne (geladenes) Kartenbild: eigenes Symbol je Typ, damit man sie auf dem Feld erkennt
 const TOKEN_ICON = { 1: '⚔️', 2: '🔮', 4: '👼', 8: '😈', 16: '🧟', 32: '⚙️', 64: '💧', 128: '🔥', 256: '🪨',
   512: '🪶', 1024: '🌱', 2048: '🐛', 4096: '⚡', 8192: '🐉', 16384: '🐑', 32768: '🐺', 65536: '🦖',
   131072: '🐟', 262144: '🐍', 524288: '🦎', 1048576: '🌀' };
@@ -98,7 +99,7 @@ function cardInner(code, opts = {}) {
   const photo = img ? `<img class="photo" src="${img}" alt="${esc(cardName(code))}" draggable="false" onerror="this.remove()">` : '';
   if (img?.startsWith('data:')) return photo;
   if (info && (info.type & 0x4000)) return `<div class="fallback token" title="${esc(cardName(code))}"><div>
-    <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/(-?Spielmarken?| Token)$/, ''))}</b><i>${T('Spielmarke')}</i></div></div>`;
+    <span>${TOKEN_ICON[info.race] || '⭐'}</span><b>${esc(cardName(code).replace(/(-?Spielmarken?| Token)$/, ''))}</b><i>${T('Spielmarke')}</i></div></div>${photo}`;
   return `<div class="fallback${info ? frameOf(info.type) : ''}"><b>${esc(cardName(code))}</b>${info && (info.type & 1) ? `Lv${info.level} ${statLabel(info.attack)}/${statLabel(info.defense)}` : ''}<br>${esc(cardText(code).slice(0, 90))}</div>${photo}`;
 }
 function statsHtml(c) {
@@ -502,7 +503,7 @@ function openZoom(code) {
   const other = lang === 'en' ? { lang: 'de', name: info?.german?.[0], text: info?.edison?.de ?? info?.german?.[1] }
     : { lang: 'en', name: info?.name, text: info?.descDe && (info.edison?.en ?? info.desc) };
   openModal(`
-    <div class="zoom-img" style="margin:0 auto .5rem;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem;aspect-ratio:360/525">${esc(cardName(code))}${img ? `<img src="${img}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div>
+    <div class="zoom-img" style="margin:0 auto .5rem;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#232c4d;font-weight:900;padding:1rem;aspect-ratio:360/525">${info && (info.type & 0x4000) ? `<span style="font-size:5rem">${TOKEN_ICON[info.race] || '⭐'}</span>` : esc(cardName(code))}${img ? `<img src="${img}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div>
     <h2>${esc(cardName(code))}</h2>
     ${other.name && other.name !== cardName(code) ? `<div lang="${other.lang}" style="color:var(--mut)">${esc(other.name)}</div>` : ''}
     ${info && (info.type & 1) ? `<div>★${info.level} · ATK ${statLabel(info.attack)} / DEF ${statLabel(info.defense)}</div>` : ''}

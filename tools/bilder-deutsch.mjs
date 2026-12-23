@@ -75,6 +75,12 @@ createServer(async (req, res) => {
       res.end(JSON.stringify(ids)); return;
     }
   }
+  if (req.url === '/token.json') { // Spielmarken stehen nicht im Katalog, nur in den Engine-Daten
+    const all = JSON.parse(await readFile(join(root, 'src/data/engine/cards.json')));
+    const race = { 1: 'Warrior', 2: 'Spellcaster', 4: 'Fairy', 8: 'Fiend', 16: 'Zombie', 32: 'Machine', 64: 'Aqua', 128: 'Pyro', 256: 'Rock', 512: 'Winged Beast', 1024: 'Plant',
+      2048: 'Insect', 4096: 'Thunder', 8192: 'Dragon', 16384: 'Beast', 32768: 'Beast-Warrior', 65536: 'Dinosaur', 131072: 'Fish', 262144: 'Sea Serpent', 524288: 'Reptile', 1048576: 'Psychic' };
+    res.end(JSON.stringify(Object.values(all).filter((c) => c.type & 0x4000).map((c) => ({ id: c.code, name: c.name, type: 'Token', race: race[c.race] })))); return;
+  }
   if (req.url === '/types.json') {
     const dir = join(root, 'src/data/engine'), types = {};
     for (const f of JSON.parse(await readFile(join(dir, 'manifest.json'))).cards)

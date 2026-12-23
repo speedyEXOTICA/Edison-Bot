@@ -58,9 +58,12 @@ for (const [id, e] of Object.entries(json('catalog/edison-errata.json'))) assert
 for (const p of json('catalog/presets.json')) assert.ok(p.sourceEn, `sourceEn fehlt: ${p.name}`);
 const ids = (dir) => [1, 2, 3].flatMap((i) => [...read(`src/data/images/${dir}images-${i}.js`).matchAll(/EDISON_IMAGES\["(\d+)"\]/g)].map((m) => m[1])).sort();
 assert.deepEqual(ids('en/'), ids(''));
-// Jede übrige Karte hat ein eigenes Bild in beiden Sprachen, und keine Datei ist leer oder beschädigt
+// Jede übrige Karte und Spielmarke (außer NO_IMAGE) hat ein eigenes Bild in beiden Sprachen, und keine Datei ist leer oder beschädigt
 const embedded = new Set(ids(''));
-const single = json('catalog/cards.json').map((c) => String(c.id)).filter((id) => !embedded.has(id)).sort();
+const tokens = Object.values(json('engine/cards.json')).filter((c) => c.type & 0x4000).map((c) => String(c.code));
+const noImage = read('src/simulator/app.js').match(/NO_IMAGE = \[([\d, ]+)\]/)[1].split(', ');
+assert.ok(noImage.every((id) => tokens.includes(id)), 'NO_IMAGE nennt nur Spielmarken');
+const single = json('catalog/cards.json').map((c) => String(c.id)).filter((id) => !embedded.has(id)).concat(tokens.filter((id) => !noImage.includes(id))).sort();
 for (const l of ['de', 'en']) {
   const dir = new URL(`../src/data/images/karten/${l}/`, import.meta.url);
   assert.deepEqual(readdirSync(dir).map((f) => f.replace('.webp', '')).sort(), single, `Bilder ${l}`);

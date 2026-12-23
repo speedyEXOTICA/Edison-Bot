@@ -118,9 +118,11 @@ Fusion/Synchro; Kopien insgesamt Main+Extra+Side ≤ Banlist-Limits (Forbidden 0
 **212 Bilder** (alle verschiedenen Preset-Karten, 0 Fehlschläge),
 eingebettet in `src/data/images/`, Breite 360px.
 
-Die übrigen 3.462 Karten des Katalogs liegen einzeln in `src/data/images/karten/de/` und `…/en/`
+Die übrigen 3.462 Karten des Katalogs und 62 Spielmarken liegen einzeln in `src/data/images/karten/de/` und `…/en/`
 (`<Passcode>.webp`, 360px) und werden erst geladen, wenn die Karte zu sehen ist. Offline erscheint
-statt eines noch nie geladenen Bildes der Text. Grundlage sind die englischen Bilder von YGOPRODeck, auf 360px
+statt eines noch nie geladenen Bildes der Text, bei Spielmarken ein Symbol. Nur das Symbol haben die
+Feuerball- und die Speedroid-Spielmarke, weil YGOPRODeck für sie kein Bild führt (`NO_IMAGE` in
+`src/simulator/app.js`). Grundlage sind die englischen Bilder von YGOPRODeck, auf 360px
 verkleinert. `tools/bilder-deutsch.mjs` setzt Name, Kartenart und Text auf Deutsch ein, bei Karten
 mit Edison-Fassung den Text von 2010. Es sind also keine offiziellen deutschen Drucke.
 Unverändert bleiben Artwork, die kleinen Symbole für Eigenschaft und Kartenart, ATK/DEF und die

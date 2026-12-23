@@ -4,14 +4,14 @@
 <div id="out">Rechne …</div>
 <script type="module">
 const TYPE = { Warrior: 'Krieger', Dragon: 'Drache', 'Winged Beast': 'Geflügeltes Ungeheuer', Machine: 'Maschine', Spellcaster: 'Hexer', Aqua: 'Aqua', 'Beast-Warrior': 'Ungeheuer-Krieger', Zombie: 'Zombie', Beast: 'Ungeheuer', Plant: 'Pflanze', Fiend: 'Unterweltler', Psychic: 'Psi', Fairy: 'Fee', 'Sea Serpent': 'Seeschlange', Insect: 'Insekt', Thunder: 'Donner', Reptile: 'Reptil', Pyro: 'Pyro', Rock: 'Fels', Fish: 'Fisch', Dinosaur: 'Dinosaurier', 'Divine-Beast': 'Göttliches Ungeheuer' };
-const KIND = { 'Effect Monster': ['Effekt'], 'Synchro Monster': ['Synchro', 'Effekt'], 'Tuner Monster': ['Empfänger', 'Effekt'], 'Fusion Monster': ['Fusion', 'Effekt'], 'Flip Effect Monster': ['Flipp', 'Effekt'], 'Gemini Monster': ['Zwilling', 'Effekt'], 'Union Effect Monster': ['Union', 'Effekt'], 'Spirit Monster': ['Spirit', 'Effekt'], 'Toon Monster': ['Toon', 'Effekt'], 'Ritual Effect Monster': ['Ritual', 'Effekt'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Empfänger', 'Normal'] };
-const KIND_EN = { 'Effect Monster': ['Effect'], 'Synchro Monster': ['Synchro', 'Effect'], 'Tuner Monster': ['Tuner', 'Effect'], 'Fusion Monster': ['Fusion', 'Effect'], 'Flip Effect Monster': ['Flip', 'Effect'], 'Gemini Monster': ['Gemini', 'Effect'], 'Union Effect Monster': ['Union', 'Effect'], 'Spirit Monster': ['Spirit', 'Effect'], 'Toon Monster': ['Toon', 'Effect'], 'Ritual Effect Monster': ['Ritual', 'Effect'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Tuner', 'Normal'] };
+const KIND = { 'Effect Monster': ['Effekt'], 'Synchro Monster': ['Synchro', 'Effekt'], 'Tuner Monster': ['Empfänger', 'Effekt'], 'Fusion Monster': ['Fusion', 'Effekt'], 'Flip Effect Monster': ['Flipp', 'Effekt'], 'Gemini Monster': ['Zwilling', 'Effekt'], 'Union Effect Monster': ['Union', 'Effekt'], 'Spirit Monster': ['Spirit', 'Effekt'], 'Toon Monster': ['Toon', 'Effekt'], 'Ritual Effect Monster': ['Ritual', 'Effekt'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Empfänger', 'Normal'], Token: ['Spielmarke'] };
+const KIND_EN = { 'Effect Monster': ['Effect'], 'Synchro Monster': ['Synchro', 'Effect'], 'Tuner Monster': ['Tuner', 'Effect'], 'Fusion Monster': ['Fusion', 'Effect'], 'Flip Effect Monster': ['Flip', 'Effect'], 'Gemini Monster': ['Gemini', 'Effect'], 'Union Effect Monster': ['Union', 'Effect'], 'Spirit Monster': ['Spirit', 'Effect'], 'Toon Monster': ['Toon', 'Effect'], 'Ritual Effect Monster': ['Ritual', 'Effect'], 'Ritual Monster': ['Ritual'], 'Normal Monster': ['Normal'], 'Normal Tuner Monster': ['Tuner', 'Normal'], Token: ['Token'] };
 // Fusion und Synchro ohne Effekt: laut Engine-Daten fehlt ihnen das Effekt-Merkmal (0x20)
 const kindOf = (c, table) => table[c.type].filter((k) => !/^Effe[kc]t$/.test(k) || !types[c.id] || types[c.id] & 0x20);
 const SERIF = '"Palatino Linotype",Palatino,Georgia,serif';
 const json = (u) => fetch(u).then((r) => r.json());
-const [cards, de, edison, types] = await Promise.all(['cards.json', 'de.json', 'edison.json', 'types.json'].map(json));
-const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
+const [cards, de, edison, types, token] = await Promise.all(['cards.json', 'de.json', 'edison.json', 'types.json', 'token.json'].map(json));
+const byId = Object.fromEntries([...cards, ...token].map((c) => [c.id, c]));
 
 // Entfernt nur die Schrift: Pixel, die deutlich dunkler (bzw. heller) als ihre Zeile sind, samt Rand
 // bekommen die mittlere Farbe der schriftfreien Nachbarn. Die Struktur der Karte bleibt erhalten.
@@ -99,7 +99,7 @@ async function render(id, src, en = false) {
   g.fillStyle = '#0b0806'; g.fontVariantCaps = 'normal';
   if (monster) {
     g.font = `700 ${11.5 * s}px ${SERIF}`; g.fontVariantCaps = 'small-caps';
-    g.fillText(`[${(en ? [c.race, ...kindOf(c, KIND_EN)] : [TYPE[c.race], ...kindOf(c, KIND)]).join('/')}]`, left, top + sc(10)); g.fontVariantCaps = 'normal'; top += sc(13);
+    g.fillText(`[${(en ? [c.race, ...kindOf(c, KIND_EN)] : [TYPE[c.race], ...kindOf(c, KIND)]).filter(Boolean).join('/')}]`, left, top + sc(10)); g.fontVariantCaps = 'normal'; top += sc(13);
   }
   const body = en ? edison[id].en : edison[id]?.de ?? text;
   let size = 10.5, lines;
