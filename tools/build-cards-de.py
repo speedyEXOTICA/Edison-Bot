@@ -6,6 +6,7 @@ Quelle: YGOPRODeck API v7, einmalig heruntergeladen von
 Ausgabe: {passcode: [Name, Text]} für Katalog (data/cards.json) und
 Simulator (src/data/engine/cards.json). Karten ohne deutsche Fassung bei YGOPRODeck
 kommen aus eigene-uebersetzungen-de.json (Spielmarken und 4 Karten).
+Tippfehler der Quelle berichtigt korrekturen-de.json: {passcode: [[falsch, richtig], …]}.
 
 Aufruf: python3 tools/build-cards-de.py PFAD/ZUR/cardinfo-de.json
 """
@@ -32,6 +33,12 @@ def main():
     wanted = {**simulator, **catalog}
     out = {str(i): [german[i]["name"].strip(), german[i]["desc"].replace("\r\n", "\n").strip()]
            for i in sorted(wanted) if i in german}
+    for i, pairs in load(os.path.join(REPO, "tools", "korrekturen-de.json")).items():
+        for wrong, right in pairs:
+            if i in out and wrong in out[i][1]:
+                out[i][1] = out[i][1].replace(wrong, right)
+            else:  # Quelle hat den Text geändert: Eintrag prüfen und ggf. löschen
+                print(f"Korrektur passt nicht mehr: {i} {wrong!r}")
     own = load(os.path.join(REPO, "tools", "eigene-uebersetzungen-de.json"))
     out = dict(sorted({**out, **own}.items(), key=lambda x: int(x[0])))
     path = os.path.join(REPO, "src", "data", "catalog", "cards-de.json")

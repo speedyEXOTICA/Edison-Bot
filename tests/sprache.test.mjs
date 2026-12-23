@@ -78,6 +78,12 @@ for (const [id, [name, text]] of Object.entries(json('catalog/cards-de.json'))) 
   assert.ok(!/''|"/.test(name + text) && text.split('„').length === text.split('“').length, `Zeichen in ${id} ${name}`);
   assert.ok(!/\b(the|enfernt|enstanden|Entfere|Enterne|Außerden|Permante|Angriffziel)\b/.test(text), `Tippfehler in ${id} ${name}`);
 }
+// Jede Korrektur aus tools/korrekturen-de.json steht auch in den Daten
+for (const [id, pairs] of Object.entries(JSON.parse(readFileSync(new URL('../tools/korrekturen-de.json', import.meta.url)))))
+  for (const [wrong, right] of pairs) {
+    const text = json('catalog/cards-de.json')[id][1];
+    assert.ok(text.includes(right) && !text.includes(wrong), `Korrektur fehlt: ${id} ${wrong}`);
+  }
 // Beide Service Worker müssen denselben Bildspeicher nennen
 const speicher = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').match(/KARTEN = '([^']+)'/)[1];
 assert.equal(speicher('../sw.js'), speicher('../src/simulator/sw.js'));
