@@ -9,7 +9,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#070a18;color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
-#stage{position:fixed;inset:0;height:calc(var(--vh,1vh)*100);overflow:hidden;
+#stage{position:fixed;inset:0;height:calc(var(--vh,1vh)*100);overflow:hidden;overflow:clip; /* clip: das breite Bodengitter darf das Feld nicht verschiebbar machen */
   background:
     radial-gradient(120% 70% at 50% -10%,#2a3568 0%,transparent 55%),
     radial-gradient(90% 60% at 50% 115%,#3a1d5e 0%,transparent 60%),
@@ -100,16 +100,19 @@ button:disabled{opacity:.38;pointer-events:none}
 .card .fallback b{display:block;font-size:.66rem;color:#ffe9a8}
 /* Karten ohne Bild: Farbe nach Kartenart, sonst gehen sie auf dem dunklen Feld unter */
 img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none} /* liegt über dem Text */
+/* auch in den Animationen (.fx-showcase, .fx-card, .drag-clone) füllt der Ersatz die ganze Karte */
+:is(.fx-card,.fx-showcase,.drag-clone) .fallback{position:absolute;inset:0;padding:8px;font-size:.75rem;line-height:1.25;overflow:hidden;background:linear-gradient(170deg,#2b3358,#171d38)}
+:is(.fx-card,.fx-showcase,.drag-clone) .fallback b{display:block;color:#ffe9a8}
 .fallback{border:1.5px solid rgba(255,255,255,.45);border-radius:5px;color:#fff}
-.card .fallback.mon,.hand-card .fallback.mon,.sheet-card .fallback.mon{background:linear-gradient(170deg,#a5612a,#5c3212)}
-.card .fallback.spell,.hand-card .fallback.spell,.sheet-card .fallback.spell{background:linear-gradient(170deg,#14826f,#0a443b)}
-.card .fallback.trap,.hand-card .fallback.trap,.sheet-card .fallback.trap{background:linear-gradient(170deg,#9c2f73,#4f1239)}
-.card .fallback.synchro,.hand-card .fallback.synchro,.sheet-card .fallback.synchro{background:linear-gradient(170deg,#7d8597,#3e4456)}
-.card .fallback.fusion,.hand-card .fallback.fusion,.sheet-card .fallback.fusion{background:linear-gradient(170deg,#7a4bb0,#3b2060)}
-.card .fallback.token,.sheet-card .fallback.token{background:linear-gradient(170deg,#eef1f6,#b3bccb);color:#1b2238;
+.fallback.mon.mon{background:linear-gradient(170deg,#a5612a,#5c3212)}
+.fallback.spell.spell{background:linear-gradient(170deg,#14826f,#0a443b)}
+.fallback.trap.trap{background:linear-gradient(170deg,#9c2f73,#4f1239)}
+.fallback.synchro.synchro{background:linear-gradient(170deg,#7d8597,#3e4456)}
+.fallback.fusion.fusion{background:linear-gradient(170deg,#7a4bb0,#3b2060)}
+.fallback.token.token{background:linear-gradient(170deg,#eef1f6,#b3bccb);color:#1b2238;
   display:flex;align-items:center;justify-content:center;text-align:center;border-color:#fff;container-type:size;padding:0}
 .fallback.token span{display:block;font-size:34cqmin;line-height:1.1}
-.card .fallback.token b,.sheet-card .fallback.token b{color:#1b2238;font-size:clamp(7px,15cqmin,15px);line-height:1.05}
+.fallback.token.token b{color:#1b2238;font-size:clamp(7px,15cqmin,15px);line-height:1.05}
 .fallback.token i{font-style:normal;font-size:clamp(6px,11cqmin,11px)}
 .card:not(.defense) .fallback.token{padding-bottom:14%}
 @container (max-width:60px){.fallback.token i{display:none}.card:not(.defense) .fallback.token>div{margin-bottom:32cqh}} /* Platz für die zweizeilige Werteleiste */
@@ -209,6 +212,7 @@ input[type=search],select{font:inherit;background:#131a3a;color:var(--ink);borde
 .seg button.on{background:linear-gradient(180deg,#ffd75e,#e8a91d);color:#241a02;border-color:#ffe9a8}
 .side-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;text-align:left}
 .side-list{display:flex;flex-direction:column;gap:.3rem;max-height:46dvh;overflow:auto}
+.side-cols.with-extra :is(#sbMain,#sbExtra){max-height:21dvh}
 .side-list button{flex:0 0 auto;overflow-wrap:anywhere;hyphens:auto;text-align:left;font-size:.85rem;padding:.4rem .6rem;min-height:38px}
 .side-list button.sel{outline:2.5px solid var(--good);background:#1d3a2a}
 

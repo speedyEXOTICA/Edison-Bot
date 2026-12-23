@@ -55,6 +55,9 @@ export function validateDeck(deck, cards, banlist) {
     const card = cards[code];
     if (!card) { errors.push(tr('unbekannter Passcode {0}', code)); continue; }
   }
+  for (const code of new Set(deck.main)) {
+    if (cards[code]?.type & (64 | 8192)) errors.push(tr('Fusion oder Synchro im Main Deck: {0}', shown(cards[code])));
+  }
   for (const code of deck.extra) {
     const card = cards[code];
     if (card && !(card.type & (64 | 8192))) errors.push(tr('im Extra Deck, aber weder Fusion noch Synchro: {0}', shown(card)));

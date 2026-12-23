@@ -27,6 +27,11 @@ for (const a of presets) {
 }
 assert.equal(pairs, presets.length ** 2);
 
+// Fusion/Synchro: im Side Deck erlaubt, im Main Deck nicht
+const withExtra = presets.find((p) => p.extra.length > 1);
+assert.ok(validateDeck({ ...withExtra, extra: withExtra.extra.slice(1), side: withExtra.extra.slice(0, 1) }, cards, banlist).ok, 'Synchro im Side Deck');
+assert.equal(validateDeck({ ...withExtra, main: [...withExtra.main, withExtra.extra[0]], extra: withExtra.extra.slice(1) }, cards, banlist).ok, false, 'Synchro im Main Deck');
+
 // Kopien zählen über Main und Side zusammen
 const deck = presets[0];
 const triple = deck.main.find((c) => (banlist[c] ?? 3) === 3);

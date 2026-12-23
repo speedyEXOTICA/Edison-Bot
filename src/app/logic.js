@@ -228,7 +228,7 @@
   }
 
   /* Edison-Legalität: Main 40-60, Extra 0-15 (nur Fusion/Synchro),
-     Side 0-15, Kopien insgesamt (Main+Extra+Side) im Rahmen der Banlist.
+     Side 0-15 (alle Kartenarten), Kopien insgesamt (Main+Extra+Side) im Rahmen der Banlist.
      Liefert {legal, errors:[string], counts:{main,extra,side}} */
   function validateDeck(deck, byId, banMap) {
     var errors = [];
@@ -242,9 +242,9 @@
       var c = byId && byId[id];
       if (c && !isExtraDeckCard(c)) errors.push(T('Extra Deck: "{0}" ist kein Fusions-/Synchromonster und gehört ins Main oder Side Deck.', c.name));
     });
-    main.concat(side).forEach(function (id) {
+    main.forEach(function (id) { // im Side Deck sind Fusion und Synchro erlaubt, zum Tausch mit dem Extra Deck
       var c = byId && byId[id];
-      if (c && isExtraDeckCard(c)) errors.push(T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra Deck, nicht ins Main/Side Deck.', c.name));
+      if (c && isExtraDeckCard(c)) errors.push(T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra oder Side Deck, nicht ins Main Deck.', c.name));
     });
 
     var counts = countCopies(deck);
@@ -272,7 +272,7 @@
   function canAdd(deck, card, zone, banMap) {
     if (!card) return { ok: false, reason: T('Unbekannte Karte.') };
     if (zone === 'extra' && !isExtraDeckCard(card)) return { ok: false, reason: T('"{0}" ist kein Fusions-/Synchromonster und darf nicht ins Extra Deck.', card.name) };
-    if (zone !== 'extra' && isExtraDeckCard(card)) return { ok: false, reason: T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra Deck.', card.name) };
+    if (zone === 'main' && isExtraDeckCard(card)) return { ok: false, reason: T('"{0}" ist ein Fusions-/Synchromonster und gehört ins Extra oder Side Deck.', card.name) };
     if (zone === 'main' && deck.main.length >= LIMITS.mainMax) return { ok: false, reason: T('Main Deck voll ({0}).', LIMITS.mainMax) };
     if (zone === 'extra' && deck.extra.length >= LIMITS.extraMax) return { ok: false, reason: T('Extra Deck voll ({0}).', LIMITS.extraMax) };
     if (zone === 'side' && deck.side.length >= LIMITS.sideMax) return { ok: false, reason: T('Side Deck voll ({0}).', LIMITS.sideMax) };

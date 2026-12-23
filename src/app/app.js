@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v28';
+  var CACHE_NAME = 'edison-deck-v29';
+  var KARTEN = 'edison-karten-3'; // Bildspeicher, gleich wie in sw.js
+  var PRESET_TOKENS = [15341822, 15341823, 44330099]; // Spielmarken, die Karten der fertigen Decks erzeugen
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
   var PAGE = 60;
@@ -209,7 +211,7 @@
         '<div class="card-actions">' +
         (extra ? '' : '<button class="btn small" data-add="main" data-id="' + card.id + '">+Main</button>') +
         (extra ? '<button class="btn small" data-add="extra" data-id="' + card.id + '">+Extra</button>' : '') +
-        '<button class="btn small ghost" data-add="side" data-id="' + card.id + '"' + (extra ? ' disabled title="' + T('Fusion/Synchro: nur Extra') + '"' : '') + '>+Side</button>' +
+        '<button class="btn small ghost" data-add="side" data-id="' + card.id + '">+Side</button>' +
         '</div></article>';
     }).join('') || '<p class="empty">' + T('Keine Karten mit diesen Filtern.') + '</p>';
     $('catalogMore').hidden = filtered.length <= state.catalogShown;
@@ -247,8 +249,8 @@
       (otherDesc !== card.desc ? '<details class="modal-en"><summary>' + T('Englischer Text') + '</summary><div class="modal-desc" lang="' + otherLang + '">' + esc(otherDesc) + '</div></details>' : '') +
       '<div class="row wrap" style="margin-top:.8rem">' +
       (extra ? '<button class="btn" data-add="extra" data-id="' + card.id + '">+ Extra</button>'
-             : '<button class="btn" data-add="main" data-id="' + card.id + '">+ Main</button>' +
-               '<button class="btn ghost" data-add="side" data-id="' + card.id + '">+ Side</button>') +
+             : '<button class="btn" data-add="main" data-id="' + card.id + '">+ Main</button>') +
+      '<button class="btn ghost" data-add="side" data-id="' + card.id + '">+ Side</button>' +
       '</div></div></div>';
     openedFrom = { el: document.activeElement, id: card.id };
     $('cardModal').hidden = false;
@@ -363,7 +365,7 @@
     var check = L.canAdd(deck, card, zone, state.banMap);
     if (!check.ok) { toast(check.reason); return; }
     mutateDeck(function (d) { d[zone].push(Number(id)); });
-    toast(card.name + ' → ' + zone + ' (' + (L.countCopies(activeDeck())[id] || 0) + '/' + L.copyLimitOf(id, state.banMap) + ')');
+    toast(card.name + ' → ' + { main: 'Main', extra: 'Extra', side: 'Side' }[zone] + ' Deck (' + (L.countCopies(activeDeck())[id] || 0) + '/' + L.copyLimitOf(id, state.banMap) + ')');
   }
   function removeFromDeck(id, zone) {
     mutateDeck(function (d) {
@@ -512,6 +514,12 @@
       }
       var jobs = shellUrls().map(function (u) { return put(u, 'shell'); })
         .concat(dataUrls().map(function (u) { return put(u, 'data'); }));
+      jobs.push(caches.open(KARTEN).then(function (images) {
+        return Promise.all(PRESET_TOKENS.map(function (id) {
+          var url = S.cardImage(id, './src/data/images/');
+          return images.match(url).then(function (hit) { return hit || images.add(url); });
+        }));
+      }).catch(function () { /* ohne Bild erscheint das Symbol */ }));
       return Promise.all(jobs).then(function () {
         // Preset-Bilder stecken in images-*.js; hier nur zählen
         var ids = presetImageIds();

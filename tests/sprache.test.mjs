@@ -86,9 +86,10 @@ for (const [id, [name, text]] of Object.entries(texte)) {
 // Kein Fehler aus tools/korrekturen-de.json steht noch in den Daten
 for (const [id, pairs] of Object.entries(JSON.parse(readFileSync(new URL('../tools/korrekturen-de.json', import.meta.url)))))
   for (const [wrong] of pairs) assert.ok(!texte[id].some((part) => part.includes(wrong)), `Korrektur fehlt: ${id} ${wrong}`);
-// Beide Service Worker müssen denselben Bildspeicher nennen
+// Beide Service Worker und der Deck Manager müssen denselben Bildspeicher nennen
 const speicher = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').match(/KARTEN = '([^']+)'/)[1];
 assert.equal(speicher('../sw.js'), speicher('../src/simulator/sw.js'));
+assert.equal(speicher('../sw.js'), speicher('../src/app/app.js'));
 const all = L.normalizeCards(json('catalog/cards.json'), json('catalog/cards-de.json'), json('catalog/edison-errata.json'), json('catalog/begriffe-de.json'));
 const mirror = all.find((c) => c.nameEn === 'Mirror Force');
 assert.equal(mirror.name, 'Mirror Force');

@@ -23,6 +23,10 @@
   "Flaum-Spielmarke",
   "Wird durch den Effekt von „Löwenzahn-Löwe“ als Spezialbeschwörung beschworen. Diese Spielmarke kann in dem Spielzug, in dem sie als Spezialbeschwörung beschworen wird, nicht als Tribut für eine Tributbeschwörung verwendet werden."
  ],
+ "16946850": [
+  "Künstlicher Seraph-Spielmarke",
+  "Wird durch den Effekt von „Künstlicher Seraph“ als Spezialbeschwörung beschworen."
+ ],
  "21179144": [
   "Reptilianische Spielmarke",
   "Wird durch den Effekt von „Reptilianische Brut“ als Spezialbeschwörung beschworen."
@@ -170,6 +174,10 @@
  "69550260": [
   "Speedroid-Spielmarke",
   "Diese Karte kann als „Speedroid-Spielmarke“ verwendet werden.\n\n* Falls sie für eine andere Spielmarke verwendet wird, wende Typ/Eigenschaft/Stufe/ATK/DEF jener Spielmarke an."
+ ],
+ "69890968": [
+  "Phantom-Spielmarke",
+  "Wird durch den Effekt von „Raviel, Herr der Phantome“ als Spezialbeschwörung beschworen. Diese Spielmarke kann keinen Angriff deklarieren."
  ],
  "71645243": [
   "Rosen-Spielmarke",

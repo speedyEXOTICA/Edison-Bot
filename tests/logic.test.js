@@ -61,6 +61,8 @@ test('Legalität: klare Fehler bei zu kleinem Main, Kopien, Verboten, falschem E
   v = L.validateDeck({ main: base.main.slice(0, 39).concat(synchro.id), extra: [monster.id], side: [] }, byId, ban.map);
   assert.ok(v.errors.some(e => /gehört ins Extra/.test(e)), v.errors.join('|'));
   assert.ok(v.errors.some(e => /ist kein Fusions-\/Synchromonster/.test(e)), v.errors.join('|'));
+  v = L.validateDeck({ main: base.main, extra: [], side: [base.extra[0]] }, byId, ban.map);
+  assert.equal(v.legal, true, v.errors.join('|')); // Side Deck: auch Fusion und Synchro
 
   v = L.validateDeck({ main: base.main, extra: Array(16).fill(synchro.id), side: Array(16).fill(monster.id) }, byId, ban.map);
   assert.ok(v.errors.some(e => /Extra Deck: 16/.test(e)));
@@ -72,6 +74,7 @@ test('canAdd: blockiert falsche Zone und Kopienlimit', () => {
   const monster = cards.find(c => L.isMonster(c) && !L.isExtraDeckCard(c));
   const deck = { main: [monster.id, monster.id, monster.id], extra: [], side: [] };
   assert.equal(L.canAdd(deck, synchro, 'main', ban.map).ok, false);
+  assert.equal(L.canAdd(deck, synchro, 'side', ban.map).ok, true);
   assert.equal(L.canAdd(deck, monster, 'extra', ban.map).ok, false);
   assert.equal(L.canAdd(deck, monster, 'side', ban.map).ok, false); // bereits 3 Kopien
   assert.equal(L.canAdd({ main: [], extra: [], side: [] }, synchro, 'extra', ban.map).ok, true);

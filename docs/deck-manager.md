@@ -40,7 +40,7 @@ im Wörterbuch; `tests/sprache.test.mjs` meldet fehlende.
 
 - **Katalog:** Suche nach Name, Text und Archetyp (deutsch und englisch), Filter, Sortierung,
   Detailansicht mit Edison-Hinweis
-- **Decks:** mehrere Decks; Prüfung auf Main 40–60, Extra und Side bis 15, Kopien über
+- **Decks:** mehrere Decks; Prüfung auf Main 40–60, Extra und Side bis 15 (Fusion/Synchro auch im Side Deck), Kopien über
   Main, Extra und Side zusammen; Statistiken, Starthand-Test, Wahrscheinlichkeiten
 - **Import und Export:** `.ydk`, Text (mit englischen Namen) und JSON-Backup aller Decks
 - **Presets:** 18 Decks ansehen, kopieren, exportieren

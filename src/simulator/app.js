@@ -106,7 +106,7 @@ function statsHtml(c) {
   const info = cards[c.code];
   if (!info || !(info.type & 1) || (c.position & 10)) return '';
   const atk = c.attack ?? info.attack, def = c.defense ?? info.defense;
-  const cls = (v, base) => v > base ? 'up' : v < base ? 'down' : '';
+  const cls = (v, base) => base < 0 ? '' : v > base ? 'up' : v < base ? 'down' : '';
   return `<div class="stats">★${c.level || info.level} <span class="${cls(atk, info.attack)}">${statLabel(atk)}</span>/<span class="${cls(def, info.defense)}">${statLabel(def)}</span></div>`;
 }
 function fieldCardEl(c, controller, location, sequence) {
@@ -246,7 +246,7 @@ function renderPrompt(st) {
   if (!p) { bar.hidden = true; return; }
   if (p.player !== human) {
     bar.hidden = false; bar.className = '';
-    txt.textContent = T('🤖 Der Gegner ist am Zug…');
+    txt.textContent = T(st.turnPlayer === human ? '🤖 Der Gegner überlegt…' : '🤖 Der Gegner ist am Zug…');
     return;
   }
   bar.className = p.kind === 'select_chain' ? 'chain' : '';
@@ -1072,41 +1072,52 @@ function showResult() {
   if (side) side.onclick = () => openSideboard(result);
 }
 function openSideboard(lastResult) {
-  // Arbeitskopien: Tausch Main<->Side durch Auswahl je einer Karte pro Seite
-  let main = [...myDeckDef.main], side = [...myDeckDef.side];
-  let selMain = -1, selSide = -1;
-  // Fusion/Synchro gehören ins Extra Deck und dürfen nicht ins Main getauscht werden
+  // Arbeitskopien: Tausch Main<->Side und Extra<->Side durch Auswahl je einer Karte pro Seite
+  let main = [...myDeckDef.main], extra = [...myDeckDef.extra], side = [...myDeckDef.side];
+  let selMain = -1, selExtra = -1, selSide = -1;
+  // Fusion/Synchro werden nur mit dem Extra Deck getauscht, alle anderen nur mit dem Main Deck
   const extraOnly = (c) => !!(cards[c]?.type & (64 | 8192));
+  const showExtra = [...side, ...match.decks[0].side].some(extraOnly);
   const draw = () => {
-    const scroll = ['sbMain', 'sbSide'].map((id) => $(id)?.scrollTop || 0);
+    const scroll = ['sbMain', 'sbExtra', 'sbSide'].map((id) => $(id)?.scrollTop || 0);
     openModal(`<h2>${T('Side Deck — Spiel {0}', match.game + 1)}</h2>
-      <p style="color:var(--mut)">${T('Tippe auf je eine Karte im Main und im Side Deck, um sie zu tauschen. Das Main Deck bleibt so bei {0} Karten.', main.length)}</p>
-      <div class="side-cols">
+      <p style="color:var(--mut)">${T('Tippe auf je eine Karte im Main und im Side Deck, um sie zu tauschen. Das Main Deck bleibt so bei {0} Karten.', main.length)}${showExtra ? ' ' + T('Fusions- und Synchromonster tauschst du mit dem Extra Deck.') : ''}</p>
+      <div class="side-cols${showExtra ? ' with-extra' : ''}">
         <div><label style="font-weight:800">Main (${main.length})</label><div class="side-list" id="sbMain">
           ${main.map((c, i) => `<button data-i="${i}" class="${i === selMain ? 'sel' : ''}">${esc(cardName(c))}</button>`).join('')}
-        </div></div>
+        </div>${showExtra ? `<label style="font-weight:800">Extra (${extra.length})</label><div class="side-list" id="sbExtra">
+          ${extra.map((c, i) => `<button data-i="${i}" class="${i === selExtra ? 'sel' : ''}">${esc(cardName(c))}</button>`).join('')}
+        </div>` : ''}</div>
         <div><label style="font-weight:800">Side (${side.length})</label><div class="side-list" id="sbSide">
-          ${side.map((c, i) => `<button data-i="${i}" class="${i === selSide ? 'sel' : ''}" ${extraOnly(c) ? `disabled title="${T('Fusion/Synchro: nur Extra Deck')}"` : ''}>${esc(cardName(c))}</button>`).join('') || `<p>${T('Side Deck leer.')}</p>`}
+          ${side.map((c, i) => `<button data-i="${i}" class="${i === selSide ? 'sel' : ''}">${esc(cardName(c))}</button>`).join('') || `<p>${T('Side Deck leer.')}</p>`}
         </div></div>
       </div>
       <div class="row"><button class="big-btn primary" id="sbDone">${T('Bestätigen und spielen')}</button>
         <button class="big-btn" id="sbReset">${T('Ausgangsdeck')}</button></div>`, { must: true });
-    $('sbMain').scrollTop = scroll[0]; $('sbSide').scrollTop = scroll[1];
+    ['sbMain', 'sbExtra', 'sbSide'].forEach((id, i) => { if ($(id)) $(id).scrollTop = scroll[i]; });
     const swap = () => {
       if (selMain >= 0 && selSide >= 0) {
         [main[selMain], side[selSide]] = [side[selSide], main[selMain]];
         selMain = selSide = -1;
+      } else if (selExtra >= 0 && selSide >= 0) {
+        [extra[selExtra], side[selSide]] = [side[selSide], extra[selExtra]];
+        selExtra = selSide = -1;
       }
       draw();
     };
     const toggle = (cur, i) => (cur === i ? -1 : i);
-    $('sbMain').querySelectorAll('button').forEach((b) => b.onclick = () => { selMain = toggle(selMain, +b.dataset.i); swap(); });
-    $('sbSide').querySelectorAll('button').forEach((b) => b.onclick = () => { selSide = toggle(selSide, +b.dataset.i); swap(); });
+    // Die neue Wahl gilt; eine unpassende auf der anderen Seite wird aufgehoben
+    $('sbMain').querySelectorAll('button').forEach((b) => b.onclick = () => {
+      selMain = toggle(selMain, +b.dataset.i); selExtra = -1; if (extraOnly(side[selSide])) selSide = -1; swap(); });
+    $('sbExtra')?.querySelectorAll('button').forEach((b) => b.onclick = () => {
+      selExtra = toggle(selExtra, +b.dataset.i); selMain = -1; if (!extraOnly(side[selSide])) selSide = -1; swap(); });
+    $('sbSide').querySelectorAll('button').forEach((b) => b.onclick = () => {
+      selSide = toggle(selSide, +b.dataset.i); if (selSide >= 0) { if (extraOnly(side[selSide])) selMain = -1; else selExtra = -1; } swap(); });
     $('sbReset').onclick = () => {
-      main = [...match.decks[0].main]; side = [...match.decks[0].side]; selMain = selSide = -1; draw();
+      main = [...match.decks[0].main]; extra = [...match.decks[0].extra]; side = [...match.decks[0].side]; selMain = selExtra = selSide = -1; draw();
     };
     $('sbDone').onclick = async () => {
-      myDeckDef = { ...myDeckDef, main, side };
+      myDeckDef = { ...myDeckDef, main, extra, side };
       // Immer vom Ausgangsdeck aus, sonst sidet der Bot in Spiel 3 noch einmal obendrauf
       botDeckDef = botSideboard(match.decks[1], myDeckDef.name || '', cards);
       match.game++;
