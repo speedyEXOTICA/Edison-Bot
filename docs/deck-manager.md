@@ -58,3 +58,4 @@ anderen GitHub-Konto vorher ein Backup exportieren.
 2. Versionsnummer `edison-sim-v…` in `src/simulator/sw.js` erhöhen.
 3. Neue Dateien in die Listen dieser drei Dateien eintragen.
 4. `npm test` ausführen. `tests/pfade.test.mjs` meldet Dateien, die in den Listen stehen, aber fehlen.
+   `tests/version.test.mjs` meldet eine vergessene Versionsnummer (Vergleich mit dem zuletzt geholten Stand von `main`).
