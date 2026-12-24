@@ -741,14 +741,15 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     const p = duel.pending, blind = (o) => (o.secret?.[viewer] ? { ...o, code: null, label: null } : o);
     return { ...p, actions: p.actions.map(blind), multi: p.multi && { ...p.multi, options: p.multi.options.map(blind) } };
   };
-  duel.botStep = () => {
-    if (!duel.pending) return null;
-    if (duel.level !== 'profi') return duel.respond(duel.ruleChoice());
+  // Die Antwort des Bots, ohne sie schon zu geben
+  duel.botChoice = () => {
+    if (duel.level !== 'profi') return duel.ruleChoice();
     const search = think(duel, sim, { cards, meta });
     let step = search.next();
     while (!step.done) step = search.next();
-    return duel.respond(step.value);
+    return step.value;
   };
+  duel.botStep = () => (duel.pending ? duel.respond(duel.botChoice()) : null);
   // Wie botStep, gibt aber zwischendurch die Oberfläche frei. false: Das Duell wurde inzwischen verlassen
   duel.botStepAsync = async (sliceMs = 12) => {
     if (duel.level !== 'profi' || !duel.pending) { duel.botStep(); return true; }

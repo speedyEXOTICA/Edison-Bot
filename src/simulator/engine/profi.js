@@ -38,9 +38,14 @@ function guessDeck(meta, seen, rng) {
   return meta[Math.max(0, weights.findIndex((w) => (x -= w) <= 0))];
 }
 // Tausch-Liste für eine Annahme über alles Verdeckte
-function assume(state, me, ownDeck, { cards, meta }, rng) {
+// open: Karten, die gerade zur Wahl stehen und die er deshalb sieht (Suche im Deck, vorgezeigte Hand). Sie bleiben.
+function assume(state, me, ownDeck, { cards, meta }, open, rng) {
   const opp = 1 - me, theirs = state.players[opp], swaps = [];
-  shuffle(ownDeck, rng).forEach((code, i) => swaps.push([me, LOC.DECK, i, code]));
+  const shownAt = new Set(open.map((o) => `${o.controller}:${o.location}:${o.sequence}`));
+  const rest = [...ownDeck];
+  for (const o of open) if (o.controller === me && o.location === LOC.DECK) { const i = rest.indexOf(o.code); if (i >= 0) rest.splice(i, 1); }
+  const order = shuffle(rest, rng);
+  for (let i = 0; i < ownDeck.length; i++) if (!shownAt.has(`${me}:${LOC.DECK}:${i}`)) swaps.push([me, LOC.DECK, i, order.pop()]);
   if (!meta.length) return swaps;
   const seen = seenCards(theirs), deck = guessDeck(meta, seen, rng);
   const type = (code) => cards[code]?.type ?? 0;
@@ -60,6 +65,7 @@ function assume(state, me, ownDeck, { cards, meta }, rng) {
   const trapRate = (code) => (type(code) & 4 ? 1 : type(code) & 0x10000 ? 0.5 : type(code) & 2 && !(type(code) & 0x80000) ? 0.05 : 0);
   const setRate = (code) => (type(code) & 1 ? (type(code) & 0x200000 ? 1 : (cards[code].level ?? 9) <= 4 ? (cards[code].defense > cards[code].attack ? 0.7 : 0.4) : 0.02) : 0);
   const put = (c, location, rate) => {
+    if (shownAt.has(`${opp}:${location}:${c.sequence}`)) return;
     const code = take(rate);
     if (code) swaps.push([opp, location, c.sequence, code]);
   };
@@ -69,7 +75,7 @@ function assume(state, me, ownDeck, { cards, meta }, rng) {
   theirs.banished.filter(isHidden).forEach((c) => put(c, LOC.REMOVED, () => 1));
   for (let i = 0; i < theirs.deckCount; i++) put({ sequence: i }, LOC.DECK, () => 1);
   const extra = shuffle(deck.extra.filter(usable), rng);
-  for (let i = 0; i < theirs.extraCount && extra.length; i++) swaps.push([opp, LOC.EXTRA, i, extra[i % extra.length]]);
+  for (let i = 0; i < theirs.extraCount && extra.length; i++) if (!shownAt.has(`${opp}:${LOC.EXTRA}:${i}`)) swaps.push([opp, LOC.EXTRA, i, extra[i % extra.length]]);
   return swaps;
 }
 
@@ -104,23 +110,26 @@ const SEARCHED = new Set(['select_idlecmd', 'select_battlecmd', 'select_chain', 
   'select_position', 'select_card', 'select_tribute', 'select_sum', 'select_unselect_card']);
 
 // ---------- Bewertung einer Stellung ----------
-// Näherung für die Gewinnwahrscheinlichkeit
-export const FEATURES = ['lp', 'hand', 'monsters', 'attack', 'best', 'spells', 'grave'];
+// Näherung für die Gewinnwahrscheinlichkeit aus Sicht des Spielers, der gerade am Zug ist. Nur Sichtbares zählt.
+const SIDE = ['lp', 'lpKnapp', 'hand', 'monster', 'atk', 'stärkstes', 'verdeckteMonster', 'zauberOffen', 'zauberVerdeckt', 'friedhof', 'deckKnapp'];
+export const FEATURES = [...SIDE.map((n) => `ich.${n}`), ...SIDE.map((n) => `er.${n}`), 'tödlich', 'gefahr'];
 export function features(state, me) {
   const side = (i) => {
-    const p = state.players[i], mon = p.monsters.filter(Boolean);
-    const atk = mon.map((m) => (m.position & 1 ? m.attack ?? 0 : 0));
-    return [Math.min(state.lp[i], 12000) / 8000, p.hand.length, mon.length, atk.reduce((a, b) => a + b, 0) / 1000, Math.max(0, ...atk) / 1000,
-      p.spells.filter(Boolean).length, Math.min(p.grave.length, 12) / 10];
+    const p = state.players[i], mon = p.monsters.filter(Boolean), spells = p.spells.filter(Boolean), lp = state.lp[i];
+    const atk = mon.map((m) => (m.position & 5 ? m.attack ?? 0 : 0)), sum = atk.reduce((a, b) => a + b, 0);
+    return { sum, lp, v: [Math.min(lp, 12000) / 8000, Math.max(0, 2500 - lp) / 2500, p.hand.length, mon.length, sum / 1000, Math.max(0, ...atk) / 1000,
+      mon.filter((m) => m.position & 10).length, spells.filter((c) => c.position & 5).length, spells.filter((c) => c.position & 10).length,
+      Math.min(p.grave.length, 15) / 10, Math.max(0, 8 - p.deckCount) / 8] };
   };
   const a = side(me), b = side(1 - me);
-  return a.map((v, i) => v - b[i]);
+  return [...a.v, ...b.v, Math.min(1.5, a.sum / Math.max(1, b.lp)), Math.min(1.5, b.sum / Math.max(1, a.lp))];
 }
-export const WEIGHTS = [1.5, 0.35, 0.3, 0.2, 0.15, 0.25, 0];
+// Grundwert und ein Gewicht je Merkmal, gelernt mit tools/profi-gewichte.mjs
+export const WEIGHTS = [-0.066, 1.276, -0.9, 0.455, 0.167, 0.242, 0.268, 0.817, -0.016, 0.405, 0.215, -0.535, -1.288, 1.066, -0.408, -0.212, -0.166, -0.249, -0.854, -0.051, -0.471, -0.131, 0.869, 0.64, -0.386];
 function evaluate(sim, me) {
   if (sim.ended) return sim.winner === me ? 1 : sim.winner > 1 ? 0.5 : 0;
   const f = features(sim.state(me), me);
-  return 0.02 + 0.96 / (1 + Math.exp(-f.reduce((s, v, i) => s + v * WEIGHTS[i], 0)));
+  return 0.02 + 0.96 / (1 + Math.exp(-f.reduce((s, v, i) => s + v * WEIGHTS[i + 1], WEIGHTS[0])));
 }
 
 // Eine Antwort ausprobieren und bis zum nächsten eigenen Zug weiterspielen
@@ -139,7 +148,8 @@ function playOut(sim, world, choice, me) {
 export function* think(duel, sim, known) {
   const p = duel.pending, me = p.player, base = duel.ruleChoice();
   if (!SEARCHED.has(p.kind)) return base;
-  let list = candidates(duel.pendingFor(me), base, LIMITS.candidates).map((choice) => ({ choice, sum: 0, n: 0 }));
+  const view = duel.pendingFor(me), open = [...view.actions, ...(view.multi?.options ?? [])].filter((o) => o.code && o.location);
+  let list = candidates(view, base, LIMITS.candidates).map((choice) => ({ choice, sum: 0, n: 0 }));
   if (list.length < 2) return base;
   const state = duel.state(me), ownDeck = duel.ownDeck(me);
   const rng = random(hash([duel.choices.length, duel.turn, ...duel.lp, me]));
@@ -147,7 +157,7 @@ export function* think(duel, sim, known) {
   const worlds = p.kind === 'select_chain' ? LIMITS.chainWorlds : LIMITS.worlds;
   for (let w = 0; w < worlds && list.length > 1; w++) {
     sim.restore(now);
-    sim.disguise(assume(state, me, ownDeck, known, rng), Array.from({ length: 4 }, () => (BigInt(Math.floor(rng() * 2 ** 32)) << 32n) | BigInt(Math.floor(rng() * 2 ** 32))));
+    sim.disguise(assume(state, me, ownDeck, known, open, rng), Array.from({ length: 4 }, () => (BigInt(Math.floor(rng() * 2 ** 32)) << 32n) | BigInt(Math.floor(rng() * 2 ** 32))));
     const world = { ...now, heap: sim.capture().heap };
     yield;
     for (const c of list) { c.sum += playOut(sim, world, c.choice, me); c.n++; yield; }
