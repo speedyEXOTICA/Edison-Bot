@@ -74,7 +74,33 @@ Vor dem Duell wählst du „Leicht“ oder „Profi“. Die Stufe gilt auch für
   auf jedem Gerät dieselbe Antwort.
 - Wie gut eine Stellung ist, schätzen Gewichte, die `tools/profi-gewichte.mjs` aus Duellen lernt.
 
-@@MESSUNG@@
+**Gemessen** (Dezember 2026, `tests/profi-messen.mjs`): „Profi“ gewinnt 197 von 288 Duellen gegen „Leicht“
+(68 %, 95-%-Bereich 63 bis 74 %). Fehlt das Deck des Gegners in seiner Liste bekannter Decks, sind es
+95 von 144 (66 %, 58 bis 74 %). Jede Paarung lief zweimal mit denselben Karten, einmal mit „Profi“ auf jeder
+Seite. Je Deck sind es nur 16 Duelle, einzelne Werte sind deshalb grob:
+
+| Deck | Siege, wenn „Profi“ es spielt | wenn „Leicht“ es spielt |
+|---|---|---|
+| Quickdraw Plants | 14 von 16 | 2 von 16 |
+| Gravekeeper's | 14 von 16 | 9 von 16 |
+| Vayu Turbo | 13 von 16 | 5 von 16 |
+| Machina | 13 von 16 | 6 von 16 |
+| Zombie | 12 von 16 | 4 von 16 |
+| Quickdraw Vayu | 12 von 16 | 5 von 16 |
+| Lightsworn | 12 von 16 | 5 von 16 |
+| Frog Monarch | 11 von 16 | 3 von 16 |
+| Disaster Dragon | 11 von 16 | 4 von 16 |
+| Macro Monarch | 11 von 16 | 6 von 16 |
+| Blackwing | 11 von 16 | 7 von 16 |
+| Hero Frog | 11 von 16 | 7 von 16 |
+| Diva Hero | 11 von 16 | 8 von 16 |
+| X-Saber | 11 von 16 | 8 von 16 |
+| Tele-DAD | 10 von 16 | 5 von 16 |
+| Gladiator Beast | 9 von 16 | 1 von 16 |
+| Twilight | 9 von 16 | 6 von 16 |
+| Frog OTK | 2 von 16 | 0 von 16 |
+
+Frog OTK bleibt auch mit „Profi“ schwach: Die Kombo braucht einen festen Ablauf, den die Vorausschau nicht findet.
 
 ## Engine verwenden
 

@@ -13,7 +13,7 @@
 // Der Aufwand ist in Durchläufen begrenzt, nicht in Zeit: Dieselbe Stellung führt immer zur selben Antwort.
 
 const LOC = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 16, REMOVED: 32, EXTRA: 64 };
-export const LIMITS = { worlds: 4, chainWorlds: 3, candidates: 14, steps: 260, margin: 0.01 };
+export const LIMITS = { worlds: 4, chainWorlds: 3, candidates: 14, steps: 260, longTurn: 40, margin: 0.01 };
 
 function random(seed) {
   let s = seed | 0;
@@ -149,12 +149,14 @@ export function* think(duel, sim, known) {
   const p = duel.pending, me = p.player, base = duel.ruleChoice();
   if (!SEARCHED.has(p.kind)) return base;
   const view = duel.pendingFor(me), open = [...view.actions, ...(view.multi?.options ?? [])].filter((o) => o.code && o.location);
-  let list = candidates(view, base, LIMITS.candidates).map((choice) => ({ choice, sum: 0, n: 0 }));
+  // In sehr langen Duellen wird der Core um ein Vielfaches langsamer, dann sparsamer rechnen
+  const long = duel.turn > LIMITS.longTurn;
+  let list = candidates(view, base, long ? LIMITS.candidates / 2 : LIMITS.candidates).map((choice) => ({ choice, sum: 0, n: 0 }));
   if (list.length < 2) return base;
   const state = duel.state(me), ownDeck = duel.ownDeck(me);
   const rng = random(hash([duel.choices.length, duel.turn, ...duel.lp, me]));
   const now = duel.capture();
-  const worlds = p.kind === 'select_chain' ? LIMITS.chainWorlds : LIMITS.worlds;
+  const worlds = long ? 1 : p.kind === 'select_chain' ? LIMITS.chainWorlds : LIMITS.worlds;
   for (let w = 0; w < worlds && list.length > 1; w++) {
     sim.restore(now);
     sim.disguise(assume(state, me, ownDeck, known, open, rng), Array.from({ length: 4 }, () => (BigInt(Math.floor(rng() * 2 ** 32)) << 32n) | BigInt(Math.floor(rng() * 2 ** 32))));
