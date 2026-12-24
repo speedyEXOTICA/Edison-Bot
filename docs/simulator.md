@@ -8,7 +8,8 @@ Sync-Build).
 | `src/simulator/index.html`, `app.js`, `style.css` | Spielfeld und Bedienung |
 | `src/simulator/sw.js` | Offline-Speicher des Simulators |
 | `src/simulator/engine/edison-engine.js` | Anbindung an den Core, Edison-Regeln, Deckprüfung |
-| `src/simulator/engine/bot.js` | Bot, auch sein Siden |
+| `src/simulator/engine/bot.js` | Bot nach festen Regeln (Stufe „Leicht“), auch das Siden beider Stufen |
+| `src/simulator/engine/profi.js` | Stufe „Profi“: rechnet Züge in einer Kopie des Duells voraus |
 | `src/simulator/engine/chain-mode.js` | Kettenmodus ON / AUTO / OFF |
 | `src/simulator/vendor/ocgcore-wasm/` | EDOPro-Core, ergänzt durch `tools/patch-core.mjs` |
 | `src/data/engine/` | Karten, Skripte, Bot-Decks, Limits |
@@ -57,16 +58,62 @@ entscheidet der Zufall. Das ist eine Festlegung dieses Projekts, keine belegte T
 spielt sie nach und vergleicht den Spielstand mit `duel.fingerprint()`. Weicht er ab (z. B. nach einem
 Update der Kartenskripte), wird das Duell verworfen.
 
+## Stärke des Gegners
+
+Vor dem Duell wählst du „Leicht“ oder „Profi“. Die Stufe gilt auch für Revanche, Bo3 und beim Fortsetzen;
+ältere gespeicherte Duelle ohne Stufe laufen als „Leicht“ weiter.
+
+- **Leicht** bewertet jede Karte einzeln nach festen Regeln.
+- **Profi** probiert jede sinnvolle Antwort in einer Kopie des Duells aus. Beide Seiten spielen dort nach den
+  Regeln von „Leicht“ weiter, bis der Bot wieder am Zug ist. Er nimmt die Antwort, nach der seine Stellung im
+  Schnitt am besten ist, und weicht von der festen Regel nur ab, wenn es sich lohnt.
+- **Verdeckte Karten kennt er nicht.** Vor dem Rechnen ersetzt er in der Kopie Hand, gesetzte Karten, Deck und
+  Extra Deck des Gegners durch angenommene Karten, mischt das eigene Deck neu und setzt den Zufall neu. Was der
+  Gegner haben könnte, schätzt er aus dessen offenen Karten und den 18 Presets, auch Fallen wie Mirror Force.
+- **Wiederholbar:** Begrenzt ist die Zahl der Durchläufe (`LIMITS`), nicht die Zeit. Dieselbe Stellung ergibt
+  auf jedem Gerät dieselbe Antwort.
+- Wie gut eine Stellung ist, schätzen Gewichte, die `tools/profi-gewichte.mjs` aus Duellen lernt.
+
+**Gemessen** (Dezember 2026, `tests/profi-messen.mjs`): „Profi“ gewinnt 197 von 288 Duellen gegen „Leicht“
+(68 %, 95-%-Bereich 63 bis 74 %). Fehlt das Deck des Gegners in seiner Liste bekannter Decks, sind es
+95 von 144 (66 %, 58 bis 74 %). Jede Paarung lief zweimal mit denselben Karten, einmal mit „Profi“ auf jeder
+Seite. Je Deck sind es nur 16 Duelle, einzelne Werte sind deshalb grob:
+
+| Deck | Siege, wenn „Profi“ es spielt | wenn „Leicht“ es spielt |
+|---|---|---|
+| Quickdraw Plants | 14 von 16 | 2 von 16 |
+| Gravekeeper's | 14 von 16 | 9 von 16 |
+| Vayu Turbo | 13 von 16 | 5 von 16 |
+| Machina | 13 von 16 | 6 von 16 |
+| Zombie | 12 von 16 | 4 von 16 |
+| Quickdraw Vayu | 12 von 16 | 5 von 16 |
+| Lightsworn | 12 von 16 | 5 von 16 |
+| Frog Monarch | 11 von 16 | 3 von 16 |
+| Disaster Dragon | 11 von 16 | 4 von 16 |
+| Macro Monarch | 11 von 16 | 6 von 16 |
+| Blackwing | 11 von 16 | 7 von 16 |
+| Hero Frog | 11 von 16 | 7 von 16 |
+| Diva Hero | 11 von 16 | 8 von 16 |
+| X-Saber | 11 von 16 | 8 von 16 |
+| Tele-DAD | 10 von 16 | 5 von 16 |
+| Gladiator Beast | 9 von 16 | 1 von 16 |
+| Twilight | 9 von 16 | 6 von 16 |
+| Frog OTK | 2 von 16 | 0 von 16 |
+
+Frog OTK bleibt auch mit „Profi“ schwach, vermutlich weil die Kombo einen festen Ablauf über viele Karten braucht.
+
 ## Engine verwenden
 
 ```js
 import * as ocg from './vendor/ocgcore-wasm/index.js';
 import { createEdisonDuel } from './engine/edison-engine.js';
 
-const duel = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed });
+const duel = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed, level, meta });
+// level: 'leicht' (Standard) oder 'profi'; meta: bekannte Decks, aus denen „Profi“ auf verdeckte Karten schließt
 // duel.pending             wartende Entscheidung: { player, kind, actions, multi? }
 // duel.respond({ actionId }) | ({ selection: [Indizes] }) | ({ cancel: true })
 // duel.botStep()           der Bot beantwortet duel.pending
+// duel.botStepAsync()      dasselbe, gibt beim Rechnen die Oberfläche frei; false: Duell wurde verlassen
 // duel.state(viewer)       Spielstand, verdeckte gegnerische Karten maskiert
 // duel.logFor(viewer)      Protokoll aus Sicht eines Spielers, verdeckte Karten ungenannt
 // duel.log (vollständig), duel.ended, duel.winner, duel.destroy()
@@ -90,6 +137,8 @@ vorab geladen sein, weil der Sync-Core sofort eine Antwort braucht.
 | `tests/auswahl.test.mjs` | Ansagen, Zonen, Reihenfolge, Zählmarken, Doppeltribut; Zufallsduelle mit dem ganzen Kartenpool |
 | `tests/fortsetzen.test.mjs` | Nachgespielte Duelle führen zum selben Stand, auch in der anderen Sprache |
 | `tests/protokoll.test.mjs` | Protokoll und Auswahl nennen keine verdeckten Gegnerkarten |
+| `tests/profi.test.mjs` | „Profi“: Kopie genau, verdeckte Karten ohne Einfluss, Fortsetzen |
+| `tests/profi-messen.mjs` | Siegquote „Profi“ gegen „Leicht“, dauert lange, nicht Teil von `npm test` |
 | `tests/headless-presets.mjs` | ganze Duelle Bot gegen Bot: `node tests/headless-presets.mjs 3000 42` |
 
 ## Daten neu erzeugen
@@ -119,7 +168,10 @@ am Anfang der Datei.
 - Sperrt der Bot Zonen, nimmt er zuerst freie des Gegners, ohne sie weiter zu gewichten. Beim Sortieren
   legt er die Karte nach oben, die er als Nächstes am besten brauchen kann; Effekte einer Kette lässt er
   in der vorgeschlagenen Reihenfolge.
-- Der Bot plant nicht voraus und spielt nicht auf Turnierniveau.
+- „Leicht“ plant nicht voraus. „Profi“ schaut nur bis zu seinem nächsten Zug und nimmt an, dass der Gegner nach
+  den Regeln von „Leicht“ spielt. Ob er auf Turnierniveau spielt, ist nicht gemessen: Dafür müssten
+  Turnierspieler gegen ihn antreten.
+- „Profi“ setzt beim Raten keine Monster ohne Effekt ein; der Core kann eine Karte nicht nachträglich in eines verwandeln.
 - Auf einem echten iPhone geprüft, auf einem iPad noch nicht.
 
 Lizenzen: [`NOTICE.md`](../src/simulator/NOTICE.md).

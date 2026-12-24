@@ -214,6 +214,9 @@ input[type=search],select{font:inherit;background:#131a3a;color:var(--ink);borde
 .seg{display:flex;gap:.35rem;flex-wrap:wrap}
 .seg button{flex:1;font-weight:700}
 .seg button.on{background:linear-gradient(180deg,#ffd75e,#e8a91d);color:#241a02;border-color:#ffe9a8}
+#setupLevel button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;text-align:left;padding:.7rem}
+#setupLevel b,#setupLevel small{display:block}
+#setupLevel small{margin-top:.2rem;font-size:.8rem;font-weight:500;line-height:1.3}
 .side-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;text-align:left}
 .side-list{display:flex;flex-direction:column;gap:.3rem;max-height:46dvh;overflow:auto}
 .side-cols.with-extra :is(#sbMain,#sbExtra){max-height:21dvh}

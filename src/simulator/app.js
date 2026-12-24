@@ -76,7 +76,7 @@ function saveDuel(surrendered = false) {
   if (!saving || !duel) return;
   try {
     localStorage.setItem(LS_DUEL, JSON.stringify({ v: 1, seed: duel.seed.map(String), human, my: myDeckDef, bot: botDeckDef, match,
-      first: setupChoice.first, choices: duel.choices, check: duel.fingerprint(), turn: duel.turn, surrendered }));
+      first: setupChoice.first, level: duel.level, choices: duel.choices, check: duel.fingerprint(), turn: duel.turn, surrendered }));
   } catch { /* Speicher voll oder gesperrt: dann ohne Fortsetzen */ }
 }
 function savedDuel() {
@@ -160,7 +160,7 @@ function render() {
   const st = state();
   const me = st.players[human], opp = st.players[bot];
   $('myName').textContent = myDeckDef?.name || T('Du');
-  $('oppName').textContent = 'Bot · ' + (botDeckDef?.name || '');
+  $('oppName').textContent = (duel?.level === 'profi' ? T('Profi') : 'Bot') + ' · ' + (botDeckDef?.name || '');
   tweenLp(human, st.lp[human]); tweenLp(bot, st.lp[bot]);
   $('turnLabel').textContent = duel.ended ? T('Duell beendet') :
     T('Zug {0} · {1}', st.turn, T(st.turnPlayer === human ? 'du' : 'Gegner'));
@@ -917,7 +917,7 @@ async function runBot() {
     if (run !== runId || duel.ended) return; // inzwischen aufgegeben oder neu gestartet
     captureRects();
     if (autoPass) duel.respond(autoPass);
-    else duel.botStep();
+    else if (!await duel.botStepAsync()) return; // Duell während des Rechnens verlassen
     saveDuel();
     render();
     await playEvents(duel.drainEvents());
@@ -1011,7 +1011,11 @@ function maybeHumanModal() {
 }
 
 /* ---------------- Setup / Start / Spielende ---------------- */
-let setupChoice = { first: 'random', bo3: false, my: null, bot: 'preset:0' };
+let setupChoice = { first: 'random', bo3: false, my: null, bot: 'preset:0', level: 'leicht' };
+const LEVELS = [
+  ['leicht', T('Leicht'), T('Der bisherige Bot. Gut zum Üben und Ausprobieren.')],
+  ['profi', T('Profi'), T('Plant voraus und achtet auf verdeckte Karten.')],
+];
 try {
   Object.assign(setupChoice, JSON.parse(sessionStorage.getItem('edison-setup') || '{}'));
   sessionStorage.removeItem('edison-setup');
@@ -1039,13 +1043,15 @@ function openSetup() {
   $('setupCard').style.width = 'min(96vw,640px)';
   $('setupCard').innerHTML = `
     <h2>${T('⚔ Edison-Duell')}</h2>
-    <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · heuristischer Bot, nicht auf Turnierniveau · Bilder der Presets auch offline.')}</p>
+    <p style="color:var(--mut);margin:.2rem 0 .9rem">${T('EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · Bilder der Presets auch offline.')}</p>
     ${saved ? `<div class="row" style="margin-top:0"><button class="big-btn primary" id="setupResume">${T('▶ Duell fortsetzen')}</button></div>
     <p style="color:var(--mut);margin:.3rem 0 .9rem">${esc(T('{0} gegen {1} · Zug {2}. Ein neues Duell ersetzt es.', saved.my.name, saved.bot.name, saved.turn))}</p>` : ''}
     <div class="setup-grid">
       <div><label>${T('Dein Deck')}</label><select id="setupMy">${deckOptionsHtml(mySel)}</select></div>
       <div><label>${T('Deck des Bots')}</label><select id="setupBot">${presets.map((d, i) =>
         `<option value="preset:${i}" ${'preset:' + i === setupChoice.bot ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+      <div class="wide"><label>${T('Stärke des Gegners')}</label><div class="seg" id="setupLevel">${LEVELS.map(([v, name, text]) =>
+        `<button data-v="${v}" class="${v === setupChoice.level ? 'on' : ''}"><b>${name}</b><small>${text}</small></button>`).join('')}</div></div>
       <div><label>${T('Wer beginnt?')}</label><div class="seg" id="setupFirst">
         <button data-v="random" class="${setupChoice.first === 'random' ? 'on' : ''}">${T('🎲 Zufall')}</button>
         <button data-v="me" class="${setupChoice.first === 'me' ? 'on' : ''}">${T('Ich')}</button>
@@ -1069,6 +1075,7 @@ function openSetup() {
     b.classList.add('on'); fn(b.dataset.v);
   });
   seg('setupFirst', (v) => setupChoice.first = v);
+  seg('setupLevel', (v) => setupChoice.level = v);
   seg('setupFormat', (v) => setupChoice.bo3 = v === 'bo3');
   seg('setupLang', (v) => { // lädt die Seite neu; die Auswahl hier bleibt erhalten
     const choice = { ...setupChoice, my: $('setupMy').value, bot: $('setupBot').value };
@@ -1101,7 +1108,7 @@ function validatePlayable(deck) {
 }
 async function resumeDuel(saved) {
   ({ my: myDeckDef, bot: botDeckDef, match } = saved);
-  setupChoice = { ...setupChoice, first: saved.first, bo3: match.bo3 };
+  setupChoice = { ...setupChoice, first: saved.first, bo3: match.bo3, level: saved.level === 'profi' ? 'profi' : 'leicht' }; // ältere Duelle ohne Stufe: Leicht
   await startGame(saved.human === 0 ? 'me' : 'bot', { saved });
 }
 async function startGame(first, { saved = null, demo = false } = {}) {
@@ -1119,7 +1126,7 @@ async function startGame(first, { saved = null, demo = false } = {}) {
   const deckB = human === 0 ? botDeckDef : myDeckDef;
   let fresh;
   try {
-    fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed: saved?.seed.map(BigInt) });
+    fresh = await createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed: saved?.seed.map(BigInt), level: demo ? 'leicht' : setupChoice.level, meta: presets });
     if (run === runId && saved) fresh.replay(saved.choices, saved.check);
   } catch (e) {
     fresh?.destroy();

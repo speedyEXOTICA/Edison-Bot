@@ -4,14 +4,14 @@
    Verbindung ankommt, die App aber trotzdem offline startet.
    CACHE_NAME bei jedem Release der App erhöhen. */
 'use strict';
-var CACHE_NAME = 'edison-deck-v40';
+var CACHE_NAME = 'edison-deck-v41';
 // Einzelne Kartenbilder: bleiben bei Updates erhalten. Nur erhöhen (hier und in src/simulator/sw.js), wenn sich Bilder geändert haben
 var KARTEN = 'edison-karten-3';
 var SHELL = [
   './', './index.html', './src/app/styles.css', './src/app/sprache.js', './src/app/aktualisieren.js', './src/app/logic.js', './src/app/qr.js', './src/app/app.js',
   './manifest.webmanifest', './icon.svg', './src/data/images/images-1.js', './src/data/images/images-2.js', './src/data/images/images-3.js',
   './src/simulator/index.html', './src/simulator/app.js', './src/simulator/style.css', './src/simulator/credits.html',
-  './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/chain-mode.js',
+  './src/simulator/engine/edison-engine.js', './src/simulator/engine/bot.js', './src/simulator/engine/profi.js', './src/simulator/engine/chain-mode.js',
   './src/simulator/vendor/ocgcore-wasm/chunk-6GYI7QPM.js',
   './src/simulator/vendor/ocgcore-wasm/chunk-L5TW24SS.js',
   './src/simulator/vendor/ocgcore-wasm/index.js',

@@ -1,7 +1,8 @@
 // Heuristischer Edison-Bot (März 2010, MR1) auf Basis der EDOPro-Engine.
 // Eingabe: pending (vom Wrapper aufgezählte legale Aktionen) + state(viewer=Bot).
 // Ausgabe: {actionId} | {selection:[Indizes]} | {cancel:true}
-// Kein Turnierniveau: Heuristiken je Archetyp (18 Presets), verschwendet keine
+// Das ist die Stufe „Leicht“; „Profi“ (profi.js) rechnet mit diesen Regeln Züge voraus.
+// Heuristiken je Archetyp (18 Presets), verschwendet keine
 // Entfernungen/Annullierungen, Basissequenzen, sinnvoller Kampf, Kosten = schwache Karten.
 // Bekannte Grenzen: Der State enthält weder Angreifer noch deklariertes Ziel (abgeleitet +
 // Modulspeicher mit dem letzten vom Bot selbst deklarierten Angriff/der letzten Beschwörung),
@@ -144,7 +145,13 @@ const KEEP = new Map([
 
 // Modulspeicher: letzter vom Bot deklarierter Angriff/letzte Beschwörung (der State
 // gibt sie nicht her) + Aktivierungszähler pro Zug (Anti-Loop). Schlüssel: Spieler.
-const mem = { turnKey: null, lastAttack: {}, lastSummon: {}, activations: {} };
+let mem = { turnKey: null, lastAttack: {}, lastSummon: {}, activations: {} };
+// „Profi“ führt sein Gedächtnis selbst: run sieht eine Kopie davon, das von „Leicht“ bleibt unberührt
+export function withBotMemory(memory, run) {
+  const own = mem;
+  mem = { ...memory, activations: { ...memory.activations }, lastAttack: { ...memory.lastAttack }, lastSummon: { ...memory.lastSummon } };
+  try { return run(); } finally { mem = own; }
+}
 function memTick(ctx) {
   const key = `${ctx.state.turn}:${ctx.state.turnPlayer}`;
   if (mem.turnKey !== key) { mem.turnKey = key; mem.activations = {}; }
