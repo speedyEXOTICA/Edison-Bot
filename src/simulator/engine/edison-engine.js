@@ -3,7 +3,8 @@
 // ocgcore-wasm und die vorgeladenen Daten (cards/scripts/decks/banlist JSON).
 // API: createEdisonDuel(...) -> { advance, respond, botStep, state, pending, log, destroy }
 //       validateDeck(deck, cards, banlist) -> {ok, errors[]}
-import { botChoose } from './bot.js';
+import { botChoose, withBotMemory } from './bot.js';
+import { think } from './profi.js';
 import '../../app/sprache.js'; // stellt globalThis.EdisonSprache bereit
 
 const { t: tr } = globalThis.EdisonSprache;
@@ -93,7 +94,10 @@ export function forViewer(text, viewer) {
 }
 export const displayLog = (lines, viewer) => lines.filter((l) => !l.startsWith('[core] loadScript')).map((l) => forViewer(l, viewer));
 
-export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed, onLog, setup = [], startingLP = 8000 }) {
+// level: 'leicht' (feste Regeln je Karte) oder 'profi' (rechnet Züge in einer Kopie des Duells voraus, profi.js).
+// meta: bekannte Decks des Formats, damit „Profi“ aus offenen Karten auf verdeckte schließen kann.
+// mirrorOf: nur intern, legt die Rechenkopie eines laufenden Duells an.
+export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed, onLog, setup = [], startingLP = 8000, level = 'leicht', meta = [], mirrorOf = null }) {
   const {
     default: createCore, OcgDuelMode, OcgLocation, OcgPosition,
     OcgProcessResult, OcgMessageType, OcgResponseType,
@@ -107,8 +111,8 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
   const missingCards = new Set();
   // log ist das vollständige Protokoll; views hält je Zeile die Fassung für Spieler 1 und 2, falls sie abweicht
   const views = [];
-  const pushLog = (line, perViewer) => { if (perViewer) views[log.length] = perViewer; log.push(line); onLog?.(line); };
-  const pushEvent = (ev) => { duel.events.push(ev); };
+  const pushLog = mirrorOf ? () => {} : (line, perViewer) => { if (perViewer) views[log.length] = perViewer; log.push(line); onLog?.(line); };
+  const pushEvent = mirrorOf ? () => {} : (ev) => { duel.events.push(ev); };
   const name = (code) => shown(cards[code]) ?? `#${code}`;
 
   const flags = OcgDuelMode.MODE_MR1 | OcgDuelMode.SIX_STEP_BATLLE_STEP |
@@ -116,11 +120,8 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     OcgDuelMode.ZERO_ATK_DESTROYED |            // 0 ATK gegen 0 ATK: beide werden zerstört
     OcgDuelMode.TRIGGER_WHEN_PRIVATE_KNOWLEDGE; // Auslöser gelten auch, wenn die Karte inzwischen woanders ist
   const s = seed ?? [BigInt(Date.now()), 0x9e3779b97f4a7c15n, 0xbf58476d1ce4e5b9n, 0x94d049bb133111ebn];
-  const handle = lib.createDuel({
-    flags,
-    seed: s,
-    team1: { startingLP, startingDrawCount: 5, drawCountPerTurn: 1 },
-    team2: { startingLP, startingDrawCount: 5, drawCountPerTurn: 1 },
+  const core = lib[ocg.OcgCoreInternal].module; // für die Rechenkopie: Speicher des Cores
+  const callbacks = {
     cardReader: (code) => {
       const c = cards[code];
       if (!c) { missingCards.add(code); return null; }
@@ -138,12 +139,20 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       return content;
     },
     errorHandler: (type, text) => pushLog(`[core ${type}] ${text}`),
+  };
+  const handle = mirrorOf?.handle ?? lib.createDuel({
+    flags,
+    seed: s,
+    team1: { startingLP, startingDrawCount: 5, drawCountPerTurn: 1 },
+    team2: { startingLP, startingDrawCount: 5, drawCountPerTurn: 1 },
+    ...callbacks,
   });
+  if (mirrorOf) lib[ocg.OcgCoreInternal].callbacks.set(1, callbacks); // Nummer des ersten Duells in einem Core
   if (!handle) throw new Error('createDuel fehlgeschlagen');
   // Der Core lädt die Utilities NICHT selbst: Ohne constant+utility schlagen die
   // Kartenskripte fehl (GetID nil) und die Karten bleiben ohne Effekt. utility.lua
   // lädt seinerseits proc_*.lua usw. über den scriptReader.
-  for (const name of ['constant.lua', 'utility.lua', 'edison-rules.lua']) {
+  for (const name of mirrorOf ? [] : ['constant.lua', 'utility.lua', 'edison-rules.lua']) {
     if (!scripts[name] && name === 'edison-rules.lua') continue; // nur heutige Skripte geladen
     if (!scripts[name]) throw new Error(`fehlendes Utility-Skript: ${name}`);
     const ok = lib.loadScript(handle, name, scripts[name]);
@@ -163,13 +172,18 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       lib.duelNewCard(handle, { team, duelist: 0, code, controller: team, location: OcgLocation.EXTRA, sequence: 0, position: OcgPosition.FACEDOWN_DEFENSE });
     }
   };
-  addDeck(0, deckA);
-  addDeck(1, deckB);
+  if (!mirrorOf) { addDeck(0, deckA); addDeck(1, deckB); }
   // nur für Tests (wie startingLP): Karten vor dem Start direkt auf Feld/Hand/Friedhof legen
   for (const { code, controller, location, sequence, position } of setup) {
     lib.duelNewCard(handle, { team: controller, duelist: 0, code, controller, location, sequence, position });
   }
-  lib.startDuel(handle);
+  // Zufallsgenerator des Cores im Speicher: Dort steht jetzt noch der Startwert
+  const rngAt = mirrorOf ? mirrorOf.rngAt : (() => {
+    const words = new BigUint64Array(core.HEAPU8.buffer, 0, core.HEAPU8.length >> 3);
+    for (let i = words.indexOf(s[0]); i >= 0; i = words.indexOf(s[0], i + 1)) if (s.every((v, k) => words[i + k] === v)) return i * 8;
+    return null;
+  })();
+  if (!mirrorOf) lib.startDuel(handle);
 
   const duel = {
     log, missingScripts, missingCards, requestedScripts,
@@ -182,6 +196,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     // Letztes Ereignis, auf das man antworten kann; die Nummer zählt für jeden Angriff,
     // jede Beschwörung und jedes Kettenglied weiter
     moment: { id: 0, kind: null, player: null },
+    level, botMemory: { turnKey: null, lastAttack: {}, lastSummon: {}, activations: {} }, // Gedächtnis von „Profi“
   };
   const mark = (kind, player) => { duel.moment = { id: duel.moment.id + 1, kind, player }; };
   const endAttack = () => { if (duel.moment.kind === 'attack') duel.moment = { ...duel.moment, kind: null }; };
@@ -299,6 +314,7 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
   // true: Zwangsschleife, die niemand beenden kann
   function guardLoop(p) {
     loop.key = null;
+    if (mirrorOf) return false; // die Rechenkopie begrenzt die Schritte selbst
     if (!['select_idlecmd', 'select_battlecmd', 'select_chain'].includes(p.kind)) return false;
     if (loop.turn !== duel.turn) { loop.turn = duel.turn; loop.seen.clear(); }
     loop.key = boardKey(p);
@@ -598,6 +614,21 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     return endLoop();
   };
 
+  // Gedächtnis von „Profi“ aus den Antworten, damit es nach dem Fortsetzen (replay) dasselbe ist
+  function remember(p, choice) {
+    if (duel.level !== 'profi') return;
+    const a = p.actions.find((x) => x.id === choice.actionId), m = duel.botMemory;
+    if (!a?.code) return;
+    const key = `${duel.turn}:${duel.turnPlayer}`;
+    if (m.turnKey !== key) { m.turnKey = key; m.activations = {}; }
+    if (p.kind === 'select_idlecmd' && a.kind === 'activate') m.activations[`${p.player}:${a.code}`] = (m.activations[`${p.player}:${a.code}`] || 0) + 1;
+    else if (p.kind === 'select_idlecmd' && a.kind.endsWith('summon')) m.lastSummon = { ...m.lastSummon, [p.player]: { turn: duel.turn, code: a.code, level: cards[a.code]?.level ?? 0 } };
+    else if (a.kind === 'attack') {
+      const atk = lib.duelQueryLocation(handle, { flags: OcgQueryFlags.CODE | OcgQueryFlags.ATTACK, controller: a.controller, location: a.location })[a.sequence]?.attack ?? cards[a.code]?.attack ?? 0;
+      m.lastAttack = { ...m.lastAttack, [p.player]: { turn: duel.turn, code: a.code, sequence: a.sequence, atk } };
+    }
+  }
+
   duel.respond = (choice) => {
     const p = duel.pending;
     if (!p) throw new Error('keine ausstehende Aktion');
@@ -624,7 +655,8 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       else if (a.kind === 'sort') perViewer = a.secret.map((secret) => (secret ? tr('Als Nächstes: {0}', tr('verdeckte Karte')) : label));
       else if (a.secret) perViewer = a.secret.map((secret) => (secret ? tr(a.kind === 'select' ? 'Auswählen: {0}' : 'Abwählen: {0}', secretLabel(a)) : label));
     }
-    duel.choices.push(choice.cancel ? { cancel: true } : choice.selection ? { selection: choice.selection } : { actionId: choice.actionId });
+    remember(p, choice);
+    if (!mirrorOf) duel.choices.push(choice.cancel ? { cancel: true } : choice.selection ? { selection: choice.selection } : { actionId: choice.actionId });
     const line = (text) => `S${p.player + 1} ▸ ${text}`;
     pushLog(line(label), perViewer?.map(line));
     if (part !== undefined) {
@@ -690,12 +722,12 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
 
   duel.drainEvents = () => { const ev = duel.events; duel.events = []; return ev; };
 
-  duel.botStep = () => {
-    if (!duel.pending) return null;
+  // Die Antwort nach festen Regeln: „Leicht“ und die Züge, mit denen „Profi“ weiterrechnet
+  duel.ruleChoice = () => {
     // Der Bot bekommt verdeckte Karten des Gegners ohne Code, wie ein Mensch
-    const p = duel.pending, blind = (o) => (o.secret?.[p.player] ? { ...o, code: null } : o);
-    const view = { ...p, actions: p.actions.map(blind), multi: p.multi && { ...p.multi, options: p.multi.options.map(blind) } };
-    let choice = botChoose(view, duel.state(p.player));
+    const p = duel.pending, view = duel.pendingFor(p.player);
+    const st = duel.state(p.player);
+    let choice = duel.level === 'profi' ? withBotMemory(duel.botMemory, () => botChoose(view, st)) : botChoose(view, st);
     // Erfüllt die Wahl die Vorgabe nicht (z. B. genaue Summe), die kleinste gültige nehmen
     if (choice.selection && !p.multi.valid(choice.selection)) {
       const n = Math.min(p.multi.options.length, 14);
@@ -703,8 +735,83 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
       const selection = subsets.sort((a, b) => a.length - b.length).find((s) => p.multi.valid(s));
       if (selection) choice = { selection };
     }
-    return duel.respond(choice);
+    return choice;
   };
+  duel.pendingFor = (viewer) => {
+    const p = duel.pending, blind = (o) => (o.secret?.[viewer] ? { ...o, code: null, label: null } : o);
+    return { ...p, actions: p.actions.map(blind), multi: p.multi && { ...p.multi, options: p.multi.options.map(blind) } };
+  };
+  duel.botStep = () => {
+    if (!duel.pending) return null;
+    if (duel.level !== 'profi') return duel.respond(duel.ruleChoice());
+    const search = think(duel, sim, { cards, meta });
+    let step = search.next();
+    while (!step.done) step = search.next();
+    return duel.respond(step.value);
+  };
+  // Wie botStep, gibt aber zwischendurch die Oberfläche frei. false: Das Duell wurde inzwischen verlassen
+  duel.botStepAsync = async (sliceMs = 12) => {
+    if (duel.level !== 'profi' || !duel.pending) { duel.botStep(); return true; }
+    const search = think(duel, sim, { cards, meta });
+    let step = search.next(), since = performance.now();
+    while (!step.done) {
+      if (performance.now() - since > sliceMs) {
+        await new Promise((go) => setTimeout(go));
+        if (closed || duel.ended) return false;
+        since = performance.now();
+      }
+      step = search.next();
+    }
+    duel.respond(step.value);
+    return true;
+  };
+
+  // ---- Rechenkopie: ein zweiter Core mit dem Speicherabbild des ersten ----
+  // Der Core hält das ganze Duell in seinem Speicher. Eine Kopie davon ist deshalb eine genaue Kopie des Duells.
+  let closed = false, used = 0;
+  duel.capture = () => {
+    const heap = core.HEAPU8;
+    let end = heap.length;
+    const words = new Uint32Array(heap.buffer, 0, end >> 2);
+    let w = words.length; while (w > 0 && !words[w - 1]) w--; // dahinter ist der Speicher noch unbenutzt
+    end = (w + 1 & ~1) * 4;
+    const p = duel.pending;
+    const { lp, turn, turnPlayer, phase, winner, winReason, ended, _hint, _actionSeq, _chain, _endDiscard, damageWindow, _target, moment } = duel;
+    return {
+      heap: heap.slice(0, end),
+      duel: { lp: [...lp], turn, turnPlayer, phase, winner, winReason, ended, _hint, _actionSeq, _chain, _endDiscard, damageWindow, _target, moment },
+      memory: { ...duel.botMemory, activations: { ...duel.botMemory.activations } },
+      revealed: revealed.map((r) => new Set(r)),
+      pending: p && { ...p, actions: [...p.actions], collect: p.collect && { ...p.collect, parts: [...p.collect.parts] } },
+    };
+  };
+  duel.restore = (snap) => {
+    while (core.HEAPU8.length < snap.heap.length) core._malloc(snap.heap.length - core.HEAPU8.length);
+    const heap = core.HEAPU8;
+    heap.set(snap.heap);
+    if (used > snap.heap.length) heap.fill(0, snap.heap.length, used);
+    used = Math.max(used, snap.heap.length);
+    Object.assign(duel, snap.duel, { lp: [...snap.duel.lp] });
+    duel.botMemory = { ...snap.memory, activations: { ...snap.memory.activations } };
+    revealed.forEach((r, i) => { r.clear(); snap.revealed[i].forEach((v) => r.add(v)); });
+    const p = snap.pending;
+    duel.pending = p && { ...p, actions: [...p.actions], collect: p.collect && { ...p.collect, parts: [...p.collect.parts] } };
+  };
+  // Verdeckte Karten der Kopie gegen angenommene austauschen und den Zufall neu setzen: Nichts, was der Spieler
+  // nicht wissen darf, bleibt übrig. swaps: [Spieler, Ort, Platz, Code]
+  duel.disguise = (swaps, seedWords) => {
+    const lines = swaps.map(([player, location, sequence, code]) => `r(${player},${location},${sequence},${code})`).join('\n');
+    const ok = lib.loadScript(handle, 'profi.lua', `local function r(p,l,s,c)
+      local t=Duel.GetFieldCard(p,l,s)
+      if t then t:Recreate(c,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,true) end
+    end\n${lines}`);
+    if (rngAt != null) new BigUint64Array(core.HEAPU8.buffer, rngAt, 4).set(seedWords);
+    return ok;
+  };
+  // Karten im eigenen Deck ohne ihre Reihenfolge; die kennt auch der Besitzer nicht
+  duel.ownDeck = (player) => lib.duelQueryLocation(handle, { flags: OcgQueryFlags.CODE, controller: player, location: LOC.DECK })
+    .map((q) => q?.code).filter(Boolean).sort((x, y) => x - y);
+  const mirrored = { handle, rngAt };
 
   // Kurzer Prüfwert des Spielstands, unabhängig von der Sprache
   duel.fingerprint = () => {
@@ -721,7 +828,9 @@ export async function createEdisonDuel({ ocg, cards, scripts, deckA, deckB, seed
     if (duel.fingerprint() !== fingerprint) throw new Error('Spielstand weicht ab');
   };
 
-  duel.destroy = () => lib.destroyDuel(handle);
+  duel.destroy = () => { closed = true; lib.destroyDuel(handle); };
+  if (mirrorOf) return duel;
   duel.advance();
+  const sim = level === 'profi' ? await createEdisonDuel({ ocg, cards, scripts, level, mirrorOf: mirrored }) : null;
   return duel;
 }
