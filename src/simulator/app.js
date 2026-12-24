@@ -1014,7 +1014,7 @@ function maybeHumanModal() {
 let setupChoice = { first: 'random', bo3: false, my: null, bot: 'preset:0', level: 'leicht' };
 const LEVELS = [
   ['leicht', T('Leicht'), T('Der bisherige Bot. Gut zum Üben und Ausprobieren.')],
-  ['profi', T('Profi'), T('Turnierniveau. Plant voraus und achtet auf verdeckte Karten.')],
+  ['profi', T('Profi'), T('Plant voraus und achtet auf verdeckte Karten.')],
 ];
 try {
   Object.assign(setupChoice, JSON.parse(sessionStorage.getItem('edison-setup') || '{}'));

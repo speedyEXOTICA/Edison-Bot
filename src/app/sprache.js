@@ -165,7 +165,7 @@
     'Das gespeicherte Duell passt nicht mehr zu dieser Fassung der App und lässt sich nicht fortsetzen.': 'The saved duel no longer matches this version of the app and cannot be resumed.',
     'EDOPro-Engine offline · Regeln von 2010 (MR1, Ignition Priority) · Bilder der Presets auch offline.': 'EDOPro engine offline · 2010 rules (MR1, Ignition Priority) · preset images also work offline.',
     'Dein Deck': 'Your deck', 'Deck des Bots': "Bot's deck", 'Stärke des Gegners': 'Opponent strength', 'Leicht': 'Easy', 'Profi': 'Pro',
-    'Der bisherige Bot. Gut zum Üben und Ausprobieren.': 'The existing bot. Good for practice and trying things out.', 'Turnierniveau. Plant voraus und achtet auf verdeckte Karten.': 'Tournament level. Plans ahead and watches out for face-down cards.',
+    'Der bisherige Bot. Gut zum Üben und Ausprobieren.': 'The existing bot. Good for practice and trying things out.', 'Plant voraus und achtet auf verdeckte Karten.': 'Plans ahead and watches out for face-down cards.',
     'Wer beginnt?': 'Who goes first?', '🎲 Zufall': '🎲 Random', 'Ich': 'Me', 'Format': 'Format', 'Einzelspiel': 'Single duel',
     'Bo3-Match + Side': 'Bo3 match + Side', 'Duell starten': 'Start duel', '🎲 Du beginnst': '🎲 You go first', '🎲 Der Bot beginnt': '🎲 The bot goes first',
     'Deck nicht gefunden.': 'Deck not found.', 'Deck "{0}" ist nicht Edison-legal: {1}': 'Deck "{0}" is not Edison-legal: {1}', 'Von der Engine nicht unterstützte Karten: {0}': 'Cards not supported by the engine: {0}',
