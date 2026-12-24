@@ -1,7 +1,8 @@
 // Heuristischer Edison-Bot (März 2010, MR1) auf Basis der EDOPro-Engine.
 // Eingabe: pending (vom Wrapper aufgezählte legale Aktionen) + state(viewer=Bot).
 // Ausgabe: {actionId} | {selection:[Indizes]} | {cancel:true}
-// Kein Turnierniveau: Heuristiken je Archetyp (18 Presets), verschwendet keine
+// Das ist die Stufe „Leicht“; „Profi“ (profi.js) rechnet mit diesen Regeln Züge voraus.
+// Heuristiken je Archetyp (18 Presets), verschwendet keine
 // Entfernungen/Annullierungen, Basissequenzen, sinnvoller Kampf, Kosten = schwache Karten.
 // Bekannte Grenzen: Der State enthält weder Angreifer noch deklariertes Ziel (abgeleitet +
 // Modulspeicher mit dem letzten vom Bot selbst deklarierten Angriff/der letzten Beschwörung),

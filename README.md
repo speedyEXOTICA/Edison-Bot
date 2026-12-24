@@ -88,7 +88,8 @@ Versionsnummern der Offline-Speicher erhöhen, siehe
   Text wurden durch deutsche ersetzt. Es sind keine offiziellen deutschen Drucke.
 - **Englische Bilder sind die heutigen Originale.** Nur bei 47 Karten, deren Text 2010 anders war,
   steht im Bild der damalige Text.
-- Der Bot spielt nicht auf Turnierniveau
+- **Stärke des Bots:** Gemessen ist nur, wie oft „Profi“ gegen „Leicht“ gewinnt ([Zahlen](docs/simulator.md#stärke-des-gegners)),
+  nicht, wie er gegen Turnierspieler abschneidet
 - **66 Karten wirken wie 2010.** Bei 63 stützen mehrere Quellen das. Bei 3 (Arcana Knight Joker,
   Cyber Esper, Mist Archfiend) gibt es je eine offizielle Regelauskunft von 2009, im Original
   nachgelesen, aber keinen unabhängigen zweiten Beleg.
@@ -188,7 +189,8 @@ version numbers of the offline caches, see
   type and text replaced by German ones. They are not official German prints.
 - **The English images are today's originals.** Only 47 cards whose text was different in 2010 show
   the text from back then.
-- The bot does not play at tournament level
+- **Bot strength:** only how often “Pro” beats “Easy” has been measured ([figures](docs/simulator.md#stärke-des-gegners)),
+  not how it does against tournament players
 - **66 cards work as they did in 2010.** For 63 of them, several sources support this. For 3 (Arcana
   Knight Joker, Cyber Esper, Mist Archfiend), there is one official ruling each from 2009, checked in
   the original, but no independent second source.
