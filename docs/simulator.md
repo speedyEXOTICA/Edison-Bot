@@ -100,7 +100,7 @@ Seite. Je Deck sind es nur 16 Duelle, einzelne Werte sind deshalb grob:
 | Twilight | 9 von 16 | 6 von 16 |
 | Frog OTK | 2 von 16 | 0 von 16 |
 
-Frog OTK bleibt auch mit „Profi“ schwach: Die Kombo braucht einen festen Ablauf, den die Vorausschau nicht findet.
+Frog OTK bleibt auch mit „Profi“ schwach, vermutlich weil die Kombo einen festen Ablauf über viele Karten braucht.
 
 ## Engine verwenden
 
