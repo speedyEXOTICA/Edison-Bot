@@ -9,7 +9,7 @@
   var KEY = 'edison-sprache';
   var EN = {
     /* ---------- Deck Manager ---------- */
-    'Geteiltes Deck': 'Shared deck', 'Das Deck ist leer.': 'The deck is empty.', 'Deck teilen': 'Share deck', 'QR-Code mit dem Deck-Link': 'QR code with the deck link',
+    'Geteiltes Deck': 'Shared deck', 'Aus der Duel Arena': 'From Duel Arena', 'Das Deck ist leer.': 'The deck is empty.', 'Deck teilen': 'Share deck', 'QR-Code mit dem Deck-Link': 'QR code with the deck link',
     'Mit der Kamera scannen oder den Link schicken. Das Deck steckt im Link selbst und wird nirgends hochgeladen.': 'Scan it with a camera or send the link. The deck is stored in the link itself and is not uploaded anywhere.',
     'Deck-Link': 'Deck link', 'Link kopieren': 'Copy link', 'Teilen …': 'Share …', 'Link kopiert.': 'Link copied.',
     'Kopieren fehlgeschlagen: Der Link ist markiert, kopiere ihn von Hand.': 'Copying failed: the link is selected, please copy it manually.',

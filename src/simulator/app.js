@@ -68,6 +68,20 @@ function savedDecks() {
   } catch { return []; }
 }
 
+/* ---------------- Deck aus einem Link (Edison Duel Arena) ---------------- */
+// index.html#deck=…: bleibt für diesen Tab gemerkt, auch nach Sprachwechsel oder Update.
+const LS_LINK = 'edison-link-deck';
+let linkDeck = null, linkNew = false;
+try {
+  const deck = location.hash.startsWith('#deck=') ? globalThis.EdisonLogic.parseDeckLink(location.hash) : null;
+  if (deck) {
+    linkDeck = { name: deck.name, main: deck.main, extra: deck.extra, side: deck.side };
+    linkNew = true;
+    sessionStorage.setItem(LS_LINK, JSON.stringify(linkDeck));
+    history.replaceState(null, '', location.pathname + location.search);
+  } else linkDeck = JSON.parse(sessionStorage.getItem(LS_LINK));
+} catch { /* ohne Speicher gilt das Deck bis zum Neuladen */ }
+
 /* ---------------- Laufendes Duell merken ---------------- */
 // Gespeichert werden Startwert, Decks und alle Antworten; beim Fortsetzen spielt die Engine sie nach.
 const LS_DUEL = 'edison-duel-v1';
@@ -1023,12 +1037,13 @@ try {
 function deckOptionsHtml(selected) {
   const saved = savedDecks();
   const opt = (v, label) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(label)}</option>`;
-  return (saved.length ? `<optgroup label="${T('Deine Decks')}">${saved.map((d, i) => opt('saved:' + i, d.name)).join('')}</optgroup>` : '') +
+  return (linkDeck ? `<optgroup label="${T('Aus der Duel Arena')}">${opt('link:0', linkDeck.name)}</optgroup>` : '') +
+    (saved.length ? `<optgroup label="${T('Deine Decks')}">${saved.map((d, i) => opt('saved:' + i, d.name)).join('')}</optgroup>` : '') +
     `<optgroup label="${T('Edison-Presets')}">${presets.map((d, i) => opt('preset:' + i, d.name)).join('')}</optgroup>`;
 }
 function resolveDeck(value) {
   const [kind, idx] = value.split(':');
-  const src = kind === 'saved' ? savedDecks()[+idx] : presets[+idx];
+  const src = kind === 'link' ? linkDeck : kind === 'saved' ? savedDecks()[+idx] : presets[+idx];
   if (!src) return null;
   return { name: src.name, main: [...src.main], extra: [...src.extra], side: [...(src.side || [])] };
 }
@@ -1037,7 +1052,7 @@ function openSetup() {
   // Vorwahl: letzte Auswahl, dann das aktive Deck aus dem Deck Manager, dann das erste spielbare
   // eigene. Nicht spielbare (z. B. ein leeres neues Deck) würden den Start blockieren.
   const saved = savedDuel(), decks = savedDecks(), active = decks.findIndex((d) => d.id && d.id === localStorage.getItem('edison-active-deck-v1'));
-  const mySel = [setupChoice.my, 'saved:' + active, ...decks.map((_, i) => 'saved:' + i)]
+  const mySel = [linkNew ? 'link:0' : null, setupChoice.my, 'saved:' + active, ...decks.map((_, i) => 'saved:' + i)]
     .find((v) => v && !validatePlayable(resolveDeck(v))) ?? 'preset:1';
   $('setupCard').className = 'modal-card';
   $('setupCard').style.width = 'min(96vw,640px)';
@@ -1088,6 +1103,7 @@ function openSetup() {
     botDeckDef = resolveDeck($('setupBot').value);
     const err = validatePlayable(myDeckDef) || validatePlayable(botDeckDef);
     if (err) { $('setupErr').textContent = err; return; }
+    linkNew = false;
     setupChoice.my = $('setupMy').value; setupChoice.bot = $('setupBot').value;
     match = { bo3: setupChoice.bo3, wins: [0, 0], game: 1, decks: [myDeckDef, botDeckDef] };
     $('setup').hidden = true;
