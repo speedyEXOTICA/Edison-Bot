@@ -1,0 +1,50 @@
+# Weiterleitung der alten Adressen (speedy-tools.info) nach edisonformat.app, für das Caddyfile auf dem Server.
+# /sw.js ersetzt dort den alten Offline-Speicher: Er löscht sich und lädt die Seite neu, sonst sähen bisherige
+# Besucher weiter die gespeicherte alte Fassung. Beim Bot nimmt eine kleine Seite die im Browser gespeicherten Decks mit
+# (Gegenstück: takeMoved in src/app/app.js).
+rulings.speedy-tools.info {
+	handle /sw.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.clients.claim();const w=await self.clients.matchAll({type:'window'});await self.registration.unregister();await Promise.all(w.map(c=>c.navigate(c.url.replace('speedy-tools.info','edisonformat.app')).catch(()=>0)))})()));`
+	}
+	handle {
+		redir https://rulings.edisonformat.app{uri} permanent
+	}
+}
+
+bot.speedy-tools.info {
+	@sw path /sw.js /src/simulator/sw.js
+	handle @sw {
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.clients.claim();const w=await self.clients.matchAll({type:'window'});await self.registration.unregister();await Promise.all(w.map(c=>c.navigate(c.url.replace('#','?umzug#')).catch(()=>0)))})()));`
+	}
+	@seite path / */ *.html
+	handle @seite {
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Edison Deck Manager ist umgezogen</title></head><body style="font-family:sans-serif;padding:2em"><p>Umgezogen nach / moved to <a id="a" href="https://bot.edisonformat.app/">bot.edisonformat.app</a></p><script>
+		var ziel = location.pathname + location.search.replace('?umzug', '') + location.hash;
+		try {
+			var decks = JSON.parse(localStorage.getItem('edison-decks-v1') || '[]').filter(function (d) {
+				return d && d.name && d.id && (d.main || []).length + (d.extra || []).length + (d.side || []).length;
+			}).map(function (d) { return { id: d.id, name: d.name, main: d.main, extra: d.extra, side: d.side, updatedAt: d.updatedAt }; });
+			if (decks.length) {
+				var text = '';
+				new TextEncoder().encode(JSON.stringify({ d: decks, w: ziel })).forEach(function (b) { text += String.fromCharCode(b); });
+				ziel = '/#umzug=' + btoa(text).replace(/[+]/g, '-').replace(/[/]/g, '_').replace(/=/g, '');
+			}
+		} catch (e) { /* ohne Decks weiter */ }
+		document.getElementById('a').href = 'https://bot.edisonformat.app' + ziel;
+		location.replace('https://bot.edisonformat.app' + ziel);
+		</script></body></html>`
+	}
+	handle {
+		redir https://bot.edisonformat.app{uri} permanent
+	}
+}
+
+passcode.speedy-tools.info {
+	redir https://passcode.edisonformat.app{uri} permanent
+}
