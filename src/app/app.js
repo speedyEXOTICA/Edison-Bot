@@ -2,11 +2,12 @@
 (function () {
   'use strict';
   var L = window.EdisonLogic, S = window.EdisonSprache, T = S.t;
-  var CACHE_NAME = 'edison-deck-v43';
+  var CACHE_NAME = 'edison-deck-v44';
   var KARTEN = 'edison-karten-3'; // Bildspeicher, gleich wie in sw.js
   var PRESET_TOKENS = [15341822, 15341823, 44330099]; // Spielmarken, die Karten der fertigen Decks erzeugen
   var LS_DECKS = 'edison-decks-v1';
   var LS_ACTIVE = 'edison-active-deck-v1';
+  var LS_UMZUG = 'edison-umzug-v1'; // Decks, die schon von bot.speedy-tools.info übernommen sind
   var PAGE = 60;
 
   var state = {
@@ -293,6 +294,42 @@
       navigator.share({ title: deck.name, url: link }).catch(function () { /* abgebrochen */ });
     };
   }
+  /* Umzug von bot.speedy-tools.info: Die alte Adresse schickt die dort gespeicherten Decks als #umzug=<base64url von
+     {d: Decks, w: eigentlich aufgerufene Adresse}> mit (tools/alte-adresse.caddy). Jedes Deck kommt nur einmal an, auch
+     wenn die alte Adresse öfter aufgerufen wird; hier gelöschte Decks kehren so nicht zurück. */
+  function takeMoved() {
+    if (location.hash.indexOf('#umzug=') !== 0) return;
+    var code = location.hash.slice(7), next = '/';
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      var bytes = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+      var data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bytes, function (c) { return c.charCodeAt(0); })));
+      var seen = [];
+      try { seen = JSON.parse(localStorage.getItem(LS_UMZUG) || '[]'); } catch (e) { /* neu anfangen */ }
+      if (!Array.isArray(seen)) seen = [];
+      var fresh = (Array.isArray(data.d) ? data.d : []).filter(function (d) {
+        return d && d.name && d.id && seen.indexOf(String(d.id)) < 0;
+      });
+      if (fresh.length) {
+        var decks = L.parseBackup(fresh);
+        decks.forEach(function (d) {
+          d.id = uid();
+          ['main', 'extra', 'side'].forEach(function (z) { d[z] = d[z].map(L.catalogId); });
+        });
+        // Das leere Deck vom ersten Start hier wird nicht gebraucht
+        var kept = state.decks.filter(function (d) { return d.main.length + d.extra.length + d.side.length; });
+        state.decks = kept.concat(decks);
+        if (!kept.some(function (d) { return d.id === state.activeId; })) state.activeId = decks[0].id;
+        clearHand(); saveDecks(); renderAll();
+        localStorage.setItem(LS_UMZUG, JSON.stringify(seen.concat(fresh.map(function (d) { return String(d.id); }))));
+        toast(T(decks.length === 1 ? 'Backup wiederhergestellt: {0} Deck hinzugefügt.' : 'Backup wiederhergestellt: {0} Decks hinzugefügt.', decks.length));
+      }
+      var url = new URL(String(data.w || '/'), location.origin);
+      if (url.origin === location.origin) next = url.pathname + url.search + url.hash;
+    } catch (e) { toast(T('Import fehlgeschlagen: {0}', e.message)); return; }
+    if (!/^\/(index\.html)?$/.test(next.split(/[?#]/)[0]) || next.indexOf('#') > 0) location.replace(next);
+  }
+
   // Geteiltes Deck erst zeigen, dann auf Wunsch übernehmen
   function openShared() {
     if (location.hash.indexOf('#deck=') !== 0) return;
@@ -785,8 +822,9 @@
   loadData().then(function () {
     populateFilterOptions();
     renderAll();
+    takeMoved();
     openShared();
-    window.addEventListener('hashchange', openShared); // Link angetippt, während die App offen ist
+    window.addEventListener('hashchange', function () { takeMoved(); openShared(); }); // Link angetippt, während die App offen ist
   });
   $('updateReload').addEventListener('click', function () { location.reload(); });
   window.EdisonUpdate.watch(function () { $('updateBar').hidden = false; });
