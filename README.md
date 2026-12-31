@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/speedyEXOTICA/Edison-Bot/actions/workflows/tests.yml/badge.svg)](https://github.com/speedyEXOTICA/Edison-Bot/actions/workflows/tests.yml)
 
-### ▶ [bot.speedy-tools.info](https://bot.speedy-tools.info)
+### ▶ [bot.edisonformat.app](https://bot.edisonformat.app)
 
 Direkt im Browser spielen, ohne Anmeldung. · Play right in your browser, no account needed.
 
@@ -32,7 +32,7 @@ wählst du mit dem Schalter **DE | EN** oben rechts; Karten findest du immer mit
 
 ### Auf iPhone oder iPad installieren
 
-1. <https://bot.speedy-tools.info> in Safari öffnen
+1. <https://bot.edisonformat.app> in Safari öffnen
 2. Sprache wählen, dann **Offline & Credits → Offline vorbereiten** (speichert die Bilder dieser Sprache)
 3. **Teilen → Zum Home-Bildschirm**
 
@@ -73,7 +73,7 @@ Mehr dazu: [Deck Manager](docs/deck-manager.md) · [Simulator](docs/simulator.md
 
 ### Auf GitHub Pages veröffentlichen
 
-Jede Änderung im Branch `main` erscheint automatisch auf <https://bot.speedy-tools.info>.
+Jede Änderung im Branch `main` erscheint automatisch auf <https://bot.edisonformat.app>.
 Eingestellt ist das unter **Settings → Pages** (Branch `main`, Ordner `/ (root)`). Die Datei
 `CNAME` enthält die Domain und muss im Repository bleiben. Wer das Projekt kopiert, löscht sie
 oder trägt die eigene Domain ein. Vor jeder neuen Fassung die
@@ -133,7 +133,7 @@ and English with **DE | EN** at the top right; you can always search by either c
 
 ### Install on iPhone or iPad
 
-1. Open <https://bot.speedy-tools.info> in Safari
+1. Open <https://bot.edisonformat.app> in Safari
 2. Choose your language, then tap **Offline & Credits → Prepare offline** (saves the images for that language)
 3. Tap **Share → Add to Home Screen**
 
@@ -174,7 +174,7 @@ Further reading (in German): [Deck manager](docs/deck-manager.md) ·
 
 ### Publish on GitHub Pages
 
-Every change on the `main` branch goes live automatically at <https://bot.speedy-tools.info>.
+Every change on the `main` branch goes live automatically at <https://bot.edisonformat.app>.
 This is set under **Settings → Pages** (branch `main`, folder `/ (root)`). The `CNAME` file
 holds the domain and must stay in the repository. If you copy this project, delete it or enter
 your own domain. Before each release, increase the
